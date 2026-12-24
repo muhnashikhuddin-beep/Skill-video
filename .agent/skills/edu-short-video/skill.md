@@ -1,39 +1,43 @@
 ---
-name: edu-short-video
-description: Membuat video animasi pendek edukasi sains/falak (45 detik, 9:16) berbasis kode dengan Remotion, diagram SVG presisi, gaya minimalis modern light-mode, dan sinkronisasi narasi per adegan.
+name: video-edukasi-remotion
+description: Panduan membuat dan memperbarui video edukasi monolog/slide di Remotion dengan alur Audio-First, sinkronisasi otomatis, desain minimalis, dan tipografi Arab Amiri.
 ---
 
-# Skill: Edu Short Video — Sains & Falak (Remotion)
+# Skill: Video Edukasi Remotion (Format Monolog / Slide)
 
-## Tujuan
-Menghasilkan video edukasi vertikal berdurasi 35–50 detik yang menjelaskan satu konsep sebab-akibat secara visual, bersih, dan akurat tanpa efek berlebihan.
+Gunakan aturan ini setiap kali diminta membuat atau memperbarui video edukasi monolog/slide di repo `Skill-video`.
 
-## Standar Teknis & Visual
-- **Stack:** Remotion (React + TypeScript + inline SVG).
-- **Kanvas:** `1080x1920` px (9:16), `30 fps`, target total `1350 frame` (45 detik).
-- **Sistem Warna 60-30-10 (Light Mode):**
-  - **60% Latar:** `#F8FAFC` (putih kebiruan bersih).
-  - **30% Teks & Garis Utama:** `#1E293B` (slate gelap) & `#64748B` (sekunder).
-  - **10% Aksen Tunggal:** `#2563EB` (biru edukasi untuk penekanan kata/sudut) + `#D97706` (khusus indikator cahaya/matahari).
-- **Tipografi & Safe Zone:**
-  - Judul adegan: `64–72px` Bold.
-  - Teks isi: minimal `38–44px` Regular/Medium.
-  - Safe zone: margin atas `120px`, margin kiri/kanan `72px`, margin bawah `200px` (aman dari tombol/caption Reels & Shorts).
-- **Aturan Teks & Animasi:**
-  - Maksimal 12 kata tampil bersamaan di layar.
-  - Gunakan `interpolate()` dengan `Easing.out(Easing.cubic)` atau `spring({ damping: 200 })` untuk gerakan tenang dan presisi.
+> **Catatan Format:** Jika diminta membuat video **dialog 2 pembicara** (tanya-jawab atau debat fikih), ikuti aturan di **`SKILL_DIALOG.md`**, bukan file ini.
 
-## Alur Kerja Wajib
-1. **Rancang `storyboard.md` lebih dulu:** Tulis 4 adegan (*Hook → Konsep Inti → Simulasi Diagram → Ringkasan*) lengkap dengan durasi frame, teks layar, gerakan SVG, dan naskah *voiceover*. Minta persetujuan pengguna sebelum *coding*.
-2. **Buat `src/config/theme.ts` dan `src/components/SlideLayout.tsx`:** Pusatkan seluruh warna, font, dan *safe zone* agar konsisten di semua adegan.
-3. **Bangun diagram di `src/components/`:** Semua visual (lingkaran, garis lintang, arah bayangan, panah) dibuat dengan SVG murni berparameter (props) agar bisa dianimasikan frame demi frame.
-4. **Susun tiap adegan di `src/scenes/` dan rakit di `src/Root.tsx`:** Pastikan `<Sequence from={...} durationInFrames={...}>` berurutan tanpa celah hitam (*black frame*).
-5. **Verifikasi Audio & Build:**
-   - Jika `public/audio/voiceover.mp3` belum ada, gunakan perkiraan kecepatan baca ~2,5 kata/detik dan tandai komentar `// TODO: sync audio`.
-   - Jalankan `npx tsc --noEmit` untuk memastikan nol error TypeScript.
-   - Berikan perintah preview (`npx remotion studio`) dan render (`npx remotion render src/index.ts EduFalak out/edu-falak.mp4`).
+## 1. Alur Audio-First & Sinkronisasi Otomatis
+1. **Cek file audio lebih dulu:** Sebelum menyusun atau mengubah `<Sequence>`, cek file audio utama di `public/audio/` (mis. `voiceover.wav` atau `voiceover.mp3`). Jika file masih berada di root repo, pindahkan ke `public/audio/` (buat foldernya bila belum ada).
+2. **Ekstrak durasi & jeda otomatis:**
+   - Gunakan `ffprobe` untuk membaca durasi total audio secara akurat (jangan menebak durasi dari jumlah kata di naskah).
+   - Gunakan `ffmpeg -af silencedetect` untuk mendeteksi jeda pergantian kalimat/topik.
+   - Jangan memasang *library* berat baru (seperti Whisper) jika belum tersedia di environment.
+3. **Kunci urutan & durasi komposisi:**
+   - Susunan `<Sequence>`, nilai `from`, dan `durationInFrames` tiap adegan wajib mengikuti isi serta timing yang diucapkan di audio.
+   - Pastikan total `durationInFrames` pada `<Composition>` di `Root.tsx` sesuai dengan durasi asli audio (`fps: 30`), dan pasang `<Audio src={staticFile('audio/...')} />`.
 
-## Larangan
-- Dilarang memakai ukuran teks di bawah `36px`.
-- Dilarang menambahkan latar neon, efek *glitch*, atau transisi *bounce* agresif.
-- Dilarang mengambil aset gambar dari URL eksternal tanpa verifikasi lokal di folder `public/`.
+## 2. Sinkronisasi Dalil, Ayat & Istilah
+- Satu naskah final adalah acuan tunggal (*single source of truth*).
+- Jika narasi menyebut ayat Al-Qur'an, hadis, atau istilah fikih tertentu, pastikan teks yang tampil di layar (teks Arab, terjemahan, dan sumber rujukan) **sama persis** dengan yang diucapkan di voiceover.
+- Pastikan tidak ada selisih sumber (misalnya audio membaca QS. Fushshilat: 37 sementara layar menampilkan hadis).
+
+## 3. Tipografi Arab Wajib
+Setiap teks Arab (ayat Al-Qur'an, hadis, ibarat kitab, atau istilah fikih) wajib menggunakan gaya berikut:
+- Font: `Amiri`
+- `direction: 'rtl'`
+- `lineHeight: 1.9`
+- `letterSpacing: 0`
+- Tampilkan harakat lengkap untuk ayat, hadis, dan istilah kunci.
+
+## 4. Gaya Visual Minimalis
+- Gunakan tampilan *light-mode* yang bersih, tenang, dan mudah dibaca (latar hangat/netral seperti kertas atau putih gading, kontras teks tinggi, tanpa ornamen berlebihan).
+- Untuk penjelasan konsep, urutan, atau batas fisik, utamakan **ikon/diagram SVG minimalis** yang dibuat langsung lewat kode agar ringan dan tajam saat dirender di GitHub Actions.
+- Gunakan animasi transisi yang halus dan sederhana (*fade*, *spring* ringan) yang tidak mengganggu fokus baca.
+
+## 5. Validasi & Git Workflow (Hemat Kuota)
+- Gunakan eksekusi langsung dan ringkas tanpa memasang dependensi yang tidak perlu.
+- Sebelum selesai, **wajib jalankan** `npx tsc --noEmit` dan pastikan lulus **0 error**.
+- Setelah lolos pengecekan, lakukan `git add`, `commit`, dan `push` ke branch `main`.
