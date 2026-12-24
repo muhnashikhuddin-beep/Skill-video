@@ -11,10 +11,8 @@ import {
 } from "../config/theme";
 
 /**
- * Adegan 6 — Penutup (00:54 – 01:00 | Frame 1.620 – 1.800).
- * Voiceover: "Simpan panduan singkat ini agar kita siap menghidupkan sunnah saat gerhana matahari berikutnya."
- *
- * TODO: sync audio (public/audio/voiceover.mp3 belum tersedia; estimasi ~2,5 kata/detik).
+ * Adegan 6 — Penutup (01:12.70 – 01:19.00 | Frame 2.181 – 2.370, durasi 189 frame).
+ * Disinkronkan dengan public/audio/voiceover.wav.
  */
 export const PenutupScene: React.FC = () => {
   const frame = useCurrentFrame();

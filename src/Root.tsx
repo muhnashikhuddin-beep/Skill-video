@@ -1,5 +1,5 @@
 import React from "react";
-import { AbsoluteFill, Composition, Sequence } from "remotion";
+import { AbsoluteFill, Audio, Composition, Sequence, staticFile } from "remotion";
 import { CANVAS, COLORS, SCENES } from "./config/theme";
 import {
   HookScene,
@@ -11,15 +11,15 @@ import {
 } from "./scenes";
 
 /**
- * Komposisi utama ShalatGerhana (60 detik / 1.800 frame @ 30 fps, 1080×1920).
+ * Komposisi utama ShalatGerhana (79,00 detik / 2.370 frame @ 30 fps, 1080×1920).
+ * Disinkronkan dengan public/audio/voiceover.wav (durasi asli 78,98 detik).
  * Seluruh <Sequence> disusun berurutan rapat tanpa celah hitam.
- *
- * TODO: sync audio — tambahkan <Audio src={staticFile("audio/voiceover.mp3")} />
- * setelah file public/audio/voiceover.mp3 tersedia.
  */
 export const ShalatGerhanaVideo: React.FC = () => {
   return (
     <AbsoluteFill style={{ backgroundColor: COLORS.background }}>
+      <Audio src={staticFile("audio/voiceover.wav")} />
+
       <Sequence
         name="1. Hook"
         from={SCENES.hook.from}

@@ -12,12 +12,8 @@ import {
 } from "../config/theme";
 
 /**
- * Adegan 2 — Hukum & Dalil (00:06 – 00:18 | Frame 180 – 540).
- * Voiceover: "Shalat gerhana matahari hukumnya sunnah muakkadah dan dianjurkan berjamaah.
- * Rasulullah memerintahkan kita berdoa, bertakbir, shalat, dan bersedekah.
- * Waktunya sejak gerhana dimulai hingga matahari terang kembali."
- *
- * TODO: sync audio (public/audio/voiceover.mp3 belum tersedia; estimasi ~2,5 kata/detik).
+ * Adegan 2 — Hukum & Dalil (00:06.33 – 00:20.77 | Frame 190 – 623, durasi 433 frame).
+ * Menampilkan dalil Al-Qur'an QS. Fushshilat: 37 dalam font Amiri.
  */
 export const HukumDalilScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -29,25 +25,26 @@ export const HukumDalilScene: React.FC = () => {
     config: MOTION.springCalm,
   });
 
-  const cardProgress = interpolate(frame, [28, 62], [0, 1], {
+  const cardProgress = interpolate(frame, [30, 68], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: MOTION.easeOutCubic,
   });
 
-  const badge1Progress = interpolate(frame, [165, 200], [0, 1], {
+  // Muncul selaras dengan bagian akhir narasi Adegan 2 (433 frame)
+  const badge1Progress = interpolate(frame, [215, 255], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: MOTION.easeOutCubic,
   });
 
-  const arrowProgress = interpolate(frame, [198, 226], [0, 1], {
+  const arrowProgress = interpolate(frame, [248, 278], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: MOTION.easeOutCubic,
   });
 
-  const badge2Progress = interpolate(frame, [215, 250], [0, 1], {
+  const badge2Progress = interpolate(frame, [268, 308], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: MOTION.easeOutCubic,
@@ -96,7 +93,7 @@ export const HukumDalilScene: React.FC = () => {
         </p>
       </div>
 
-      {/* Kartu putih kutipan hadis */}
+      {/* Kartu putih kutipan QS. Fushshilat: 37 */}
       <div
         style={{
           backgroundColor: COLORS.surface,
@@ -133,7 +130,7 @@ export const HukumDalilScene: React.FC = () => {
             textAlign: "center",
           }}
         >
-          «فَادْعُوا اللَّهَ وَكَبِّرُوا وَصَلُّوا وَتَصَدَّقُوا»
+          لَا تَسْجُدُوا لِلشَّمْسِ وَلَا لِلْقَمَرِ وَاسْجُدُوا لِلَّهِ الَّذِي خَلَقَهُنَّ
         </p>
 
         <p
@@ -146,7 +143,7 @@ export const HukumDalilScene: React.FC = () => {
             textAlign: "center",
           }}
         >
-          &ldquo;Berdoalah, bertakbirlah, shalatlah, dan bersedekahlah.&rdquo;
+          &ldquo;Janganlah bersujud kepada matahari dan janganlah kepada bulan, tetapi bersujudlah kepada Allah yang menciptakannya.&rdquo;
         </p>
 
         <div
@@ -160,7 +157,7 @@ export const HukumDalilScene: React.FC = () => {
             fontStyle: "italic",
           }}
         >
-          HR. Bukhari &amp; Muslim
+          QS. Fushshilat: 37
         </div>
       </div>
 

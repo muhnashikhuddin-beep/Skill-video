@@ -30,7 +30,7 @@ const TIER_ITEMS: TierItem[] = [
     ratio: 0.34,
     color: COLORS.textSecondary,
     highlight: false,
-    startFrame: 42,
+    startFrame: 72,
   },
   {
     id: "menengah",
@@ -40,7 +40,7 @@ const TIER_ITEMS: TierItem[] = [
     ratio: 0.66,
     color: COLORS.accent,
     highlight: false,
-    startFrame: 120,
+    startFrame: 210,
   },
   {
     id: "sempurna",
@@ -50,17 +50,13 @@ const TIER_ITEMS: TierItem[] = [
     ratio: 0.96,
     color: COLORS.sun,
     highlight: true,
-    startFrame: 198,
+    startFrame: 350,
   },
 ];
 
 /**
- * Adegan 4 — 3 Tingkatan Bacaan (00:34 – 00:46 | Frame 1.020 – 1.380).
- * Voiceover: "Menurut kitab Nihayatuz Zain, ada tiga tingkatan: minimal dua rakaat biasa,
- * menengah dengan dua rukuk per rakaat, dan paling sempurna dengan bacaan surat serta tasbih
- * yang dipanjangkan."
- *
- * TODO: sync audio (public/audio/voiceover.mp3 belum tersedia; estimasi ~2,5 kata/detik).
+ * Adegan 4 — 3 Tingkatan Bacaan (00:41.27 – 01:01.97 | Frame 1.238 – 1.859, durasi 621 frame).
+ * Disinkronkan dengan public/audio/voiceover.wav.
  */
 export const TingkatanBacaanScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -72,7 +68,7 @@ export const TingkatanBacaanScene: React.FC = () => {
     config: MOTION.springCalm,
   });
 
-  const sourceOpacity = interpolate(frame, [245, 285], [0, 1], {
+  const sourceOpacity = interpolate(frame, [420, 470], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: MOTION.easeOutCubic,

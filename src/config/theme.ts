@@ -29,7 +29,7 @@ export const CANVAS = {
   width: 1080,
   height: 1920,
   fps: 30,
-  totalFrames: 1800, // 60 detik @ 30 fps
+  totalFrames: 2370, // ~79,00 detik @ 30 fps (durasi asli voiceover.wav: 78,98 detik)
 } as const;
 
 export const SAFE_ZONE = {
@@ -96,7 +96,7 @@ export const LINE_HEIGHTS = {
 } as const;
 
 /**
- * Gaya standar untuk seluruh teks Arab / hadis menggunakan Amiri.
+ * Gaya standar untuk seluruh teks Arab / dalil menggunakan Amiri.
  */
 export const ARABIC_TEXT_STYLE = {
   fontFamily: FONTS.arabic,
@@ -106,8 +106,9 @@ export const ARABIC_TEXT_STYLE = {
 } as const;
 
 /**
- * Rentang frame 6 adegan sesuai storyboard.md.
- * Total: 180 + 360 + 480 + 360 + 240 + 180 = 1800 frame (60 detik) tanpa celah hitam.
+ * Rentang frame 6 adegan disinkronkan dengan durasi asli public/audio/voiceover.wav (78,98 detik)
+ * dan jeda narasi alami per adegan.
+ * Total: 190 + 433 + 615 + 621 + 322 + 189 = 2370 frame (79,00 detik) tanpa celah hitam.
  */
 export const SCENES = {
   hook: {
@@ -115,42 +116,42 @@ export const SCENES = {
     number: "01",
     label: "Hook",
     from: 0,
-    durationInFrames: 180, // 00:00 – 00:06
+    durationInFrames: 190, // 00:00.00 – 00:06.33
   },
   hukumDalil: {
     id: "hukum-dalil",
     number: "02",
     label: "Hukum & Dalil",
-    from: 180,
-    durationInFrames: 360, // 00:06 – 00:18
+    from: 190,
+    durationInFrames: 433, // 00:06.33 – 00:20.77
   },
   strukturRakaat: {
     id: "struktur-rakaat",
     number: "03",
     label: "Struktur 1 Rakaat",
-    from: 540,
-    durationInFrames: 480, // 00:18 – 00:34
+    from: 623,
+    durationInFrames: 615, // 00:20.77 – 00:41.27
   },
   tingkatanBacaan: {
     id: "tingkatan-bacaan",
     number: "04",
     label: "3 Tingkatan",
-    from: 1020,
-    durationInFrames: 360, // 00:34 – 00:46
+    from: 1238,
+    durationInFrames: 621, // 00:41.27 – 01:01.97
   },
   ketentuanPenting: {
     id: "ketentuan-penting",
     number: "05",
     label: "Ketentuan Penting",
-    from: 1380,
-    durationInFrames: 240, // 00:46 – 00:54
+    from: 1859,
+    durationInFrames: 322, // 01:01.97 – 01:12.70
   },
   penutup: {
     id: "penutup",
     number: "06",
     label: "Penutup",
-    from: 1620,
-    durationInFrames: 180, // 00:54 – 01:00
+    from: 2181,
+    durationInFrames: 189, // 01:12.70 – 01:19.00
   },
 } as const;
 
