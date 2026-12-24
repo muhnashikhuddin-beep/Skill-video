@@ -6,11 +6,11 @@ on:
       composition:
         description: 'Nama ID komposisi di src/Root.tsx'
         required: true
-        default: 'EduFalak'
+        default: 'ShalatGerhana'
       output_name:
         description: 'Nama file output (tanpa .mp4)'
         required: true
-        default: 'edu-falak'
+        default: 'shalat-gerhana'
 
 jobs:
   render:
@@ -22,7 +22,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
 
       - name: Install dependencies
