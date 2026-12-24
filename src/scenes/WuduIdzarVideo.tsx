@@ -12,52 +12,21 @@ import {
 import { ARABIC_TEXT_STYLE, COLORS, FONTS, FONT_WEIGHTS } from "../config/theme";
 import {
   DialogTurn,
+  SubtitleSegment,
   WUDU_COLORS,
   WUDU_DIALOG_FRAMES,
   WUDU_DIALOG_TURNS,
   WUDU_INTRO_FRAMES,
   WUDU_KITAB_REFS,
+  WUDU_SUBTITLE_SEGMENTS,
   WUDU_TOTAL_FRAMES,
 } from "../config/wuduIdzar";
+import { DynamicSubtitle } from "../components/wudu/DynamicSubtitle";
 import { IdzarFaceDiagram } from "../components/wudu/IdzarFaceDiagram";
 import { KitabReferenceCard } from "../components/wudu/KitabReferenceCard";
 import { SpeakerBadge } from "../components/wudu/SpeakerBadge";
 import { WuduIntroIllustration } from "../components/wudu/WuduIntroIllustration";
 import { WuduPaperBackground } from "../components/wudu/WuduPaperBackground";
-
-const ARABIC_TERM = "الْعِذَارُ";
-
-/**
- * Merender teks dialog dengan lafadz Arab الْعِذَارُ menggunakan font Amiri RTL.
- */
-const renderDialogText = (text: string, accentColor: string): React.ReactNode => {
-  const parts = text.split(ARABIC_TERM);
-  if (parts.length === 1) {
-    return text;
-  }
-
-  return parts.map((part, idx) => (
-    <React.Fragment key={idx}>
-      {part}
-      {idx < parts.length - 1 && (
-        <span
-          style={{
-            ...ARABIC_TEXT_STYLE,
-            display: "inline-block",
-            fontSize: 44,
-            fontWeight: FONT_WEIGHTS.bold,
-            color: accentColor,
-            paddingLeft: 8,
-            paddingRight: 8,
-            unicodeBidi: "isolate",
-          }}
-        >
-          {ARABIC_TERM}
-        </span>
-      )}
-    </React.Fragment>
-  ));
-};
 
 /**
  * Adegan Pembuka (0–90 frame / 3 detik) tanpa suara dialog.
@@ -181,30 +150,21 @@ const WuduIntroScene: React.FC = () => {
  */
 const WuduDialogContent: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
 
   const currentTurn: DialogTurn =
     WUDU_DIALOG_TURNS.find(
       (turn) => frame >= turn.fromFrame && frame < turn.toFrame,
     ) ?? WUDU_DIALOG_TURNS[WUDU_DIALOG_TURNS.length - 1];
 
-  const turnLocalFrame = Math.max(0, frame - currentTurn.fromFrame);
-  const turnEnter = spring({
-    frame: turnLocalFrame,
-    fps,
-    config: { damping: 200, stiffness: 150, mass: 0.9 },
-  });
+  const currentSubtitle: SubtitleSegment =
+    WUDU_SUBTITLE_SEGMENTS.find(
+      (seg) => frame >= seg.fromFrame && frame < seg.toFrame,
+    ) ?? WUDU_SUBTITLE_SEGMENTS[WUDU_SUBTITLE_SEGMENTS.length - 1];
 
   const isZainabActive = currentTurn.speaker === "zainab";
   const activeColor = isZainabActive
     ? WUDU_COLORS.zainab
     : WUDU_COLORS.fatimah;
-  const activeSoftBg = isZainabActive
-    ? WUDU_COLORS.zainabSoft
-    : WUDU_COLORS.fatimahSoft;
-  const activeBorder = isZainabActive
-    ? WUDU_COLORS.zainabBorder
-    : WUDU_COLORS.fatimahBorder;
 
   const progress = Math.min(
     1,
@@ -224,11 +184,11 @@ const WuduDialogContent: React.FC = () => {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          gap: 28,
+          gap: 24,
         }}
       >
         {/* Header & progress bar */}
-        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div
             style={{
               display: "flex",
@@ -295,77 +255,46 @@ const WuduDialogContent: React.FC = () => {
           </div>
         </div>
 
-        {/* Diagram siluet wajah samping SVG */}
-        <IdzarFaceDiagram mode={currentTurn.diagramMode} />
-
-        {/* Kartu subtitle dialog aktif */}
+        {/* Diagram siluet wajah samping SVG + Kartu rujukan kitab */}
         <div
           style={{
-            backgroundColor: COLORS.surface,
-            borderRadius: 28,
-            border: `3px solid ${activeBorder}`,
-            borderTop: `10px solid ${activeColor}`,
-            padding: "28px 34px",
-            boxSizing: "border-box",
-            boxShadow: `0 16px 36px -18px ${activeColor}40`,
-            opacity: interpolate(turnEnter, [0, 1], [0.25, 1]),
-            transform: `translateY(${(1 - turnEnter) * 16}px)`,
             display: "flex",
             flexDirection: "column",
-            gap: 12,
+            gap: 20,
+            flex: 1,
+            justifyContent: "center",
+            minHeight: 0,
           }}
         >
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <span
-              style={{
-                padding: "6px 18px",
-                borderRadius: 999,
-                backgroundColor: activeSoftBg,
-                fontSize: 24,
-                fontWeight: FONT_WEIGHTS.bold,
-                color: activeColor,
-              }}
-            >
-              {isZainabActive ? "Zainab" : "Fatimah"}
-            </span>
-          </div>
+          <IdzarFaceDiagram mode={currentTurn.diagramMode} />
 
-          <p
+          {/* Kartu rujukan kitab ringkas (selalu terpisah di atas subtitle) */}
+          <div
             style={{
-              margin: 0,
-              fontSize: 38,
-              fontWeight: FONT_WEIGHTS.medium,
-              lineHeight: 1.42,
-              color: COLORS.textPrimary,
+              display: "flex",
+              flexDirection: "column",
+              gap: 14,
+              minHeight: 160,
+              justifyContent: "flex-start",
             }}
           >
-            {renderDialogText(currentTurn.text, activeColor)}
-          </p>
+            {showNihayah && (
+              <KitabReferenceCard
+                item={WUDU_KITAB_REFS.nihayah}
+                emphasized={currentTurn.id === 3}
+              />
+            )}
+            {showMughni && (
+              <KitabReferenceCard
+                item={WUDU_KITAB_REFS.mughni}
+                emphasized={currentTurn.id === 5}
+              />
+            )}
+          </div>
         </div>
 
-        {/* Kartu rujukan kitab ringkas */}
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: 14,
-            minHeight: 185,
-            justifyContent: "flex-end",
-          }}
-        >
-          {showNihayah && (
-            <KitabReferenceCard
-              item={WUDU_KITAB_REFS.nihayah}
-              emphasized={currentTurn.id === 3}
-            />
-          )}
-          {showMughni && (
-            <KitabReferenceCard
-              item={WUDU_KITAB_REFS.mughni}
-              emphasized={currentTurn.id === 5}
-            />
-          )}
-        </div>
+        {/* Subtitle dinamis di area aman bawah (di atas batas UI Reels/TikTok) */}
+        <DynamicSubtitle segment={currentSubtitle} />
       </div>
     </WuduPaperBackground>
   );

@@ -28,10 +28,19 @@ export interface DialogTurn {
   toFrame: number;
   /** Teks dialog lengkap dengan dukungan potongan Arab inline */
   text: string;
+  /** Potongan frasa pendek (maks 2 baris per tampilan) untuk subtitle dinamis */
+  subtitleChunks: string[];
   /** Mode penyorotan diagram wajah SVG */
   diagramMode: "neutral" | "idzar" | "white-area" | "depth" | "summary";
   /** Indeks kartu rujukan kitab yang aktif/ditampilkan */
   showRefs: Array<"nihayah" | "mughni">;
+}
+
+export interface SubtitleSegment {
+  text: string;
+  speaker: WuduSpeaker;
+  fromFrame: number;
+  toFrame: number;
 }
 
 /**
@@ -71,6 +80,11 @@ export const WUDU_DIALOG_TURNS: DialogTurn[] = [
     fromFrame: 0,
     toFrame: 187,
     text: "Eh, Fatimah, tadi aku lihat pas wudu, rambut ati-atimu kok diselipkan ke belakang sih? Takut kena air, ya?",
+    subtitleChunks: [
+      "Eh, Fatimah, tadi aku lihat pas wudu,",
+      "rambut ati-atimu kok diselipkan ke belakang sih?",
+      "Takut kena air, ya?",
+    ],
     diagramMode: "neutral",
     showRefs: [],
   },
@@ -80,6 +94,11 @@ export const WUDU_DIALOG_TURNS: DialogTurn[] = [
     fromFrame: 187,
     toFrame: 425,
     text: "Oh, itu… iya, biar nggak basah aja, Nab. Soalnya aku kira itu udah masuk rambut kepala, jadi cukup diusap belakangan.",
+    subtitleChunks: [
+      "Oh, itu… iya, biar nggak basah aja, Nab.",
+      "Soalnya aku kira itu udah masuk rambut kepala,",
+      "jadi cukup diusap belakangan.",
+    ],
     diagramMode: "neutral",
     showRefs: [],
   },
@@ -89,6 +108,13 @@ export const WUDU_DIALOG_TURNS: DialogTurn[] = [
     fromFrame: 425,
     toFrame: 796,
     text: "Nah, hati-hati, Fatimah. Rambut yang tumbuh sejajar daun telinga itu dalam fikih mazhab Syafi'i disebut الْعِذَارُ. Itu masih bagian dari wajah, beserta area putih di antara rambut itu dan telinga.",
+    subtitleChunks: [
+      "Nah, hati-hati, Fatimah.",
+      "Rambut yang tumbuh sejajar daun telinga itu",
+      "dalam fikih mazhab Syafi'i disebut الْعِذَارُ.",
+      "Itu masih bagian dari wajah,",
+      "beserta area putih di antara rambut itu dan telinga.",
+    ],
     diagramMode: "white-area",
     showRefs: ["nihayah"],
   },
@@ -98,6 +124,11 @@ export const WUDU_DIALOG_TURNS: DialogTurn[] = [
     fromFrame: 796,
     toFrame: 999,
     text: "Jadi wajib dibasuh pas basuh wajah, ya? Kalau rambutnya agak tebal gimana, apa cukup bagian luarnya aja?",
+    subtitleChunks: [
+      "Jadi wajib dibasuh pas basuh wajah, ya?",
+      "Kalau rambutnya agak tebal gimana,",
+      "apa cukup bagian luarnya aja?",
+    ],
     diagramMode: "idzar",
     showRefs: ["nihayah"],
   },
@@ -107,6 +138,12 @@ export const WUDU_DIALOG_TURNS: DialogTurn[] = [
     fromFrame: 999,
     toFrame: 1288,
     text: "Nggak cukup luarnya. Khusus perempuan, الْعِذَارُ wajib dibasuh luar dan dalam sampai ke kulit di baliknya, walaupun lebat, selama masih di dalam batas wajah.",
+    subtitleChunks: [
+      "Nggak cukup luarnya.",
+      "Khusus perempuan, الْعِذَارُ wajib dibasuh",
+      "luar dan dalam sampai ke kulit di baliknya,",
+      "walaupun lebat, selama masih di dalam batas wajah.",
+    ],
     diagramMode: "depth",
     showRefs: ["nihayah", "mughni"],
   },
@@ -116,10 +153,46 @@ export const WUDU_DIALOG_TURNS: DialogTurn[] = [
     fromFrame: 1288,
     toFrame: WUDU_DIALOG_FRAMES,
     text: "Oh, untung kamu ingetin, Nab. Aku ulang wudunya deh, biar airnya benar-benar sampai ke situ.",
+    subtitleChunks: [
+      "Oh, untung kamu ingetin, Nab.",
+      "Aku ulang wudunya deh,",
+      "biar airnya benar-benar sampai ke situ.",
+    ],
     diagramMode: "summary",
     showRefs: ["nihayah", "mughni"],
   },
 ];
+
+/**
+ * Menghitung rentang waktu setiap potongan subtitle secara proporsional
+ * terhadap panjang karakter di dalam [turn.fromFrame, turn.toFrame].
+ */
+export const buildTurnSubtitles = (turn: DialogTurn): SubtitleSegment[] => {
+  const totalDuration = turn.toFrame - turn.fromFrame;
+  const weights = turn.subtitleChunks.map((chunk) =>
+    Math.max(8, chunk.replace(/\s+/g, "").length),
+  );
+  const totalWeight = weights.reduce((sum, w) => sum + w, 0);
+
+  let cursor = turn.fromFrame;
+  return turn.subtitleChunks.map((text, idx) => {
+    const isLast = idx === turn.subtitleChunks.length - 1;
+    const span = isLast
+      ? turn.toFrame - cursor
+      : Math.round((weights[idx] / totalWeight) * totalDuration);
+    const segment: SubtitleSegment = {
+      text,
+      speaker: turn.speaker,
+      fromFrame: cursor,
+      toFrame: cursor + Math.max(1, span),
+    };
+    cursor = segment.toFrame;
+    return segment;
+  });
+};
+
+export const WUDU_SUBTITLE_SEGMENTS: SubtitleSegment[] =
+  WUDU_DIALOG_TURNS.flatMap(buildTurnSubtitles);
 
 export interface KitabRef {
   key: "nihayah" | "mughni";
