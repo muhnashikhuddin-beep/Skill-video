@@ -11,10 +11,8 @@ import {
 } from "../config/theme";
 
 /**
- * Adegan 1 — Hook (00:00 – 00:06 | Frame 0 – 180).
- * Voiceover: "Saat gerhana matahari terjadi, tahukah kamu bagaimana tata cara shalatnya yang benar?"
- *
- * TODO: sync audio (public/audio/voiceover.mp3 belum tersedia; estimasi ~2,5 kata/detik).
+ * Adegan 1 — Hook (00:00.00 – 00:06.33 | Frame 0 – 190, durasi 190 frame).
+ * Disinkronkan dengan public/audio/voiceover.wav.
  */
 export const HookScene: React.FC = () => {
   const frame = useCurrentFrame();
@@ -33,7 +31,7 @@ export const HookScene: React.FC = () => {
   });
 
   // Gerhana mulai menutup matahari secara tenang selama adegan Hook
-  const coverage = interpolate(frame, [8, 155], [0.08, 0.78], {
+  const coverage = interpolate(frame, [8, 165], [0.08, 0.78], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: MOTION.easeInOutCubic,

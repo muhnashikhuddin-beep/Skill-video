@@ -23,29 +23,26 @@ const REMINDER_POINTS: ReminderPoint[] = [
     id: "niat",
     label: "1. Niat",
     emphasis: "Kusufisy-Syams",
-    startFrame: 26,
+    startFrame: 34,
   },
   {
     id: "sirr",
     label: "2. Bacaan",
     emphasis: "Sirr (pelan)",
     hasSoundWave: true,
-    startFrame: 88,
+    startFrame: 118,
   },
   {
     id: "khutbah",
     label: "3. Disunnahkan",
     emphasis: "2 Khutbah",
-    startFrame: 152,
+    startFrame: 210,
   },
 ];
 
 /**
- * Adegan 5 — Ketentuan Penting (00:46 – 00:54 | Frame 1.380 – 1.620).
- * Voiceover: "Jangan lupa niat khusus shalat gerhana matahari. Karena dikerjakan siang hari,
- * bacaannya disunnahkan pelan atau sirr, lalu ditutup dengan dua khutbah."
- *
- * TODO: sync audio (public/audio/voiceover.mp3 belum tersedia; estimasi ~2,5 kata/detik).
+ * Adegan 5 — Ketentuan Penting (01:01.97 – 01:12.70 | Frame 1.859 – 2.181, durasi 322 frame).
+ * Disinkronkan dengan public/audio/voiceover.wav.
  */
 export const KetentuanPentingScene: React.FC = () => {
   const frame = useCurrentFrame();

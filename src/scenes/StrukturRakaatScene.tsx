@@ -25,52 +25,48 @@ const MOVEMENT_STEPS: MovementStep[] = [
     posture: "berdiri",
     label: "Berdiri 1 (Fatihah)",
     highlight: true,
-    startFrame: 42,
+    startFrame: 54,
   },
   {
     id: "rukuk-1",
     posture: "rukuk",
     label: "Rukuk 1",
     highlight: true,
-    startFrame: 102,
+    startFrame: 132,
   },
   {
     id: "itidal",
     posture: "itidal",
     label: "I'tidal",
     highlight: false,
-    startFrame: 162,
+    startFrame: 210,
   },
   {
     id: "berdiri-2",
     posture: "berdiri",
     label: "Berdiri 2 (Fatihah lagi)",
     highlight: true,
-    startFrame: 222,
+    startFrame: 292,
   },
   {
     id: "rukuk-2",
     posture: "rukuk",
     label: "Rukuk 2",
     highlight: true,
-    startFrame: 290,
+    startFrame: 382,
   },
   {
     id: "sujud",
     posture: "sujud",
     label: "Sujud 2×",
     highlight: false,
-    startFrame: 350,
+    startFrame: 465,
   },
 ];
 
 /**
- * Adegan 3 — Struktur Utama 1 Rakaat (00:18 – 00:34 | Frame 540 – 1.020).
- * Voiceover: "Berbeda dari shalat biasa, shalat gerhana dikerjakan dua rakaat dengan dua kali berdiri
- * dan dua kali rukuk di setiap rakaat. Setelah rukuk pertama, kita berdiri membaca Al-Fatihah lagi,
- * lalu rukuk kedua, baru sujud dua kali."
- *
- * TODO: sync audio (public/audio/voiceover.mp3 belum tersedia; estimasi ~2,5 kata/detik).
+ * Adegan 3 — Struktur Utama 1 Rakaat (00:20.77 – 00:41.27 | Frame 623 – 1.238, durasi 615 frame).
+ * Disinkronkan dengan public/audio/voiceover.wav.
  */
 export const StrukturRakaatScene: React.FC = () => {
   const frame = useCurrentFrame();
