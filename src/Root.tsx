@@ -10,6 +10,7 @@ import {
   TingkatanBacaanScene,
 } from "./scenes";
 import { WuduIdzarVideo } from "./scenes/WuduIdzarVideo";
+import { WuduIdzar3DVideo } from "./scenes/WuduIdzar3DVideo";
 import { WUDU_FPS, WUDU_TOTAL_FRAMES } from "./config/wuduIdzar";
 
 /**
@@ -87,6 +88,14 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="WuduIdzar"
         component={WuduIdzarVideo}
+        durationInFrames={WUDU_TOTAL_FRAMES}
+        fps={WUDU_FPS}
+        width={CANVAS.width}
+        height={CANVAS.height}
+      />
+      <Composition
+        id="WuduIdzar3D"
+        component={WuduIdzar3DVideo}
         durationInFrames={WUDU_TOTAL_FRAMES}
         fps={WUDU_FPS}
         width={CANVAS.width}
