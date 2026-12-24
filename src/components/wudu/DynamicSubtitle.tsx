@@ -81,7 +81,7 @@ export const DynamicSubtitle: React.FC<DynamicSubtitleProps> = ({
     <div
       style={{
         width: "100%",
-        minHeight: 168,
+        minHeight: 136,
         display: "flex",
         flexDirection: "column",
         justifyContent: "flex-end",
@@ -91,16 +91,16 @@ export const DynamicSubtitle: React.FC<DynamicSubtitleProps> = ({
       <div
         style={{
           backgroundColor: "rgba(255, 255, 255, 0.96)",
-          borderRadius: 24,
+          borderRadius: 22,
           border: `2px solid ${COLORS.borderLight}`,
           borderLeft: `8px solid ${accent}`,
-          padding: "18px 28px 22px",
+          padding: "12px 24px 16px",
           boxSizing: "border-box",
-          boxShadow: "0 14px 32px -18px rgba(15, 23, 42, 0.2)",
+          boxShadow: "0 14px 30px -18px rgba(15, 23, 42, 0.2)",
           display: "flex",
           flexDirection: "column",
           alignItems: "flex-start",
-          gap: 10,
+          gap: 6,
           opacity: fadeIn * fadeOut,
           transform: `translateY(${translateY}px)`,
         }}
@@ -118,10 +118,10 @@ export const DynamicSubtitle: React.FC<DynamicSubtitleProps> = ({
           />
           <span
             style={{
-              padding: "3px 14px",
+              padding: "2px 13px",
               borderRadius: 999,
               backgroundColor: softBg,
-              fontSize: 22,
+              fontSize: 21,
               fontWeight: FONT_WEIGHTS.bold,
               color: accent,
               lineHeight: 1.2,
@@ -136,9 +136,9 @@ export const DynamicSubtitle: React.FC<DynamicSubtitleProps> = ({
           style={{
             margin: 0,
             width: "100%",
-            fontSize: 38,
+            fontSize: 34,
             fontWeight: FONT_WEIGHTS.semibold,
-            lineHeight: 1.38,
+            lineHeight: 1.35,
             color: COLORS.textPrimary,
             display: "-webkit-box",
             WebkitLineClamp: 2,

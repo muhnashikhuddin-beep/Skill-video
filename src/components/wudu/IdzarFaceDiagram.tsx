@@ -1,5 +1,5 @@
 import React from "react";
-import { interpolate, useCurrentFrame } from "remotion";
+import { useCurrentFrame } from "remotion";
 import { COLORS, FONTS, FONT_WEIGHTS } from "../../config/theme";
 import { WUDU_COLORS } from "../../config/wuduIdzar";
 
@@ -8,8 +8,12 @@ export interface IdzarFaceDiagramProps {
 }
 
 /**
- * Diagram siluet wajah samping (SVG minimalis, netral, sopan)
- * dengan highlight warna lembut dan garis panah berlabel الْعِذَارُ.
+ * Diagram siluet wajah samping (SVG minimalis, netral, sopan):
+ * - Daun telinga jelas & mudah dikenali (helix, concha, lobus).
+ * - Rambut الْعِذَارُ digambar dengan arsiran/helaian rambut halus natural
+ *   tepat di depan telinga (bukan balok gelap kaku).
+ * - Area putih tampak jelas di antara 'idzar dan daun telinga.
+ * - Label الْعِذَارُ & "Rambut sejajar telinga" langsung terbaca jelas sejak awal.
  */
 export const IdzarFaceDiagram: React.FC<IdzarFaceDiagramProps> = ({ mode }) => {
   const frame = useCurrentFrame();
@@ -20,11 +24,10 @@ export const IdzarFaceDiagram: React.FC<IdzarFaceDiagramProps> = ({ mode }) => {
   const showDepth = mode === "depth" || mode === "summary";
 
   const pulse = 0.5 + 0.5 * Math.sin(frame * 0.14);
-  const arrowFade = interpolate(showIdzar ? 1 : 0, [0, 1], [0, 1]);
 
   const statusBadgeText =
     mode === "neutral"
-      ? "Area Samping Wajah & Telinga"
+      ? "Letak Rambut 'Idzar & Area Putih"
       : mode === "white-area"
         ? "'Idzar + Area Putih = Bagian Wajah"
         : mode === "idzar"
@@ -38,21 +41,22 @@ export const IdzarFaceDiagram: React.FC<IdzarFaceDiagramProps> = ({ mode }) => {
       style={{
         width: "100%",
         backgroundColor: COLORS.surface,
-        borderRadius: 32,
+        borderRadius: 30,
         border: `2px solid ${COLORS.borderLight}`,
-        padding: "28px 32px 24px",
+        padding: "18px 24px 14px",
         boxSizing: "border-box",
-        boxShadow: "0 12px 32px -18px rgba(15, 23, 42, 0.14)",
+        boxShadow: "0 12px 30px -18px rgba(15, 23, 42, 0.14)",
         display: "flex",
         flexDirection: "column",
         alignItems: "center",
-        gap: 14,
+        gap: 10,
+        flexShrink: 0,
       }}
     >
       {/* Badge keterangan status diagram */}
       <div
         style={{
-          padding: "10px 24px",
+          padding: "7px 22px",
           borderRadius: 999,
           backgroundColor: showDepth
             ? WUDU_COLORS.zainabSoft
@@ -66,13 +70,13 @@ export const IdzarFaceDiagram: React.FC<IdzarFaceDiagramProps> = ({ mode }) => {
                 ? "#7DD3FC"
                 : COLORS.borderLight
           }`,
-          fontSize: 28,
+          fontSize: 24,
           fontWeight: FONT_WEIGHTS.semibold,
           color: showDepth
             ? WUDU_COLORS.zainab
             : showWhiteArea
               ? WUDU_COLORS.water
-              : COLORS.textSecondary,
+              : COLORS.textPrimary,
           textAlign: "center",
         }}
       >
@@ -81,8 +85,8 @@ export const IdzarFaceDiagram: React.FC<IdzarFaceDiagramProps> = ({ mode }) => {
 
       <svg
         width={840}
-        height={510}
-        viewBox="0 0 840 510"
+        height={390}
+        viewBox="0 0 840 390"
         style={{ display: "block", width: "100%", height: "auto" }}
       >
         <defs>
@@ -106,154 +110,205 @@ export const IdzarFaceDiagram: React.FC<IdzarFaceDiagramProps> = ({ mode }) => {
           >
             <path d="M 0 1 L 9 5 L 0 9 z" fill={WUDU_COLORS.water} />
           </marker>
+          <clipPath id="idzar-hair-zone">
+            <path d="M 122 126 C 128 158, 128 202, 120 242 C 128 244, 144 242, 152 234 C 158 200, 158 160, 152 124 Z" />
+          </clipPath>
         </defs>
 
-        {/* Siluet kepala & wajah samping minimalis (menghadap kiri) */}
-        <g transform="translate(270, 22)">
+        {/* === SILUET KEPALA & WAJAH SAMPING (menghadap kiri) === */}
+        <g transform="translate(275, 10)">
           {/* Latar hijab / penutup kepala netral */}
           <path
-            d="M 155 24 C 258 24, 310 100, 305 205 C 302 292, 272 365, 228 415 L 222 465 L 86 465 L 92 385 C 46 374, 24 344, 26 306 C 14 294, 16 280, 26 270 C 18 258, 12 246, 20 236 C 12 222, 0 208, 4 196 C 7 186, 26 176, 30 158 C 32 94, 78 24, 155 24 Z"
+            d="M 148 16 C 244 16, 292 84, 288 180 C 284 256, 256 320, 214 362 L 208 380 L 74 380 L 80 330 C 38 320, 18 292, 20 258 C 10 246, 12 234, 20 226 C 12 216, 8 204, 14 196 C 6 184, -4 170, 0 160 C 4 150, 22 142, 26 126 C 28 72, 72 16, 148 16 Z"
             fill={WUDU_COLORS.hijabZainab}
             stroke={COLORS.textSecondary}
-            strokeWidth={3}
+            strokeWidth={2.8}
             strokeLinejoin="round"
-            opacity={0.75}
+            opacity={0.78}
           />
 
           {/* Siluet kulit wajah samping */}
           <path
-            d="M 118 72 C 74 72, 34 108, 30 160 C 26 178, 7 190, 4 202 C 2 214, 24 218, 26 228 C 28 238, 14 246, 22 256 C 30 264, 18 272, 26 282 C 32 290, 28 310, 44 334 C 66 364, 124 374, 174 342 C 216 314, 232 254, 226 178 C 220 112, 176 72, 118 72 Z"
+            d="M 106 54 C 66 54, 30 88, 26 134 C 22 150, 4 160, 2 172 C 0 182, 20 186, 22 195 C 24 204, 12 210, 18 220 C 26 228, 16 234, 22 244 C 28 252, 24 270, 38 290 C 60 318, 118 326, 168 296 C 206 272, 224 222, 220 156 C 214 96, 168 54, 106 54 Z"
             fill={WUDU_COLORS.skin}
             stroke={WUDU_COLORS.skinStroke}
-            strokeWidth={3.5}
+            strokeWidth={3.2}
             strokeLinejoin="round"
           />
 
           {/* Leher minimalis */}
           <path
-            d="M 108 358 L 106 435 L 198 435 L 200 326"
+            d="M 96 310 L 94 374 L 182 374 L 184 282"
             fill={WUDU_COLORS.skin}
             stroke={WUDU_COLORS.skinStroke}
-            strokeWidth={3}
+            strokeWidth={2.8}
           />
 
-          {/* Garis batas wajah depan-samping (halus) */}
+          {/* Garis batas rambut / wajah depan-samping (halus) */}
           <path
-            d="M 88 76 C 118 98, 134 148, 132 215 C 130 280, 120 330, 102 356"
+            d="M 80 58 C 108 78, 124 122, 122 184 C 120 242, 110 286, 94 308"
             fill="none"
             stroke={WUDU_COLORS.zainab}
-            strokeWidth={2.5}
-            strokeDasharray="7 7"
-            opacity={showIdzar ? 0.45 : 0.15}
+            strokeWidth={2.4}
+            strokeDasharray="6 6"
+            opacity={showIdzar ? 0.52 : 0.25}
           />
 
           {/* Alis & mata samping tertutup tenang */}
           <path
-            d="M 48 164 Q 68 156 84 166"
+            d="M 42 134 Q 60 127 74 136"
             fill="none"
             stroke={WUDU_COLORS.skinStroke}
-            strokeWidth={3.2}
+            strokeWidth={3}
             strokeLinecap="round"
           />
           <path
-            d="M 52 188 Q 68 196 82 188"
+            d="M 46 154 Q 60 161 72 154"
             fill="none"
             stroke={WUDU_COLORS.skinStroke}
-            strokeWidth={2.8}
+            strokeWidth={2.6}
             strokeLinecap="round"
           />
 
-          {/* Area Putih (antara 'idzar dan daun telinga) */}
-          {showWhiteArea && (
-            <rect
-              x={178}
-              y={170}
-              width={26}
-              height={112}
-              rx={12}
-              fill={WUDU_COLORS.whiteAreaHighlight}
-              opacity={0.32 + 0.16 * pulse}
-              stroke={WUDU_COLORS.water}
-              strokeWidth={2.5}
-              strokeDasharray="6 4"
-            />
-          )}
-
-          {/* Daun Telinga */}
-          <path
-            d="M 206 168 C 234 164, 244 196, 236 232 C 230 258, 214 276, 200 272"
-            fill={WUDU_COLORS.skin}
-            stroke={WUDU_COLORS.skinStroke}
-            strokeWidth={3.5}
-            strokeLinecap="round"
-          />
-          <path
-            d="M 212 190 C 224 192, 226 218, 214 236"
-            fill="none"
-            stroke={WUDU_COLORS.skinStroke}
-            strokeWidth={2.5}
-            strokeLinecap="round"
-            opacity={0.7}
-          />
-
-          {/* Rambut 'Idzar / Ati-Ati (sejajar daun telinga) */}
-          <path
-            d="M 148 172 C 154 206, 152 248, 146 286 L 174 282 C 178 244, 178 206, 172 170 Z"
-            fill={WUDU_COLORS.hairDark}
-            opacity={0.82}
-          />
-
-          {/* Highlight lembut di area 'idzar */}
+          {/* === AREA PUTIH (terlihat jelas di antara 'idzar dan daun telinga) === */}
           <rect
-            x={140}
-            y={164}
-            width={40}
-            height={128}
-            rx={18}
-            fill={WUDU_COLORS.idzarHighlight}
-            opacity={showIdzar ? 0.34 + 0.18 * pulse : 0}
-            stroke={WUDU_COLORS.zainab}
-            strokeWidth={showIdzar ? 3.5 : 0}
+            x={156}
+            y={132}
+            width={34}
+            height={108}
+            rx={14}
+            fill={showWhiteArea ? "#E0F2FE" : "#FFFDF9"}
+            opacity={showWhiteArea ? 0.85 + 0.12 * pulse : 0.72}
+            stroke={showWhiteArea ? WUDU_COLORS.water : COLORS.lineSubtle}
+            strokeWidth={showWhiteArea ? 2.8 : 1.8}
+            strokeDasharray="5 4"
           />
 
-          {/* Indikator luar & dalam (zhahir & bathin) sampai kulit di baliknya */}
-          {showDepth && (
-            <g opacity={0.95}>
-              {[192, 222, 252].map((cy, idx) => {
-                const waveX = Math.sin(frame * 0.2 + idx * 1.1) * 4;
-                return (
-                  <circle
-                    key={cy}
-                    cx={160 + waveX}
-                    cy={cy}
-                    r={6}
-                    fill="#FFFFFF"
-                    stroke={WUDU_COLORS.water}
-                    strokeWidth={2.5}
-                  />
-                );
-              })}
+          {/* === DAUN TELINGA (jelas, anatomis minimalis, mudah dikenali) === */}
+          <g>
+            {/* Kontur luar daun telinga */}
+            <path
+              d="M 192 134 C 216 118, 244 136, 242 174 C 240 208, 224 238, 204 242 C 192 244, 186 232, 189 220 C 191 212, 198 206, 194 196 C 190 186, 186 172, 192 162 Z"
+              fill={WUDU_COLORS.skin}
+              stroke={WUDU_COLORS.skinStroke}
+              strokeWidth={3.4}
+              strokeLinejoin="round"
+            />
+            {/* Bayangan lembut cekungan dalam (concha) */}
+            <path
+              d="M 200 148 C 216 138, 232 154, 228 180 C 225 198, 214 214, 204 216"
+              fill={WUDU_COLORS.skinShadow}
+              opacity={0.75}
+            />
+            {/* Garis lekuk helix dalam */}
+            <path
+              d="M 200 146 C 217 136, 231 152, 228 178 C 225 196, 214 212, 203 214"
+              fill="none"
+              stroke={WUDU_COLORS.skinStroke}
+              strokeWidth={2.5}
+              strokeLinecap="round"
+            />
+            {/* Garis antihelix / tragus */}
+            <path
+              d="M 195 166 C 204 166, 208 176, 204 188 C 202 195, 197 198, 195 194"
+              fill="none"
+              stroke={WUDU_COLORS.skinStroke}
+              strokeWidth={2.2}
+              strokeLinecap="round"
+            />
+          </g>
+
+          {/* === RAMBUT 'IDZAR / ATI-ATI (arsiran halus natural, bukan balok gelap kaku) === */}
+          <g>
+            {/* Latar highlight lembut di area 'idzar */}
+            <path
+              d="M 119 124 C 127 158, 127 204, 118 244 L 152 238 C 159 202, 159 158, 152 122 Z"
+              fill={WUDU_COLORS.zainabSoft}
+              opacity={showIdzar ? 0.65 + 0.25 * pulse : 0.35}
+              stroke={showIdzar ? WUDU_COLORS.zainab : WUDU_COLORS.zainabBorder}
+              strokeWidth={showIdzar ? 2.8 : 1.6}
+            />
+
+            {/* Helaian/arsiran rambut halus natural */}
+            <g clipPath="url(#idzar-hair-zone)" strokeLinecap="round" fill="none">
+              <path
+                d="M 126 124 C 134 156, 132 200, 125 240"
+                stroke={WUDU_COLORS.hairSoft}
+                strokeWidth={2.4}
+                opacity={0.78}
+              />
+              <path
+                d="M 131 124 C 140 158, 138 202, 130 241"
+                stroke={WUDU_COLORS.hairDark}
+                strokeWidth={2.8}
+                opacity={0.86}
+              />
+              <path
+                d="M 136 124 C 145 156, 143 198, 136 239"
+                stroke={WUDU_COLORS.hairSoft}
+                strokeWidth={2.2}
+                opacity={0.74}
+              />
+              <path
+                d="M 141 124 C 149 158, 148 198, 141 236"
+                stroke={WUDU_COLORS.hairDark}
+                strokeWidth={2.6}
+                opacity={0.82}
+              />
+              <path
+                d="M 146 126 C 153 156, 152 194, 146 232"
+                stroke={WUDU_COLORS.hairSoft}
+                strokeWidth={2.0}
+                opacity={0.72}
+              />
+              {/* Anak rambut lembut di tepi depan */}
+              <path
+                d="M 123 142 C 127 166, 126 188, 121 214"
+                stroke={WUDU_COLORS.hairSoft}
+                strokeWidth={1.6}
+                opacity={0.58}
+              />
             </g>
-          )}
+
+            {/* Tetesan air tembus luar & dalam (zhahir & bathin) pada mode depth/summary */}
+            {showDepth && (
+              <g opacity={0.96}>
+                {[150, 182, 214].map((cy, idx) => {
+                  const waveX = Math.sin(frame * 0.22 + idx * 1.1) * 4;
+                  return (
+                    <circle
+                      key={cy}
+                      cx={139 + waveX}
+                      cy={cy}
+                      r={5.5}
+                      fill="#FFFFFF"
+                      stroke={WUDU_COLORS.water}
+                      strokeWidth={2.4}
+                    />
+                  );
+                })}
+              </g>
+            )}
+          </g>
         </g>
 
-        {/* === PANAH & LABEL KIRI: الْعِذَارُ === */}
-        <g opacity={showIdzar ? 1 : 0.28}>
+        {/* === PANAH & LABEL KIRI: الْعِذَارُ (selalu jelas & terbaca sejak awal) === */}
+        <g opacity={showIdzar ? 1 : 0.94}>
           <rect
-            x={28}
-            y={164}
-            width={254}
+            x={24}
+            y={124}
+            width={256}
             height={118}
             rx={24}
-            fill={showIdzar ? WUDU_COLORS.zainabSoft : COLORS.surfaceSubtle}
+            fill={showIdzar ? WUDU_COLORS.zainabSoft : "#FFFFFF"}
             stroke={
-              showIdzar ? WUDU_COLORS.zainabBorder : COLORS.borderLight
+              showIdzar ? WUDU_COLORS.zainab : WUDU_COLORS.zainabBorder
             }
             strokeWidth={3}
           />
           <text
-            x={155}
-            y={222}
+            x={152}
+            y={182}
             textAnchor="middle"
             fontFamily={FONTS.arabic}
             fontSize={48}
@@ -264,8 +319,8 @@ export const IdzarFaceDiagram: React.FC<IdzarFaceDiagramProps> = ({ mode }) => {
             الْعِذَارُ
           </text>
           <text
-            x={155}
-            y={260}
+            x={152}
+            y={220}
             textAnchor="middle"
             fontFamily={FONTS.sans}
             fontSize={22}
@@ -275,30 +330,29 @@ export const IdzarFaceDiagram: React.FC<IdzarFaceDiagramProps> = ({ mode }) => {
             Rambut sejajar telinga
           </text>
           <path
-            d="M 282 224 L 402 246"
+            d="M 280 184 L 392 192"
             fill="none"
             stroke={WUDU_COLORS.zainab}
-            strokeWidth={4}
+            strokeWidth={3.8}
             markerEnd="url(#idzar-arrow-teal)"
-            opacity={arrowFade || 0.4}
           />
         </g>
 
-        {/* === PANAH & LABEL KANAN: Area Putih / Zhahir-Bathin === */}
-        <g opacity={showWhiteArea ? 1 : 0.2}>
+        {/* === PANAH & LABEL KANAN ATAS: Area Putih === */}
+        <g opacity={showWhiteArea ? 1 : 0.65}>
           <rect
             x={556}
-            y={114}
-            width={256}
-            height={116}
+            y={76}
+            width={258}
+            height={108}
             rx={24}
-            fill={WUDU_COLORS.waterSoft}
-            stroke="#7DD3FC"
+            fill={showWhiteArea ? WUDU_COLORS.waterSoft : "#FFFFFF"}
+            stroke={showWhiteArea ? WUDU_COLORS.water : "#7DD3FC"}
             strokeWidth={3}
           />
           <text
-            x={684}
-            y={162}
+            x={685}
+            y={122}
             textAnchor="middle"
             fontFamily={FONTS.sans}
             fontSize={24}
@@ -308,40 +362,40 @@ export const IdzarFaceDiagram: React.FC<IdzarFaceDiagramProps> = ({ mode }) => {
             Area Putih
           </text>
           <text
-            x={684}
-            y={198}
+            x={685}
+            y={156}
             textAnchor="middle"
             fontFamily={FONTS.sans}
             fontSize={20}
             fontWeight={500}
             fill={COLORS.textPrimary}
           >
-            Antara 'idzar &amp; telinga
+            Antara &apos;idzar &amp; telinga
           </text>
           <path
-            d="M 556 178 L 478 212"
+            d="M 556 136 L 468 178"
             fill="none"
             stroke={WUDU_COLORS.water}
-            strokeWidth={4}
+            strokeWidth={3.8}
             markerEnd="url(#idzar-arrow-blue)"
           />
         </g>
 
-        {/* === KARTU BAWAH KANAN: Wajib Luar & Dalam (Zhahir & Bathin) === */}
+        {/* === KARTU KANAN BAWAH: Wajib Luar & Dalam (Zhahir & Bathin) === */}
         <g opacity={showDepth ? 1 : 0}>
           <rect
             x={556}
-            y={284}
-            width={256}
-            height={112}
+            y={224}
+            width={258}
+            height={108}
             rx={24}
             fill={WUDU_COLORS.zainabSoft}
             stroke={WUDU_COLORS.zainabBorder}
             strokeWidth={3}
           />
           <text
-            x={684}
-            y={330}
+            x={685}
+            y={270}
             textAnchor="middle"
             fontFamily={FONTS.sans}
             fontSize={24}
@@ -351,8 +405,8 @@ export const IdzarFaceDiagram: React.FC<IdzarFaceDiagramProps> = ({ mode }) => {
             Luar &amp; Dalam
           </text>
           <text
-            x={684}
-            y={366}
+            x={685}
+            y={304}
             textAnchor="middle"
             fontFamily={FONTS.sans}
             fontSize={20}
@@ -362,10 +416,10 @@ export const IdzarFaceDiagram: React.FC<IdzarFaceDiagramProps> = ({ mode }) => {
             Tembus ke kulit (walau lebat)
           </text>
           <path
-            d="M 556 322 L 452 276"
+            d="M 556 268 L 436 226"
             fill="none"
             stroke={WUDU_COLORS.zainab}
-            strokeWidth={4}
+            strokeWidth={3.8}
             markerEnd="url(#idzar-arrow-teal)"
           />
         </g>
