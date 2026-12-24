@@ -1,6 +1,7 @@
-import React from "react";
+import React, { useId } from "react";
 import { AbsoluteFill, Easing, interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import {
+  CANVAS,
   COLORS,
   FONTS,
   FONT_SIZES,
@@ -30,6 +31,8 @@ export interface SlideLayoutProps {
 /**
  * Layout standar 1080x1920 px dengan safe zone Reels/Shorts:
  * Atas 120px | Kiri & Kanan 72px | Bawah 200px.
+ * Latar memakai tekstur kertas sedikit kusut (subtle crumpled paper) hangat #F7F4EE
+ * berbasis SVG inline murni (<feTurbulence> + <feDiffuseLighting> + vignette tepi tipis).
  */
 export const SlideLayout: React.FC<SlideLayoutProps> = ({
   sceneNumber,
@@ -42,6 +45,10 @@ export const SlideLayout: React.FC<SlideLayoutProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const { durationInFrames } = useVideoConfig();
+  const rawId = useId().replace(/:/g, "");
+  const paperFilterId = `paper-crumple-${rawId}`;
+  const grainFilterId = `paper-grain-${rawId}`;
+  const vignetteId = `paper-vignette-${rawId}`;
 
   const localDuration = sceneDurationInFrames ?? durationInFrames;
   const globalFrame = sceneStartFrame + frame;
@@ -91,11 +98,134 @@ export const SlideLayout: React.FC<SlideLayoutProps> = ({
         display: "flex",
         flexDirection: "column",
         boxSizing: "border-box",
+        position: "relative",
+        overflow: "hidden",
       }}
     >
+      {/* Lapisan tekstur kertas kusut halus (SVG inline murni, tanpa gambar eksternal) */}
+      <svg
+        width={CANVAS.width}
+        height={CANVAS.height}
+        viewBox={`0 0 ${CANVAS.width} ${CANVAS.height}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          pointerEvents: "none",
+          zIndex: 0,
+        }}
+      >
+        <defs>
+          {/* Tekstur lipatan kertas lembut */}
+          <filter
+            id={paperFilterId}
+            x="0%"
+            y="0%"
+            width="100%"
+            height="100%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.013 0.016"
+              numOctaves={4}
+              seed={7}
+              result="noise"
+            />
+            <feDiffuseLighting
+              in="noise"
+              lightingColor="#FFFDF8"
+              surfaceScale={1.5}
+              result="lighting"
+            >
+              <feDistantLight azimuth={52} elevation={62} />
+            </feDiffuseLighting>
+          </filter>
+
+          {/* Serat kertas sangat halus */}
+          <filter
+            id={grainFilterId}
+            x="0%"
+            y="0%"
+            width="100%"
+            height="100%"
+            colorInterpolationFilters="sRGB"
+          >
+            <feTurbulence
+              type="fractalNoise"
+              baseFrequency="0.65"
+              numOctaves={2}
+              seed={3}
+              stitchTiles="stitch"
+              result="grain"
+            />
+            <feColorMatrix type="saturate" values="0" in="grain" />
+          </filter>
+
+          {/* Vignette tepi tipis bernuansa hangat */}
+          <radialGradient
+            id={vignetteId}
+            cx="50%"
+            cy="48%"
+            r="72%"
+            fx="50%"
+            fy="48%"
+          >
+            <stop offset="0%" stopColor="rgba(120, 102, 78, 0)" />
+            <stop offset="62%" stopColor="rgba(120, 102, 78, 0)" />
+            <stop offset="100%" stopColor="rgba(120, 102, 78, 0.16)" />
+          </radialGradient>
+        </defs>
+
+        {/* Warna dasar kertas hangat */}
+        <rect
+          x={0}
+          y={0}
+          width={CANVAS.width}
+          height={CANVAS.height}
+          fill={COLORS.background}
+        />
+
+        {/* Lipatan kertas halus (opasitas rendah agar kontras teks & Amiri tetap tajam) */}
+        <rect
+          x={0}
+          y={0}
+          width={CANVAS.width}
+          height={CANVAS.height}
+          filter={`url(#${paperFilterId})`}
+          opacity={0.34}
+          style={{ mixBlendMode: "multiply" }}
+        />
+
+        {/* Serat halus permukaan kertas */}
+        <rect
+          x={0}
+          y={0}
+          width={CANVAS.width}
+          height={CANVAS.height}
+          filter={`url(#${grainFilterId})`}
+          opacity={0.035}
+          style={{ mixBlendMode: "multiply" }}
+        />
+
+        {/* Vignette lembut di tepi kanvas */}
+        <rect
+          x={0}
+          y={0}
+          width={CANVAS.width}
+          height={CANVAS.height}
+          fill={`url(#${vignetteId})`}
+        />
+      </svg>
+
       {/* Header minimal: nomor adegan + garis progres tipis */}
       <div
         style={{
+          position: "relative",
+          zIndex: 1,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
@@ -155,6 +285,8 @@ export const SlideLayout: React.FC<SlideLayoutProps> = ({
       {/* Area konten utama */}
       <div
         style={{
+          position: "relative",
+          zIndex: 1,
           flex: 1,
           display: "flex",
           flexDirection: "column",

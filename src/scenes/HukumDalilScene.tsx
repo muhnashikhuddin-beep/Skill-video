@@ -2,8 +2,8 @@ import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SlideLayout } from "../components";
 import {
+  ARABIC_TEXT_STYLE,
   COLORS,
-  FONTS,
   FONT_SIZES,
   FONT_WEIGHTS,
   LINE_HEIGHTS,
@@ -122,13 +122,13 @@ export const HukumDalilScene: React.FC = () => {
         />
 
         <p
-          dir="rtl"
+          lang="ar"
+          dir={ARABIC_TEXT_STYLE.direction}
           style={{
             margin: 0,
-            fontFamily: FONTS.arabic,
+            ...ARABIC_TEXT_STYLE,
             fontSize: FONT_SIZES.arabicQuote,
             fontWeight: FONT_WEIGHTS.bold,
-            lineHeight: LINE_HEIGHTS.arabic,
             color: COLORS.textPrimary,
             textAlign: "center",
           }}

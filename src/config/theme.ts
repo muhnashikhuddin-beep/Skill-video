@@ -1,4 +1,24 @@
+import { loadFont as loadAmiri } from "@remotion/google-fonts/Amiri";
+import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import { Easing } from "remotion";
+
+/**
+ * Muat Google Fonts lewat @remotion/google-fonts agar terjamin siap sebelum render frame.
+ */
+const { fontFamily: interFontFamily } = loadInter("normal", {
+  weights: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+});
+
+loadInter("italic", {
+  weights: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+});
+
+const { fontFamily: amiriFontFamily } = loadAmiri("normal", {
+  weights: ["400", "700"],
+  subsets: ["arabic", "latin"],
+});
 
 /**
  * Sistem desain terpusat untuk video edukasi "Dalil & Tata Cara Shalat Gerhana Matahari".
@@ -22,8 +42,8 @@ export const SAFE_ZONE = {
 } as const;
 
 export const COLORS = {
-  // 60% Latar
-  background: "#F8FAFC",
+  // 60% Latar (kertas hangat lembut)
+  background: "#F7F4EE",
   surface: "#FFFFFF",
   surfaceSubtle: "#F1F5F9",
   // 30% Teks & garis utama
@@ -42,9 +62,8 @@ export const COLORS = {
 } as const;
 
 export const FONTS = {
-  sans: '"Inter", "SF Pro Display", "Segoe UI", system-ui, -apple-system, sans-serif',
-  arabic:
-    '"Amiri", "Scheherazade New", "Noto Naskh Arabic", "Traditional Arabic", "DejaVu Sans", serif',
+  sans: `${interFontFamily}, "SF Pro Display", "Segoe UI", system-ui, -apple-system, sans-serif`,
+  arabic: `${amiriFontFamily}, "Noto Naskh Arabic", "DejaVu Sans", serif`,
   mono: '"JetBrains Mono", "SF Mono", "Menlo", monospace',
 } as const;
 
@@ -72,8 +91,18 @@ export const FONT_WEIGHTS = {
 export const LINE_HEIGHTS = {
   title: 1.15,
   body: 1.35,
-  arabic: 1.85,
+  arabic: 1.9,
   label: 1.2,
+} as const;
+
+/**
+ * Gaya standar untuk seluruh teks Arab / hadis menggunakan Amiri.
+ */
+export const ARABIC_TEXT_STYLE = {
+  fontFamily: FONTS.arabic,
+  direction: "rtl",
+  lineHeight: LINE_HEIGHTS.arabic,
+  letterSpacing: 0,
 } as const;
 
 /**
