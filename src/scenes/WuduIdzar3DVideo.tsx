@@ -20,99 +20,153 @@ import {
   WUDU_INTRO_FRAMES,
   WUDU_TOTAL_FRAMES,
 } from "../config/wuduIdzar";
-import { Character3D } from "../components/wudu3d/Character3D";
+import { Character3D, CharacterPose } from "../components/wudu3d/Character3D";
+import { HairCrossSection3D } from "../components/wudu3d/HairCrossSection3D";
 import { IdzarHeadModel3D } from "../components/wudu3d/IdzarHeadModel3D";
 import { Wudu3DOverlays } from "../components/wudu3d/Wudu3DOverlays";
 import { WuduStage3D } from "../components/wudu3d/WuduStage3D";
 
 /**
- * Mengatur posisi & target kamera secara halus dan deterministik per frame:
- * - Intro (0–90): framing keran air + Fatimah & Zainab.
- * - Dialog umum (1, 2, 4, 6): framing dua karakter.
- * - Penjelasan 'idzar (3 & 5): zoom/pan halus ke model kepala/telinga 3D.
- * - Outro (terakhir 90): camera pull back perlahan.
+ * Kamera dinamis (anti-kaku) per adegan:
+ * - Adegan 0 (0–90): close-up keran -> geser ke Fatimah -> melebar ke Zainab ("?").
+ * - Adegan 1 (Giliran 1): sudut samping keduanya.
+ * - Adegan 2 (Giliran 2): medium close-up Fatimah.
+ * - Adegan 3 (Giliran 3): zoom-in model kepala 3D (kedua karakter disingkirkan!).
+ * - Adegan 4 (Giliran 4): Fatimah berpikir -> zoom makro rambut tebal 'idzar.
+ * - Adegan 5 (Giliran 5): penampang melintang kulit & rambut 3D (air menembus ke kulit).
+ * - Adegan 6 (Giliran 6): kembali ke tempat wudu (pencahayaan lebih hangat).
+ * - Adegan 7 (Outro): pull back perlahan.
  */
 const CameraRig: React.FC<{
   frame: number;
   turnId: number;
+  turnLocal: number;
   isIntro: boolean;
   isOutro: boolean;
-}> = ({ frame, turnId, isIntro, isOutro }) => {
+}> = ({ frame, turnId, turnLocal, isIntro, isOutro }) => {
   const { camera } = useThree();
-
   const outroStart = WUDU_INTRO_FRAMES + WUDU_DIALOG_FRAMES;
 
-  // Target posisi kamera dasar berdasarkan fase cerita
   let px = 0;
-  let py = 1.95;
+  let py = 1.9;
   let pz = 5.4;
   let lx = 0;
   let ly = 1.28;
   let lz = 0;
 
   if (isIntro) {
-    const t = interpolate(frame, [0, WUDU_INTRO_FRAMES], [0, 1], {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: Easing.inOut(Easing.cubic),
-    });
-    px = interpolate(t, [0, 1], [-1.35, -0.2]);
-    py = interpolate(t, [0, 1], [1.65, 1.92]);
-    pz = interpolate(t, [0, 1], [4.35, 5.2]);
-    lx = interpolate(t, [0, 1], [-0.95, 0]);
-    ly = interpolate(t, [0, 1], [0.95, 1.25]);
-    lz = 0.1;
+    if (frame < 34) {
+      const t = interpolate(frame, [0, 34], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.inOut(Easing.cubic),
+      });
+      px = interpolate(t, [0, 1], [-1.95, -1.0]);
+      py = interpolate(t, [0, 1], [1.18, 1.72]);
+      pz = interpolate(t, [0, 1], [2.45, 3.85]);
+      lx = interpolate(t, [0, 1], [-1.92, -0.35]);
+      ly = interpolate(t, [0, 1], [0.72, 1.38]);
+      lz = 0.35;
+    } else {
+      const t = interpolate(frame, [34, 90], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.inOut(Easing.cubic),
+      });
+      px = interpolate(t, [0, 1], [-1.0, 0.0]);
+      py = interpolate(t, [0, 1], [1.72, 1.95]);
+      pz = interpolate(t, [0, 1], [3.85, 5.25]);
+      lx = interpolate(t, [0, 1], [-0.35, 0.0]);
+      ly = interpolate(t, [0, 1], [1.38, 1.28]);
+      lz = interpolate(t, [0, 1], [0.35, 0.1]);
+    }
   } else if (isOutro) {
     const t = interpolate(frame, [outroStart, WUDU_TOTAL_FRAMES], [0, 1], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
       easing: Easing.out(Easing.cubic),
     });
-    px = interpolate(t, [0, 1], [0, 0.35]);
-    py = interpolate(t, [0, 1], [1.95, 2.75]);
-    pz = interpolate(t, [0, 1], [5.4, 8.2]);
+    px = interpolate(t, [0, 1], [0.15, 0.45]);
+    py = interpolate(t, [0, 1], [1.96, 2.85]);
+    pz = interpolate(t, [0, 1], [5.15, 8.6]);
     lx = 0;
     ly = interpolate(t, [0, 1], [1.28, 1.1]);
-    lz = 0;
-  } else if (turnId === 3 || turnId === 5) {
-    // Zoom halus ke model diagram kepala/wajah 3D di tengah panggung
-    const turn = WUDU_DIALOG_TURNS.find((d) => d.id === turnId)!;
-    const local = frame - WUDU_INTRO_FRAMES - turn.fromFrame;
-    const zoomIn = interpolate(local, [0, 26], [0, 1], {
+  } else if (turnId === 1) {
+    const pan = interpolate(turnLocal, [0, 208], [0, 1], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
       easing: Easing.inOut(Easing.cubic),
     });
-    px = interpolate(zoomIn, [0, 1], [0, -0.18]);
-    py = interpolate(zoomIn, [0, 1], [1.95, 2.02]);
-    pz = interpolate(zoomIn, [0, 1], [5.35, 2.45]);
-    lx = 0;
-    ly = interpolate(zoomIn, [0, 1], [1.28, 1.98]);
-    lz = interpolate(zoomIn, [0, 1], [0, -0.55]);
-  } else if (turnId === 1) {
-    px = -0.55;
-    py = 1.92;
-    pz = 4.95;
-    lx = -0.12;
-    ly = 1.3;
-  } else if (turnId === 2) {
-    px = 0.55;
-    py = 1.92;
-    pz = 4.95;
-    lx = 0.14;
-    ly = 1.3;
-  } else if (turnId === 4) {
-    px = 0.6;
-    py = 1.88;
-    pz = 4.65;
-    lx = 0.28;
-    ly = 1.34;
-  } else if (turnId === 6) {
-    px = 0.2;
-    py = 1.96;
-    pz = 5.1;
-    lx = 0.12;
+    px = interpolate(pan, [0, 1], [-1.15, -0.55]);
+    py = 1.9;
+    pz = interpolate(pan, [0, 1], [5.05, 4.7]);
+    lx = interpolate(pan, [0, 1], [0.0, 0.18]);
     ly = 1.32;
+  } else if (turnId === 2) {
+    const z = interpolate(turnLocal, [0, 28], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.inOut(Easing.cubic),
+    });
+    px = interpolate(z, [0, 1], [0.1, 0.88]);
+    py = interpolate(z, [0, 1], [1.9, 1.76]);
+    pz = interpolate(z, [0, 1], [4.95, 3.65]);
+    lx = interpolate(z, [0, 1], [0.15, 0.72]);
+    ly = 1.48;
+  } else if (turnId === 3) {
+    // Zoom-in fokus ke model kepala/telinga 3D (tanpa karakter!)
+    const z = interpolate(turnLocal, [0, 24], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    });
+    px = interpolate(z, [0, 1], [0.25, -0.05]);
+    py = 1.92;
+    pz = interpolate(z, [0, 1], [4.6, 2.75]);
+    lx = 0;
+    ly = 1.92;
+    lz = -0.3;
+  } else if (turnId === 4) {
+    if (turnLocal < 65) {
+      // Sekilas Fatimah berpikir (tangan di dagu)
+      px = 0.78;
+      py = 1.78;
+      pz = 3.7;
+      lx = 0.65;
+      ly = 1.48;
+    } else {
+      // Zoom makro permukaan kulit & rambut lebat
+      const z = interpolate(turnLocal, [65, 86], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+        easing: Easing.out(Easing.cubic),
+      });
+      px = interpolate(z, [0, 1], [0.3, 0.15]);
+      py = interpolate(z, [0, 1], [2.1, 2.25]);
+      pz = interpolate(z, [0, 1], [3.6, 3.05]);
+      lx = 0;
+      ly = 1.88;
+      lz = 0;
+    }
+  } else if (turnId === 5) {
+    // Sorot penampang melintang (cross-section) kulit & rambut
+    px = Math.sin(turnLocal * 0.015) * 0.2;
+    py = 2.15;
+    pz = 3.1;
+    lx = 0;
+    ly = 1.85;
+    lz = 0;
+  } else if (turnId === 6) {
+    const t = interpolate(turnLocal, [0, 187], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.inOut(Easing.cubic),
+    });
+    px = interpolate(t, [0, 1], [-0.45, 0.25]);
+    py = 1.92;
+    pz = interpolate(t, [0, 1], [5.1, 4.75]);
+    lx = 0;
+    ly = 1.3;
   }
 
   useEffect(() => {
@@ -121,16 +175,12 @@ const CameraRig: React.FC<{
     camera.updateMatrixWorld();
   }, [camera, px, py, pz, lx, ly, lz]);
 
-  // Set langsung juga saat render frame agar selalu sinkron pada headless Chromium
   camera.position.set(px, py, pz);
   camera.lookAt(lx, ly, lz);
 
   return null;
 };
 
-/**
- * Konten 3D internal di dalam `<ThreeCanvas>`.
- */
 const Wudu3DSceneContent: React.FC = () => {
   const frame = useCurrentFrame();
 
@@ -146,27 +196,66 @@ const Wudu3DSceneContent: React.FC = () => {
     WUDU_DIALOG_TURNS.find(
       (turn) => dialogFrame >= turn.fromFrame && dialogFrame < turn.toFrame,
     ) ?? WUDU_DIALOG_TURNS[WUDU_DIALOG_TURNS.length - 1];
+  const turnLocal = Math.max(0, dialogFrame - currentTurn.fromFrame);
 
-  const showHeadModel = !isIntro && !isOutro && (currentTurn.id === 3 || currentTurn.id === 5);
+  // Satu Adegan, Satu Fokus: singkirkan kedua karakter saat bedah anatomi / penampang rambut
+  const isDissectionMode =
+    !isIntro &&
+    !isOutro &&
+    (currentTurn.id === 3 ||
+      (currentTurn.id === 4 && turnLocal >= 65) ||
+      currentTurn.id === 5);
 
-  // Transisi warna langit halus: cerah kalem di awal -> hangat keemasan di akhir
-  const skyColor = interpolateColors(
+  const showHeadModel = !isIntro && !isOutro && currentTurn.id === 3;
+  const showCrossSection =
+    !isIntro &&
+    !isOutro &&
+    ((currentTurn.id === 4 && turnLocal >= 65) || currentTurn.id === 5);
+
+  // Pose karakter per adegan
+  let zainabPose: CharacterPose = "idle";
+  let fatimahPose: CharacterPose = "idle";
+  if (isIntro) {
+    zainabPose = frame >= 45 ? "intro-glance" : "idle";
+    fatimahPose = "intro-tuck";
+  } else if (isOutro) {
+    zainabPose = "thumbs-up";
+    fatimahPose = "idle";
+  } else if (currentTurn.id === 1) {
+    zainabPose = "point-temple";
+    fatimahPose = "idle";
+  } else if (currentTurn.id === 2) {
+    zainabPose = "idle";
+    fatimahPose = "awkward-touch";
+  } else if (currentTurn.id === 4) {
+    zainabPose = "idle";
+    fatimahPose = "think-chin";
+  } else if (currentTurn.id === 6) {
+    zainabPose = "thumbs-up";
+    fatimahPose = "wash-face";
+  }
+
+  // Warna langit & pencahayaan meredup halus saat bedah anatomi, menghangat di akhir
+  const skyBase = interpolateColors(
     frame,
-    [0, WUDU_TOTAL_FRAMES * 0.55, WUDU_TOTAL_FRAMES],
-    ["#DCEEF8", "#EAECE9", "#F6DFC0"],
+    [0, WUDU_TOTAL_FRAMES * 0.6, WUDU_TOTAL_FRAMES],
+    ["#DCEEF8", "#E8ECE9", "#F7DFC0"],
   );
+  const skyColor = isDissectionMode ? "#CDD8DE" : skyBase;
+  const lightIntensity = isDissectionMode ? 0.85 : 1.15;
 
   return (
     <>
       <color attach="background" args={[skyColor]} />
-      <fog attach="fog" args={[skyColor, 9, 24]} />
+      <fog attach="fog" args={[skyColor, 8, 22]} />
 
-      {/* Pencahayaan lembut bergaya matte/cel bersih */}
-      <hemisphereLight args={["#FFFFFF", "#E6D8C5", 0.95]} />
+      <hemisphereLight
+        args={["#FFFFFF", "#E6D8C5", isDissectionMode ? 0.72 : 0.95]}
+      />
       <directionalLight
         position={[4.5, 7.5, 5.5]}
-        intensity={1.15}
-        color={frame > WUDU_TOTAL_FRAMES * 0.7 ? "#FFE8C8" : "#FFFDF8"}
+        intensity={lightIntensity}
+        color={frame > WUDU_TOTAL_FRAMES * 0.75 ? "#FFE8C8" : "#FFFDF8"}
         castShadow
         shadow-mapSize={[1024, 1024]}
       />
@@ -175,44 +264,51 @@ const Wudu3DSceneContent: React.FC = () => {
       <CameraRig
         frame={frame}
         turnId={currentTurn.id}
+        turnLocal={turnLocal}
         isIntro={isIntro}
         isOutro={isOutro}
       />
 
-      {/* Panggung tempat wudu low-poly 3D */}
       <WuduStage3D />
 
-      {/* 2 Karakter Low-Poly 3D: Zainab (kiri) & Fatimah (kanan) */}
+      {/* Kedua karakter disingkirkan saat pembedahan anatomi / penampang rambut */}
       <Character3D
         speaker="zainab"
         position={[-0.95, 0, 0.25]}
         rotationY={0.42}
         active={!isIntro && !isOutro && currentTurn.speaker === "zainab"}
-        turnId={currentTurn.id}
+        pose={zainabPose}
+        visible={!isDissectionMode}
       />
       <Character3D
         speaker="fatimah"
         position={[0.95, 0, 0.25]}
-        rotationY={-0.42}
+        rotationY={isIntro || currentTurn.id === 6 ? -1.1 : -0.42}
         active={!isIntro && !isOutro && currentTurn.speaker === "fatimah"}
-        turnId={currentTurn.id}
+        pose={fatimahPose}
+        visible={!isDissectionMode}
       />
 
-      {/* Model kepala/wajah samping 3D saat Zainab menjelaskan 'idzar */}
+      {/* Adegan 3: Model kepala 3D profil samping */}
       <IdzarHeadModel3D
-        position={[0, 1.98, -0.55]}
+        position={[0, 1.92, -0.3]}
         visible={showHeadModel}
-        mode={currentTurn.diagramMode}
+        localFrame={turnLocal}
+      />
+
+      {/* Adegan 4 & 5: Peraga makro / penampang melintang kulit & rambut 3D */}
+      <HairCrossSection3D
+        position={[0, 1.85, 0]}
+        visible={showCrossSection}
+        mode={currentTurn.id === 5 ? "cross-section" : "outer-only"}
+        localFrame={currentTurn.id === 5 ? turnLocal : Math.max(0, turnLocal - 65)}
       />
     </>
   );
 };
 
 /**
- * Komposisi 3D baru "WuduIdzar3D" (57.27 detik / 1718 frame @ 30 fps, 1080×1920):
- * - Audio air keran: public/audio/air-wudu.wav (frame 0–150, fade-out halus saat dialog masuk).
- * - Audio dialog: public/audio/voiceover.wav mulai frame 90 (setelah intro 3 detik).
- * - Render lokal dengan @remotion/three, three, & @react-three/fiber.
+ * Komposisi 3D lengkap "WuduIdzar3D" (90 intro + 1538 dialog + 90 outro = 1718 frame @ 30 fps).
  */
 export const WuduIdzar3DVideo: React.FC = () => {
   const { width, height } = useVideoConfig();
@@ -236,14 +332,14 @@ export const WuduIdzar3DVideo: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ backgroundColor: COLORS.background }}>
-      {/* Efek suara air keran lembut mulai frame 0 */}
+      {/* Efek air keran lembut (intro frame 0–150) */}
       <Audio
         src={staticFile("audio/air-wudu.wav")}
         volume={waterVolume}
         endAt={150}
       />
 
-      {/* Audio dialog utama mulai frame 90 (setelah intro 3 detik) */}
+      {/* Audio dialog utama (mulai frame 90 setelah intro 3 detik) */}
       <Sequence
         name="Audio Dialog WuduIdzar3D"
         from={WUDU_INTRO_FRAMES}
@@ -252,17 +348,56 @@ export const WuduIdzar3DVideo: React.FC = () => {
         <Audio src={staticFile("audio/voiceover.wav")} />
       </Sequence>
 
+      {/* === MICRO-SFX === */}
+      {/* Adegan 0: Pop saat ikon "?" menyembul */}
+      <Sequence from={56} durationInFrames={15}>
+        <Audio src={staticFile("audio/sfx/pop.wav")} volume={0.45} />
+      </Sequence>
+      {/* Adegan 3: Tetot (❌ coret balon pikiran) + whoosh zoom kepala */}
+      <Sequence from={WUDU_INTRO_FRAMES + 467} durationInFrames={20}>
+        <Audio src={staticFile("audio/sfx/tetot.wav")} volume={0.42} />
+      </Sequence>
+      <Sequence from={WUDU_INTRO_FRAMES + 474} durationInFrames={20}>
+        <Audio src={staticFile("audio/sfx/whoosh.wav")} volume={0.38} />
+      </Sequence>
+      {/* Adegan 3: Pop berurutan pada callout */}
+      <Sequence from={WUDU_INTRO_FRAMES + 467 + 95} durationInFrames={15}>
+        <Audio src={staticFile("audio/sfx/pop.wav")} volume={0.32} />
+      </Sequence>
+      <Sequence from={WUDU_INTRO_FRAMES + 467 + 195} durationInFrames={15}>
+        <Audio src={staticFile("audio/sfx/pop.wav")} volume={0.32} />
+      </Sequence>
+      {/* Adegan 3: Centang ✅ Termasuk Wajah */}
+      <Sequence from={WUDU_INTRO_FRAMES + 467 + 275} durationInFrames={20}>
+        <Audio src={staticFile("audio/sfx/centang.wav")} volume={0.48} />
+      </Sequence>
+      {/* Adegan 4: Whoosh saat zoom makro rambut */}
+      <Sequence from={WUDU_INTRO_FRAMES + 843 + 65} durationInFrames={20}>
+        <Audio src={staticFile("audio/sfx/whoosh.wav")} volume={0.35} />
+      </Sequence>
+      {/* Adegan 5: Tetot ❌ tidak cukup luarnya -> Centang ✅ Luar & Dalam */}
+      <Sequence from={WUDU_INTRO_FRAMES + 1040} durationInFrames={20}>
+        <Audio src={staticFile("audio/sfx/tetot.wav")} volume={0.42} />
+      </Sequence>
+      <Sequence from={WUDU_INTRO_FRAMES + 1040 + 108} durationInFrames={20}>
+        <Audio src={staticFile("audio/sfx/centang.wav")} volume={0.48} />
+      </Sequence>
+      {/* Adegan 6: Bohlam CLING! */}
+      <Sequence from={WUDU_INTRO_FRAMES + 1351 + 6} durationInFrames={30}>
+        <Audio src={staticFile("audio/sfx/cling.wav")} volume={0.5} />
+      </Sequence>
+
       {/* Canvas 3D */}
       <ThreeCanvas
         width={width || CANVAS.width}
         height={height || CANVAS.height}
         shadows
-        camera={{ fov: 38, near: 0.1, far: 80, position: [0, 1.95, 5.4] }}
+        camera={{ fov: 38, near: 0.1, far: 80, position: [-1.95, 1.18, 2.45] }}
       >
         <Wudu3DSceneContent />
       </ThreeCanvas>
 
-      {/* Overlay 2D (Judul Intro, Efek Komik, Callout Label, Kartu Ibarat Amiri, Subtitle Highlight Kuning, Outro) */}
+      {/* Overlay 2D */}
       <Wudu3DOverlays />
     </AbsoluteFill>
   );

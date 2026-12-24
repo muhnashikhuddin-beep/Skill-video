@@ -9,7 +9,6 @@ import {
   WUDU_DIALOG_TURNS,
   WUDU_INTRO_FRAMES,
   WUDU_KITAB_REFS,
-  WUDU_OUTRO_FRAMES,
   WUDU_SUBTITLE_SEGMENTS,
 } from "../../config/wuduIdzar";
 import { KitabReferenceCard } from "../wudu/KitabReferenceCard";
@@ -17,9 +16,8 @@ import { KitabReferenceCard } from "../wudu/KitabReferenceCard";
 const ARABIC_TERM = "الْعِذَارُ";
 
 /**
- * Merender teks subtitle dengan:
- * - Highlight kuning (#FDE047) pada kata/frasa yang sedang diucapkan.
- * - Font Amiri (RTL, lineHeight 1.9, letterSpacing 0) untuk lafadz الْعِذَارُ.
+ * Merender teks subtitle dengan highlight kuning (#FDE047) pada kata/frasa aktif
+ * dan font Amiri (RTL, lineHeight 1.9, letterSpacing 0) untuk lafadz الْعِذَارُ.
  */
 const renderHighlightedSubtitle = (
   text: string,
@@ -30,7 +28,6 @@ const renderHighlightedSubtitle = (
     words.length,
     Math.max(1, Math.ceil(progress * words.length)),
   );
-  // Highlight 1–2 kata yang sedang aktif agar terasa dinamis seperti video short modern
   const currentIdx = Math.min(words.length - 1, Math.max(0, activeCount - 1));
 
   return words.map((word, idx) => {
@@ -42,7 +39,6 @@ const renderHighlightedSubtitle = (
       : isSpoken
         ? "#FFFFFF"
         : "rgba(255, 255, 255, 0.72)";
-
     const suffix = idx < words.length - 1 ? " " : "";
 
     if (isArabic) {
@@ -87,82 +83,11 @@ const renderHighlightedSubtitle = (
 };
 
 /**
- * Popup efek suara bergaya komik ("BYUR!", "KLIK!", "CLING!").
- */
-const ComicSfxBadge: React.FC<{
-  text: string;
-  localFrame: number;
-  duration: number;
-  top: number;
-  left?: number;
-  right?: number;
-  rotate?: number;
-  bgColor: string;
-  textColor?: string;
-}> = ({
-  text,
-  localFrame,
-  duration,
-  top,
-  left,
-  right,
-  rotate = -8,
-  bgColor,
-  textColor = "#1E293B",
-}) => {
-  const { fps } = useVideoConfig();
-  if (localFrame < 0 || localFrame > duration) {
-    return null;
-  }
-  const pop = spring({
-    frame: localFrame,
-    fps,
-    config: { damping: 14, stiffness: 220, mass: 0.7 },
-  });
-  const fadeOut = interpolate(localFrame, [duration - 10, duration], [1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-
-  return (
-    <div
-      style={{
-        position: "absolute",
-        top,
-        left,
-        right,
-        zIndex: 30,
-        opacity: fadeOut,
-        transform: `scale(${pop}) rotate(${rotate}deg)`,
-        pointerEvents: "none",
-      }}
-    >
-      <div
-        style={{
-          padding: "12px 26px",
-          borderRadius: 20,
-          backgroundColor: bgColor,
-          border: "4px solid #1E293B",
-          boxShadow: "6px 6px 0px #1E293B",
-          fontFamily: FONTS.sans,
-          fontSize: 44,
-          fontWeight: 900,
-          letterSpacing: "0.03em",
-          color: textColor,
-        }}
-      >
-        {text}
-      </div>
-    </div>
-  );
-};
-
-/**
- * Floating callout label (titik kuning kecil + garis tipis + kotak putih bersih)
- * menunjuk langsung ke bagian kepala/wajah 3D saat zoom penjelasan 'idzar.
+ * Floating callout label (titik kuning + garis tipis + kotak label putih bersih).
  */
 const FloatingCallout: React.FC<{
   label: string;
+  sublabel?: string;
   isArabic?: boolean;
   boxTop: number;
   boxLeft?: number;
@@ -171,9 +96,10 @@ const FloatingCallout: React.FC<{
   dotY: number;
   lineStartX: number;
   lineStartY: number;
-  opacity: number;
+  localFrame: number;
 }> = ({
   label,
+  sublabel,
   isArabic = false,
   boxTop,
   boxLeft,
@@ -182,9 +108,20 @@ const FloatingCallout: React.FC<{
   dotY,
   lineStartX,
   lineStartY,
-  opacity,
+  localFrame,
 }) => {
-  if (opacity <= 0.01) return null;
+  const { fps } = useVideoConfig();
+  if (localFrame < 0) return null;
+
+  const pop = spring({
+    frame: localFrame,
+    fps,
+    config: { damping: 180, stiffness: 190, mass: 0.8 },
+  });
+  const opacity = interpolate(localFrame, [0, 10], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   return (
     <div
@@ -193,7 +130,7 @@ const FloatingCallout: React.FC<{
         inset: 0,
         pointerEvents: "none",
         opacity,
-        zIndex: 18,
+        zIndex: 22,
       }}
     >
       <svg
@@ -208,7 +145,7 @@ const FloatingCallout: React.FC<{
           x2={dotX}
           y2={dotY}
           stroke="#FFFFFF"
-          strokeWidth={4}
+          strokeWidth={4.5}
           strokeLinecap="round"
         />
         <line
@@ -217,7 +154,7 @@ const FloatingCallout: React.FC<{
           x2={dotX}
           y2={dotY}
           stroke="#1E293B"
-          strokeWidth={2}
+          strokeWidth={2.2}
           strokeLinecap="round"
         />
         <circle
@@ -236,32 +173,48 @@ const FloatingCallout: React.FC<{
           top: boxTop,
           left: boxLeft,
           right: boxRight,
+          transform: `scale(${0.86 + pop * 0.14})`,
           backgroundColor: "rgba(255, 255, 255, 0.96)",
           border: "2.5px solid #E2E8F0",
-          borderRadius: 16,
-          padding: isArabic ? "4px 22px" : "10px 22px",
-          boxShadow: "0 10px 24px -10px rgba(15, 23, 42, 0.25)",
-          fontFamily: isArabic ? FONTS.arabic : FONTS.sans,
-          fontSize: isArabic ? 40 : 28,
-          fontWeight: FONT_WEIGHTS.bold,
-          color: isArabic ? WUDU_COLORS.zainab : COLORS.textPrimary,
-          ...(isArabic ? ARABIC_TEXT_STYLE : {}),
+          borderRadius: 18,
+          padding: isArabic ? "6px 22px 10px" : "10px 22px",
+          boxShadow: "0 12px 28px -12px rgba(15, 23, 42, 0.28)",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 2,
         }}
       >
-        {label}
+        <span
+          style={{
+            fontFamily: isArabic ? FONTS.arabic : FONTS.sans,
+            fontSize: isArabic ? 42 : 28,
+            fontWeight: FONT_WEIGHTS.bold,
+            color: isArabic ? WUDU_COLORS.zainab : COLORS.textPrimary,
+            ...(isArabic ? ARABIC_TEXT_STYLE : {}),
+          }}
+        >
+          {label}
+        </span>
+        {sublabel && (
+          <span
+            style={{
+              fontFamily: FONTS.sans,
+              fontSize: 21,
+              fontWeight: FONT_WEIGHTS.medium,
+              color: COLORS.textSecondary,
+            }}
+          >
+            {sublabel}
+          </span>
+        )}
       </div>
     </div>
   );
 };
 
 /**
- * Seluruh overlay 2D di atas `<ThreeCanvas>` untuk komposisi `WuduIdzar3D`:
- * - Judul intro (0–90 frame)
- * - Efek teks komik ("BYUR!", "KLIK!", "CLING!")
- * - Floating callout label pada model kepala 3D (giliran 3 & 5)
- * - Kartu ibarat kitab asli (Amiri, RTL, lineHeight 1.9, letterSpacing 0)
- * - Subtitle dinamis dengan highlight kata kuning di area aman bawah
- * - Layar outro (90 frame terakhir)
+ * Overlay 2D lengkap untuk seluruh 8 adegan (0–7) `WuduIdzar3D`.
  */
 export const Wudu3DOverlays: React.FC = () => {
   const frame = useCurrentFrame();
@@ -270,12 +223,17 @@ export const Wudu3DOverlays: React.FC = () => {
   const isIntro = frame < WUDU_INTRO_FRAMES;
   const outroStart = WUDU_INTRO_FRAMES + WUDU_DIALOG_FRAMES;
   const isOutro = frame >= outroStart;
-  const dialogFrame = Math.max(0, Math.min(WUDU_DIALOG_FRAMES - 1, frame - WUDU_INTRO_FRAMES));
+  const dialogFrame = Math.max(
+    0,
+    Math.min(WUDU_DIALOG_FRAMES - 1, frame - WUDU_INTRO_FRAMES),
+  );
 
   const currentTurn: DialogTurn =
     WUDU_DIALOG_TURNS.find(
       (turn) => dialogFrame >= turn.fromFrame && dialogFrame < turn.toFrame,
     ) ?? WUDU_DIALOG_TURNS[WUDU_DIALOG_TURNS.length - 1];
+
+  const turnLocal = Math.max(0, dialogFrame - currentTurn.fromFrame);
 
   const currentSubtitle: SubtitleSegment =
     WUDU_SUBTITLE_SEGMENTS.find(
@@ -286,13 +244,75 @@ export const Wudu3DOverlays: React.FC = () => {
   const speakerAccent = isZainab ? WUDU_COLORS.zainab : WUDU_COLORS.fatimah;
   const speakerLabel = isZainab ? "Zainab" : "Fatimah";
 
-  // === INTRO ===
-  const introEnter = spring({
-    frame,
-    fps,
-    config: { damping: 180, stiffness: 130, mass: 0.9 },
+  const subDuration = Math.max(1, currentSubtitle.toFrame - currentSubtitle.fromFrame);
+  const subLocal = Math.max(0, dialogFrame - currentSubtitle.fromFrame);
+  const subProgress = Math.min(1, subLocal / subDuration);
+  const subFadeIn = interpolate(subLocal, [0, 7], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
   });
-  const introFadeOut = interpolate(frame, [78, 90], [1, 0], {
+
+  // === INTRO HOOK ===
+  const introTitleFade = interpolate(frame, [0, 12, 78, 90], [0, 1, 1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const qPop = spring({
+    frame: Math.max(0, frame - 56),
+    fps,
+    config: { damping: 12, stiffness: 210, mass: 0.7 },
+  });
+
+  // === ADEGAN 1: Lingkaran sorot putus-putus berkedip di depan telinga Fatimah ===
+  const showTurn1Circle = !isIntro && !isOutro && currentTurn.id === 1;
+  const turn1Pulse = 0.5 + 0.5 * Math.sin(frame * 0.22);
+
+  // === ADEGAN 2 + transisi awal Adegan 3: Balon pikiran Fatimah ===
+  const isThoughtBubbleVisible =
+    !isIntro &&
+    !isOutro &&
+    (currentTurn.id === 2 || (currentTurn.id === 3 && turnLocal < 28));
+  const thoughtBubbleCrossed = currentTurn.id === 3;
+  const thoughtBubbleOpacity = thoughtBubbleCrossed
+    ? interpolate(turnLocal, [0, 18, 28], [1, 1, 0], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : interpolate(turnLocal, [0, 12], [0, 1], {
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      });
+
+  // === ADEGAN 3: Bedah batas wajah (callout berurutan + cap ✅ Termasuk Wajah + Kartu 1) ===
+  const isScene3 = !isIntro && !isOutro && currentTurn.id === 3;
+  const s3StampLocal = turnLocal - 275;
+  const s3StampPop = spring({
+    frame: Math.max(0, s3StampLocal),
+    fps,
+    config: { damping: 14, stiffness: 200, mass: 0.8 },
+  });
+
+  // === ADEGAN 4: Zoom makro rambut tebal -> label "Cukup luarnya?" ===
+  const isScene4Macro = !isIntro && !isOutro && currentTurn.id === 4 && turnLocal >= 65;
+
+  // === ADEGAN 5: Cross-section penampang kulit & rambut ===
+  const isScene5 = !isIntro && !isOutro && currentTurn.id === 5;
+  const showS5WrongStamp = isScene5 && turnLocal < 46;
+  const s5OkLocal = turnLocal - 108;
+  const s5OkPop = spring({
+    frame: Math.max(0, s5OkLocal),
+    fps,
+    config: { damping: 14, stiffness: 200, mass: 0.8 },
+  });
+
+  // === ADEGAN 6: Bohlam & "CLING!" ===
+  const isScene6 = !isIntro && !isOutro && currentTurn.id === 6;
+  const clingPop = spring({
+    frame: Math.max(0, turnLocal - 6),
+    fps,
+    config: { damping: 13, stiffness: 220, mass: 0.7 },
+  });
+  const clingFade = interpolate(turnLocal, [6, 12, 54, 68], [0, 1, 1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -309,26 +329,6 @@ export const Wudu3DOverlays: React.FC = () => {
     config: { damping: 190, stiffness: 110, mass: 1 },
   });
 
-  // === CALLOUT LABELS (giliran 3 & 5) ===
-  const showHeadCallouts = !isIntro && !isOutro && (currentTurn.id === 3 || currentTurn.id === 5);
-  const calloutFade = showHeadCallouts
-    ? interpolate(
-        dialogFrame - currentTurn.fromFrame,
-        [8, 22],
-        [0, 1],
-        { extrapolateLeft: "clamp", extrapolateRight: "clamp" },
-      )
-    : 0;
-
-  // === SUBTITLE PROGRESS ===
-  const subDuration = Math.max(1, currentSubtitle.toFrame - currentSubtitle.fromFrame);
-  const subLocal = Math.max(0, dialogFrame - currentSubtitle.fromFrame);
-  const subProgress = Math.min(1, subLocal / subDuration);
-  const subFadeIn = interpolate(subLocal, [0, 7], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-
   return (
     <div
       style={{
@@ -338,118 +338,99 @@ export const Wudu3DOverlays: React.FC = () => {
         fontFamily: FONTS.sans,
       }}
     >
-      {/* === 1. EFEK SUARA KOMIK === */}
-      {/* BYUR! saat air keran mengalir di intro */}
-      <ComicSfxBadge
-        text="BYUR!"
-        localFrame={frame - 14}
-        duration={54}
-        top={560}
-        left={74}
-        rotate={-10}
-        bgColor="#7DD3FC"
-        textColor="#0C4A6E"
-      />
-      {/* KLIK! / ! saat Fatimah kaget / bertanya di awal giliran 4 */}
-      <ComicSfxBadge
-        text="KLIK!"
-        localFrame={dialogFrame - 843}
-        duration={48}
-        top={310}
-        right={86}
-        rotate={8}
-        bgColor="#FDE047"
-        textColor="#1E293B"
-      />
-      {/* CLING! saat Fatimah paham di giliran 6 */}
-      <ComicSfxBadge
-        text="CLING!"
-        localFrame={dialogFrame - 1351}
-        duration={58}
-        top={320}
-        right={82}
-        rotate={6}
-        bgColor="#99F6E4"
-        textColor="#0F766E"
-      />
-
-      {/* === 2. INTRO OVERLAY (0–90 frame) === */}
+      {/* === ADEGAN 0: Judul tipis + Ikon "?" menyembul di atas Zainab === */}
       {isIntro && (
-        <div
-          style={{
-            position: "absolute",
-            top: SAFE_ZONE.top,
-            left: SAFE_ZONE.left,
-            right: SAFE_ZONE.right,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 18,
-            opacity: introEnter * introFadeOut,
-            transform: `translateY(${(1 - introEnter) * -18}px)`,
-          }}
-        >
+        <>
           <div
             style={{
-              padding: "10px 28px",
-              borderRadius: 999,
-              backgroundColor: "rgba(255, 255, 255, 0.9)",
-              border: "2px solid #7DD3FC",
-              fontSize: 26,
-              fontWeight: FONT_WEIGHTS.semibold,
-              color: WUDU_COLORS.water,
+              position: "absolute",
+              top: SAFE_ZONE.top,
+              left: SAFE_ZONE.left,
+              right: SAFE_ZONE.right,
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "center",
+              gap: 14,
+              opacity: introTitleFade,
             }}
           >
-            Fikih Wudu • Mazhab Syafi&apos;i
+            <div
+              style={{
+                padding: "9px 26px",
+                borderRadius: 999,
+                backgroundColor: "rgba(255,255,255,0.92)",
+                border: "2px solid #7DD3FC",
+                fontSize: 25,
+                fontWeight: FONT_WEIGHTS.semibold,
+                color: WUDU_COLORS.water,
+              }}
+            >
+              Fikih Wudu • Mazhab Syafi&apos;i
+            </div>
+            <h1
+              style={{
+                margin: 0,
+                textAlign: "center",
+                fontSize: 56,
+                fontWeight: FONT_WEIGHTS.bold,
+                lineHeight: 1.18,
+                color: COLORS.textPrimary,
+                textShadow: "0 2px 16px rgba(255,255,255,0.95)",
+                maxWidth: 840,
+              }}
+            >
+              Wudu &amp; Rambut Ati-Ati (&#39;Idzar)
+            </h1>
           </div>
-          <h1
-            style={{
-              margin: 0,
-              textAlign: "center",
-              fontSize: 60,
-              fontWeight: FONT_WEIGHTS.bold,
-              lineHeight: 1.18,
-              color: COLORS.textPrimary,
-              textShadow: "0 2px 16px rgba(255,255,255,0.92)",
-              maxWidth: 840,
-            }}
-          >
-            Wudu &amp; Rambut Ati-Ati (&#39;Idzar)
-          </h1>
-          <div
-            style={{
-              ...ARABIC_TEXT_STYLE,
-              fontSize: 54,
-              fontWeight: FONT_WEIGHTS.bold,
-              color: WUDU_COLORS.zainab,
-              textShadow: "0 2px 14px rgba(255,255,255,0.92)",
-            }}
-          >
-            الْعِذَارُ
-          </div>
-        </div>
+
+          {frame >= 56 && (
+            <div
+              style={{
+                position: "absolute",
+                top: 470,
+                left: 255,
+                transform: `scale(${qPop}) rotate(-8deg)`,
+                backgroundColor: "#FDE047",
+                border: "4px solid #1E293B",
+                boxShadow: "5px 5px 0px #1E293B",
+                borderRadius: 999,
+                width: 82,
+                height: 82,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 54,
+                fontWeight: 900,
+                color: "#1E293B",
+              }}
+            >
+              ?
+            </div>
+          )}
+        </>
       )}
 
-      {/* === 3. HEADER TIPIS DIALOG === */}
+      {/* === HEADER TIPIS DIALOG (Adegan 1–6) === */}
       {!isIntro && !isOutro && (
         <div
           style={{
             position: "absolute",
-            top: 90,
+            top: 86,
             left: SAFE_ZONE.left,
             right: SAFE_ZONE.right,
             display: "flex",
             justifyContent: "space-between",
             alignItems: "center",
+            zIndex: 24,
           }}
         >
           <div
             style={{
               padding: "8px 22px",
               borderRadius: 999,
-              backgroundColor: "rgba(255,255,255,0.88)",
-              border: "2px solid rgba(226,232,240,0.9)",
-              fontSize: 24,
+              backgroundColor: "rgba(255,255,255,0.9)",
+              border: "2px solid #E2E8F0",
+              fontSize: 23,
               fontWeight: FONT_WEIGHTS.bold,
               color: COLORS.textPrimary,
             }}
@@ -460,7 +441,7 @@ export const Wudu3DOverlays: React.FC = () => {
             style={{
               padding: "8px 20px",
               borderRadius: 999,
-              backgroundColor: "rgba(15,23,42,0.72)",
+              backgroundColor: "rgba(15,23,42,0.76)",
               fontFamily: FONTS.mono,
               fontSize: 22,
               fontWeight: FONT_WEIGHTS.bold,
@@ -472,59 +453,354 @@ export const Wudu3DOverlays: React.FC = () => {
         </div>
       )}
 
-      {/* === 4. FLOATING CALLOUT LABELS (model kepala 3D pada giliran 3 & 5) === */}
-      <FloatingCallout
-        label="الْعِذَارُ"
-        isArabic
-        boxTop={430}
-        boxLeft={66}
-        lineStartX={255}
-        lineStartY={475}
-        dotX={496}
-        dotY={640}
-        opacity={calloutFade}
-      />
-      <FloatingCallout
-        label="Area putih"
-        boxTop={420}
-        boxRight={66}
-        lineStartX={810}
-        lineStartY={454}
-        dotX={585}
-        dotY={635}
-        opacity={calloutFade}
-      />
-      <FloatingCallout
-        label="Batas wajah"
-        boxTop={795}
-        boxLeft={66}
-        lineStartX={268}
-        lineStartY={826}
-        dotX={442}
-        dotY={742}
-        opacity={calloutFade}
-      />
+      {/* === ADEGAN 1: Lingkaran sorot putus-putus berkedip di area depan telinga Fatimah === */}
+      {showTurn1Circle && (
+        <svg
+          width={1080}
+          height={1920}
+          viewBox="0 0 1080 1920"
+          style={{ position: "absolute", inset: 0, zIndex: 18 }}
+        >
+          <circle
+            cx={672}
+            cy={796}
+            r={52 + turn1Pulse * 8}
+            fill="rgba(250, 204, 21, 0.14)"
+            stroke="#F59E0B"
+            strokeWidth={6}
+            strokeDasharray="14 10"
+            opacity={0.78 + turn1Pulse * 0.22}
+          />
+        </svg>
+      )}
 
-      {/* === 5. KARTU IBARAT KITAB ASLI (giliran 3 & 5, Amiri RTL diperbesar) === */}
-      {!isIntro && !isOutro && (currentTurn.id === 3 || currentTurn.id === 5) && (
+      {/* === ADEGAN 2: Balon pikiran Fatimah (+ coret ❌ di awal Adegan 3) === */}
+      {isThoughtBubbleVisible && (
         <div
           style={{
             position: "absolute",
+            top: 290,
             left: SAFE_ZONE.left,
-            right: SAFE_ZONE.right,
-            bottom: 392,
-            zIndex: 20,
+            width: 470,
+            opacity: thoughtBubbleOpacity,
+            zIndex: 25,
           }}
         >
-          {currentTurn.id === 3 ? (
-            <KitabReferenceCard item={WUDU_KITAB_REFS.nihayah} emphasized />
-          ) : (
-            <KitabReferenceCard item={WUDU_KITAB_REFS.mughni} emphasized />
-          )}
+          <div
+            style={{
+              position: "relative",
+              backgroundColor: "rgba(255, 255, 255, 0.96)",
+              border: "3.5px solid #CBD5E1",
+              borderRadius: 34,
+              padding: "20px 24px",
+              boxShadow: "0 16px 36px -14px rgba(15, 23, 42, 0.25)",
+              display: "flex",
+              alignItems: "center",
+              gap: 18,
+            }}
+          >
+            {/* Sketsa kepala mini */}
+            <svg width={104} height={104} viewBox="0 0 104 104">
+              <circle cx={52} cy={52} r={42} fill="#F4E2D0" stroke="#8C6D56" strokeWidth={3} />
+              <path
+                d="M 18 46 Q 52 10 86 46 L 86 24 Q 52 -4 18 24 Z"
+                fill="#4B3A2F"
+              />
+              {/* Area rambut depan telinga yang salah disangka rambut kepala */}
+              <rect x={64} y={40} width={14} height={32} rx={7} fill="#F59E0B" opacity={0.8} />
+              <circle cx={38} cy={50} r={4} fill="#4B3A2F" />
+              <path d="M 30 68 Q 40 74 50 68" fill="none" stroke="#8C6D56" strokeWidth={3} strokeLinecap="round" />
+            </svg>
+            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+              <span style={{ fontSize: 22, color: COLORS.textSecondary, fontWeight: 600 }}>
+                Kira-kira:
+              </span>
+              <span style={{ fontSize: 27, color: COLORS.textPrimary, fontWeight: 800, lineHeight: 1.25 }}>
+                Rambut Kepala (Cukup Diusap)
+              </span>
+            </div>
+
+            {/* Coretan silang merah ❌ saat transisi Adegan 3 */}
+            {thoughtBubbleCrossed && (
+              <div
+                style={{
+                  position: "absolute",
+                  inset: -8,
+                  borderRadius: 36,
+                  backgroundColor: "rgba(239, 68, 68, 0.14)",
+                  border: "6px solid #EF4444",
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "center",
+                  fontSize: 96,
+                  fontWeight: 900,
+                }}
+              >
+                ❌
+              </div>
+            )}
+          </div>
+          {/* Ekor balon pikiran bulat kecil */}
+          <div style={{ display: "flex", gap: 10, marginLeft: 320, marginTop: 8 }}>
+            <div
+              style={{
+                width: 22,
+                height: 22,
+                borderRadius: "50%",
+                backgroundColor: "#FFFFFF",
+                border: "3px solid #CBD5E1",
+              }}
+            />
+            <div
+              style={{
+                width: 14,
+                height: 14,
+                borderRadius: "50%",
+                backgroundColor: "#FFFFFF",
+                border: "2.5px solid #CBD5E1",
+                marginTop: 14,
+              }}
+            />
+          </div>
         </div>
       )}
 
-      {/* === 6. SUBTITLE DINAMIS HIGHLIGHT KUNING (kotak gelap semi-transparan di area aman bawah) === */}
+      {/* === ADEGAN 3: Bedah Anatomi 3D (callout berurutan + cap ✅ + Kartu 1) === */}
+      {isScene3 && (
+        <>
+          <FloatingCallout
+            label="Daun Telinga"
+            sublabel="Patokan batas"
+            boxTop={430}
+            boxRight={56}
+            lineStartX={810}
+            lineStartY={468}
+            dotX={658}
+            dotY={670}
+            localFrame={turnLocal - 12}
+          />
+          <FloatingCallout
+            label="الْعِذَارُ"
+            sublabel="Rambut sejajar telinga"
+            isArabic
+            boxTop={430}
+            boxLeft={52}
+            lineStartX={298}
+            lineStartY={490}
+            dotX={518}
+            dotY={665}
+            localFrame={turnLocal - 95}
+          />
+          <FloatingCallout
+            label="Area Putih"
+            sublabel="Celah antara 'idzar & telinga"
+            boxTop={790}
+            boxRight={56}
+            lineStartX={760}
+            lineStartY={826}
+            dotX={592}
+            dotY={704}
+            localFrame={turnLocal - 195}
+          />
+
+          {s3StampLocal >= 0 && (
+            <div
+              style={{
+                position: "absolute",
+                top: 840,
+                left: SAFE_ZONE.left,
+                transform: `scale(${s3StampPop}) rotate(-4deg)`,
+                backgroundColor: "#ECFDF5",
+                border: "4px solid #10B981",
+                boxShadow: "0 12px 26px -10px rgba(16, 185, 129, 0.45)",
+                borderRadius: 20,
+                padding: "10px 24px",
+                fontSize: 30,
+                fontWeight: 800,
+                color: "#047857",
+                zIndex: 26,
+              }}
+            >
+              ✅ Termasuk Wajah
+            </div>
+          )}
+
+          {/* Kartu Rujukan 1 di bagian atas agar model wajah tengah tetap terlihat jelas */}
+          <div
+            style={{
+              position: "absolute",
+              top: 158,
+              left: SAFE_ZONE.left,
+              right: SAFE_ZONE.right,
+              zIndex: 24,
+              opacity: interpolate(turnLocal, [30, 48], [0, 1], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              }),
+            }}
+          >
+            <KitabReferenceCard item={WUDU_KITAB_REFS.nihayah} emphasized compact />
+          </div>
+        </>
+      )}
+
+      {/* === ADEGAN 4: Zoom makro rambut tebal -> label "Cukup luarnya?" === */}
+      {isScene4Macro && (
+        <div
+          style={{
+            position: "absolute",
+            top: 410,
+            left: "50%",
+            transform: "translateX(-50%)",
+            backgroundColor: "#FEF3C7",
+            border: "3.5px solid #F59E0B",
+            borderRadius: 999,
+            padding: "12px 30px",
+            fontSize: 34,
+            fontWeight: 800,
+            color: "#92400E",
+            boxShadow: "0 12px 26px -10px rgba(245, 158, 11, 0.4)",
+            zIndex: 24,
+          }}
+        >
+          Cukup luarnya?
+        </div>
+      )}
+
+      {/* === ADEGAN 5: Cross-Section (❌ luar saja -> ✅ Luar & Dalam + Khusus Perempuan + Kartu 2) === */}
+      {isScene5 && (
+        <>
+          <div
+            style={{
+              position: "absolute",
+              top: 158,
+              left: SAFE_ZONE.left,
+              right: SAFE_ZONE.right,
+              zIndex: 24,
+              opacity: interpolate(turnLocal, [18, 36], [0, 1], {
+                extrapolateLeft: "clamp",
+                extrapolateRight: "clamp",
+              }),
+            }}
+          >
+            <KitabReferenceCard item={WUDU_KITAB_REFS.mughni} emphasized compact />
+          </div>
+
+          {showS5WrongStamp && (
+            <div
+              style={{
+                position: "absolute",
+                top: 660,
+                left: "50%",
+                transform: "translateX(-50%) rotate(-6deg)",
+                backgroundColor: "#FEF2F2",
+                border: "5px solid #EF4444",
+                borderRadius: 24,
+                padding: "14px 34px",
+                fontSize: 40,
+                fontWeight: 900,
+                color: "#B91C1C",
+                zIndex: 26,
+              }}
+            >
+              ❌ Tidak Cukup
+            </div>
+          )}
+
+          {s5OkLocal >= 0 && (
+            <div
+              style={{
+                position: "absolute",
+                top: 440,
+                left: SAFE_ZONE.left,
+                right: SAFE_ZONE.right,
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                transform: `scale(${0.9 + s5OkPop * 0.1})`,
+                zIndex: 26,
+              }}
+            >
+              <div
+                style={{
+                  backgroundColor: "#ECFDF5",
+                  border: "4px solid #10B981",
+                  borderRadius: 20,
+                  padding: "10px 26px",
+                  fontSize: 32,
+                  fontWeight: 800,
+                  color: "#047857",
+                }}
+              >
+                ✅ Luar &amp; Dalam
+              </div>
+              <div
+                style={{
+                  backgroundColor: "#FEF3C7",
+                  border: "3px solid #F59E0B",
+                  borderRadius: 999,
+                  padding: "10px 22px",
+                  fontSize: 25,
+                  fontWeight: 700,
+                  color: "#92400E",
+                }}
+              >
+                Khusus Perempuan
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      {/* === ADEGAN 6: Bohlam menyala & "CLING!" di atas kepala Fatimah === */}
+      {isScene6 && clingFade > 0.01 && (
+        <div
+          style={{
+            position: "absolute",
+            top: 390,
+            right: 170,
+            opacity: clingFade,
+            transform: `scale(${clingPop}) rotate(6deg)`,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 8,
+            zIndex: 28,
+          }}
+        >
+          <div
+            style={{
+              width: 96,
+              height: 96,
+              borderRadius: "50%",
+              backgroundColor: "#FEF08A",
+              border: "4px solid #EAB308",
+              boxShadow: "0 0 36px rgba(250, 204, 21, 0.85)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 52,
+            }}
+          >
+            💡
+          </div>
+          <div
+            style={{
+              padding: "6px 20px",
+              borderRadius: 16,
+              backgroundColor: "#99F6E4",
+              border: "3.5px solid #0F766E",
+              fontSize: 34,
+              fontWeight: 900,
+              color: "#0F766E",
+            }}
+          >
+            CLING!
+          </div>
+        </div>
+      )}
+
+      {/* === SUBTITLE DINAMIS HIGHLIGHT KUNING (Adegan 1–6) === */}
       {!isIntro && !isOutro && (
         <div
           style={{
@@ -532,13 +808,13 @@ export const Wudu3DOverlays: React.FC = () => {
             left: SAFE_ZONE.left,
             right: SAFE_ZONE.right,
             bottom: SAFE_ZONE.bottom,
-            zIndex: 25,
+            zIndex: 30,
             opacity: subFadeIn,
           }}
         >
           <div
             style={{
-              backgroundColor: "rgba(15, 23, 42, 0.82)",
+              backgroundColor: "rgba(15, 23, 42, 0.84)",
               backdropFilter: "blur(8px)",
               borderRadius: 24,
               border: "2px solid rgba(255, 255, 255, 0.16)",
@@ -550,7 +826,6 @@ export const Wudu3DOverlays: React.FC = () => {
               gap: 8,
             }}
           >
-            {/* Label kecil nama pembicara aktif */}
             <div
               style={{
                 padding: "3px 16px",
@@ -559,13 +834,10 @@ export const Wudu3DOverlays: React.FC = () => {
                 fontSize: 22,
                 fontWeight: FONT_WEIGHTS.bold,
                 color: "#FFFFFF",
-                letterSpacing: "0.02em",
               }}
             >
               {speakerLabel}
             </div>
-
-            {/* Teks putih tebal dengan kata/frasa aktif di-highlight kuning */}
             <p
               style={{
                 margin: 0,
@@ -583,7 +855,7 @@ export const Wudu3DOverlays: React.FC = () => {
         </div>
       )}
 
-      {/* === 7. OUTRO OVERLAY (90 frame terakhir) === */}
+      {/* === ADEGAN 7: OUTRO (90 frame terakhir) === */}
       {isOutro && (
         <div
           style={{
@@ -595,10 +867,11 @@ export const Wudu3DOverlays: React.FC = () => {
             justifyContent: "center",
             paddingLeft: SAFE_ZONE.left,
             paddingRight: SAFE_ZONE.right,
-            backgroundColor: `rgba(247, 240, 227, ${outroFadeIn * 0.56})`,
+            backgroundColor: `rgba(247, 240, 227, ${outroFadeIn * 0.62})`,
             opacity: outroFadeIn,
             transform: `translateY(${(1 - outroRise) * 24}px)`,
-            gap: 20,
+            gap: 22,
+            zIndex: 35,
           }}
         >
           <div
@@ -615,7 +888,7 @@ export const Wudu3DOverlays: React.FC = () => {
             style={{
               margin: 0,
               textAlign: "center",
-              fontSize: 56,
+              fontSize: 58,
               fontWeight: FONT_WEIGHTS.bold,
               lineHeight: 1.2,
               color: COLORS.textPrimary,
@@ -636,20 +909,6 @@ export const Wudu3DOverlays: React.FC = () => {
           >
             Semoga bermanfaat
           </p>
-          <div
-            style={{
-              marginTop: 8,
-              padding: "10px 26px",
-              borderRadius: 999,
-              backgroundColor: "rgba(255,255,255,0.88)",
-              border: "2px solid #E2E8F0",
-              fontSize: 24,
-              color: COLORS.textSecondary,
-              fontWeight: FONT_WEIGHTS.medium,
-            }}
-          >
-            Durasi {WUDU_OUTRO_FRAMES / 30}s Penutup • Fikih Wudu
-          </div>
         </div>
       )}
     </div>
