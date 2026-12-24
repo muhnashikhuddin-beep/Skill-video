@@ -9,6 +9,8 @@ import {
   StrukturRakaatScene,
   TingkatanBacaanScene,
 } from "./scenes";
+import { WuduIdzarVideo } from "./scenes/WuduIdzarVideo";
+import { WUDU_FPS, WUDU_TOTAL_FRAMES } from "./config/wuduIdzar";
 
 /**
  * Komposisi utama ShalatGerhana (79,00 detik / 2.370 frame @ 30 fps, 1080×1920).
@@ -79,6 +81,14 @@ export const RemotionRoot: React.FC = () => {
         component={ShalatGerhanaVideo}
         durationInFrames={CANVAS.totalFrames}
         fps={CANVAS.fps}
+        width={CANVAS.width}
+        height={CANVAS.height}
+      />
+      <Composition
+        id="WuduIdzar"
+        component={WuduIdzarVideo}
+        durationInFrames={WUDU_TOTAL_FRAMES}
+        fps={WUDU_FPS}
         width={CANVAS.width}
         height={CANVAS.height}
       />
