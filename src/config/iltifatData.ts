@@ -27,25 +27,25 @@ export interface IltifatPattern {
 }
 
 export const ILTIFAT_COLORS = {
-  // 60% — Editorial paper & clean card surfaces
-  bg: "#FAF9F5",
-  surface: "#FFFFFF",
-  border: "#E5E2D9",
-  borderStrong: "#D7D2C6",
+  // 60% — Aged crumpled parchment paper ("kertas lucek") & warm cream surfaces
+  bg: "#EAE0CC",
+  surface: "#F6EFE1",
+  border: "#CEC0A6",
+  borderStrong: "#B8A789",
 
-  // 30% — Calm dark ink & muted slate-green secondary text
-  ink: "#1F2421",
-  inkMuted: "#5D6560",
+  // 30% — Rich warm charcoal ink & muted olive-sepia secondary text
+  ink: "#23201B",
+  inkMuted: "#5C5447",
 
-  // 10% — Emerald accent for active iltifat
-  emerald: "#1B5E52",
-  emeraldSoft: "#EBF3F1",
-  emeraldBorder: "#C7DBD6",
+  // 10% — Calm emerald accent for active iltifat
+  emerald: "#185549",
+  emeraldSoft: "#DFEAE5",
+  emeraldBorder: "#A9C4B9",
 
   // Warm amber accent specifically for original form (muqtadha al-zhahir)
-  amber: "#9A6B26",
-  amberSoft: "#F8F1E4",
-  amberBorder: "#E7D6B6",
+  amber: "#8A5B1E",
+  amberSoft: "#F1E4CC",
+  amberBorder: "#D2B88C",
 } as const;
 
 export const ILTIFAT_HEADER = {

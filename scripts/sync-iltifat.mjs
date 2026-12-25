@@ -466,9 +466,38 @@ function main() {
   const durationSeconds = getDurationSeconds(activeAudioPath);
   const totalFrames = Math.ceil(durationSeconds * FPS);
 
+  // Preserve exact Whisper-aligned timing if already committed (e.g. in CI without Whisper)
+  const whisperAlignment = tryWhisperAlignment(activeAudioPath, durationSeconds);
+  if (!whisperAlignment && fs.existsSync(OUT_TIMING_ABS)) {
+    try {
+      const existing = JSON.parse(fs.readFileSync(OUT_TIMING_ABS, "utf8"));
+      if (
+        existing &&
+        existing.hasAudio === true &&
+        typeof existing.method === "string" &&
+        existing.method.includes("whisper") &&
+        Array.isArray(existing.marks) &&
+        existing.marks.length === 11 &&
+        Math.abs((existing.totalFrames || 0) - totalFrames) <= 5
+      ) {
+        console.log(
+          `Audio converted to ${OUT_AUDIO_REL}; preserving existing exact Whisper marks (${existing.method}).`
+        );
+        printSummaryTable(
+          existing.marks,
+          existing.totalFrames,
+          `${existing.method} (preserved)`,
+          sourceName
+        );
+        return;
+      }
+    } catch {
+      // ignore invalid JSON and recompute
+    }
+  }
+
   const alignment =
-    tryWhisperAlignment(activeAudioPath, durationSeconds) ||
-    alignWithSilenceDetect(activeAudioPath, durationSeconds);
+    whisperAlignment || alignWithSilenceDetect(activeAudioPath, durationSeconds);
 
   const marks = buildMarks(alignment.transitionSeconds, totalFrames);
 
