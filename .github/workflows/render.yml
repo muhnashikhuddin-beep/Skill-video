@@ -6,11 +6,18 @@ on:
       composition:
         description: 'Nama ID komposisi di src/Root.tsx'
         required: true
-        default: 'ShalatGerhana'
+        type: choice
+        default: 'BabIltifat'
+        options:
+          - BabIltifat
+          - ShalatGerhana
+          - WuduIdzar
+          - WuduIdzar3D
       output_name:
         description: 'Nama file output (tanpa .mp4)'
         required: true
-        default: 'shalat-gerhana'
+        type: string
+        default: 'bab-iltifat'
 
 jobs:
   render:
@@ -25,18 +32,62 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
+      - name: Install system dependencies (ffmpeg & Chromium libs)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq \
+            ffmpeg \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxkbcommon0 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxfixes3 \
+            libxrandr2 \
+            libgbm1 \
+            libasound2t64 || \
+          sudo apt-get install -y -qq \
+            ffmpeg \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxkbcommon0 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxfixes3 \
+            libxrandr2 \
+            libgbm1 \
+            libasound2
+
       - name: Install dependencies
         run: npm install
 
       - name: Install browser untuk Remotion
         run: npx remotion browser ensure
 
+      - name: Sinkronisasi audio BabIltifat
+        if: ${{ github.event.inputs.composition == 'BabIltifat' }}
+        run: node scripts/sync-iltifat.mjs
+
       - name: Render video ke MP4
-        run: npx remotion render src/index.ts "${{ github.event.inputs.composition }}" "out/${{ github.event.inputs.output_name }}.mp4"
+        run: |
+          EXTRA_FLAGS=""
+          if [ "${{ github.event.inputs.composition }}" = "WuduIdzar3D" ]; then
+            EXTRA_FLAGS="--gl=angle"
+          elif [ "${{ github.event.inputs.composition }}" = "BabIltifat" ]; then
+            EXTRA_FLAGS="--codec=h264 --crf=20"
+          fi
+          npx remotion render src/index.ts "${{ github.event.inputs.composition }}" "out/${{ github.event.inputs.output_name }}.mp4" $EXTRA_FLAGS
 
       - name: Upload hasil video
         uses: actions/upload-artifact@v4
         with:
           name: ${{ github.event.inputs.output_name }}-mp4
           path: out/${{ github.event.inputs.output_name }}.mp4
-          retention-days: 3
+          if-no-files-found: error
+          retention-days: 7

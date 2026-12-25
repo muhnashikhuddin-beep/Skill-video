@@ -12,6 +12,11 @@ import {
 import { WuduIdzarVideo } from "./scenes/WuduIdzarVideo";
 import { WuduIdzar3DVideo } from "./scenes/WuduIdzar3DVideo";
 import { WUDU_FPS, WUDU_TOTAL_FRAMES } from "./config/wuduIdzar";
+import { IltifatVideo } from "./scenes/IltifatVideo";
+import { IltifatTiming } from "./config/iltifatData";
+import iltifatTimingJson from "./config/iltifatTiming.json";
+
+const iltifatTiming = iltifatTimingJson as IltifatTiming;
 
 /**
  * Komposisi utama ShalatGerhana (79,00 detik / 2.370 frame @ 30 fps, 1080×1920).
@@ -100,6 +105,15 @@ export const RemotionRoot: React.FC = () => {
         fps={WUDU_FPS}
         width={CANVAS.width}
         height={CANVAS.height}
+      />
+      <Composition
+        id="BabIltifat"
+        component={IltifatVideo}
+        durationInFrames={Math.max(1, iltifatTiming.totalFrames)}
+        fps={iltifatTiming.fps || 30}
+        width={1080}
+        height={1920}
+        defaultProps={iltifatTiming}
       />
     </>
   );

@@ -31,7 +31,9 @@
     "dev": "remotion studio",
     "build": "remotion bundle",
     "upgrade": "remotion upgrade",
-    "lint": "eslint src && tsc"
+    "lint": "eslint src && tsc",
+    "sync:iltifat": "node scripts/sync-iltifat.mjs",
+    "render:iltifat": "remotion render src/index.ts BabIltifat out/bab-iltifat.mp4 --codec=h264 --crf=20"
   },
   "allowScripts": {
     "esbuild": false

@@ -1,0 +1,22 @@
+{
+  "hasAudio": true,
+  "audioPath": "audio/iltifat_full.mp3",
+  "fps": 30,
+  "durationSeconds": 229.747,
+  "totalFrames": 6893,
+  "marks": [
+    0,
+    648,
+    1625,
+    3023,
+    3585,
+    3964,
+    4333,
+    4697,
+    5048,
+    5447,
+    6893
+  ],
+  "method": "ffmpeg silencedetect (-32dB, 0.35s, 64 pauses)",
+  "sourceFile": "Generated Audio December 25, 2026 - 7_42PM.wav"
+}
