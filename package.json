@@ -33,7 +33,8 @@
     "upgrade": "remotion upgrade",
     "lint": "eslint src && tsc",
     "sync:iltifat": "node scripts/sync-iltifat.mjs",
-    "render:iltifat": "remotion render src/index.ts BabIltifat out/bab-iltifat.mp4 --codec=h264 --crf=20"
+    "render:iltifat": "remotion render src/index.ts BabIltifat out/bab-iltifat.mp4 --codec=h264 --crf=20",
+    "render:hijrah": "remotion render src/index.ts HijrahMadinah out/hijrah_nabi_madinah.mp4 --codec=h264 --crf=20"
   },
   "allowScripts": {
     "esbuild": false

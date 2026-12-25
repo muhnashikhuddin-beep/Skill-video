@@ -1,0 +1,401 @@
+{
+  "title": "Hijrah Nabi ke Madinah",
+  "audioFile": "hijrah-madinah.mp3",
+  "durationSeconds": 137.48,
+  "fps": 30,
+  "totalFrames": 4140,
+  "babak": [
+    {
+      "id": 1,
+      "label": "Babak 1",
+      "title": "Rencana di Darun Nadwah",
+      "start": 0.0,
+      "end": 18.0,
+      "images": [
+        {
+          "src": "images/hijrah/babak1-pegunungan-makkah.jpg",
+          "start": 0.0,
+          "end": 8.6,
+          "motion": "zoom-in"
+        },
+        {
+          "src": "images/hijrah/babak1-darun-nadwah.jpg",
+          "start": 8.6,
+          "end": 18.0,
+          "motion": "pan-right"
+        }
+      ],
+      "ayah": {
+        "ref": "QS. Al-Anfal: 30",
+        "arabic": "وَيَمْكُرُونَ وَيَمْكُرُ اللَّهُ وَاللَّهُ خَيْرُ الْمَاكِرِينَ",
+        "translation": "Mereka memikirkan tipu daya dan Allah menggagalkan tipu daya itu. Dan Allah sebaik-baik pembalas tipu daya.",
+        "start": 12.95,
+        "end": 18.0
+      }
+    },
+    {
+      "id": 2,
+      "label": "Babak 2",
+      "title": "Malam Keluar dari Makkah",
+      "start": 18.0,
+      "end": 39.45,
+      "images": [
+        {
+          "src": "images/hijrah/babak2-malam-gurun.jpg",
+          "start": 18.0,
+          "end": 23.7,
+          "motion": "zoom-out"
+        },
+        {
+          "src": "images/hijrah/babak2-lorong-makkah.jpg",
+          "start": 23.7,
+          "end": 39.45,
+          "motion": "zoom-in"
+        }
+      ],
+      "ayah": {
+        "ref": "QS. Yasin: 9",
+        "arabic": "وَجَعَلْنَا مِنْ بَيْنِ أَيْدِيهِمْ سَدًّا وَمِنْ خَلْفِهِمْ سَدًّا فَأَغْشَيْنَاهُمْ فَهُمْ لَا يُبْصِرُونَ",
+        "translation": "Dan Kami adakan di hadapan mereka dinding dan di belakang mereka dinding (pula), dan Kami tutup (mata) mereka sehingga mereka tidak dapat melihat.",
+        "start": 31.15,
+        "end": 39.45
+      }
+    },
+    {
+      "id": 3,
+      "label": "Babak 3",
+      "title": "Tiga Malam di Gua Tsur",
+      "start": 39.45,
+      "end": 68.65,
+      "images": [
+        {
+          "src": "images/hijrah/babak3-jabal-tsur.jpg",
+          "start": 39.45,
+          "end": 51.8,
+          "motion": "pan-left"
+        },
+        {
+          "src": "images/hijrah/babak3-gua-tsur.jpg",
+          "start": 51.8,
+          "end": 68.65,
+          "motion": "zoom-in"
+        }
+      ],
+      "ayah": {
+        "ref": "QS. At-Taubah: 40",
+        "arabic": "لَا تَحْزَنْ إِنَّ اللَّهَ مَعَنَا",
+        "translation": "Janganlah engkau bersedih, sesungguhnya Allah bersama kita.",
+        "start": 64.9,
+        "end": 68.65
+      }
+    },
+    {
+      "id": 4,
+      "label": "Babak 4",
+      "title": "Perjalanan Jalur Pesisir",
+      "start": 68.65,
+      "end": 98.55,
+      "images": [
+        {
+          "src": "images/hijrah/babak4-pesisir-laut-merah.jpg",
+          "start": 68.65,
+          "end": 89.45,
+          "motion": "pan-right"
+        },
+        {
+          "src": "images/hijrah/babak4-kemah-oasis.jpg",
+          "start": 89.45,
+          "end": 98.55,
+          "motion": "zoom-in"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "label": "Babak 5",
+      "title": "Tiba di Quba dan Madinah",
+      "start": 98.55,
+      "end": 129.05,
+      "images": [
+        {
+          "src": "images/hijrah/babak5-quba-kurma.jpg",
+          "start": 98.55,
+          "end": 114.2,
+          "motion": "zoom-in"
+        },
+        {
+          "src": "images/hijrah/babak5-arsitektur-masjid.jpg",
+          "start": 114.2,
+          "end": 129.05,
+          "motion": "pan-left"
+        }
+      ],
+      "ayah": {
+        "ref": "QS. Al-Mu'minun: 29",
+        "arabic": "رَبِّ أَنْزِلْنِي مُنْزَلًا مُبَارَكًا وَأَنْتَ خَيْرُ الْمُنْزِلِينَ",
+        "translation": "Ya Tuhanku, tempatkanlah aku pada tempat yang diberkahi, dan Engkau adalah sebaik-baik pemberi tempat.",
+        "start": 122.65,
+        "end": 129.05
+      }
+    },
+    {
+      "id": 6,
+      "label": "Babak 6",
+      "title": "Hikmah Peristiwa Hijrah",
+      "start": 129.05,
+      "end": 138.0,
+      "images": [
+        {
+          "src": "images/hijrah/babak6-sunrise-madinah.jpg",
+          "start": 129.05,
+          "end": 138.0,
+          "motion": "zoom-out"
+        }
+      ],
+      "hikmah": [
+        {
+          "number": "01",
+          "title": "Mengutamakan Akidah",
+          "start": 129.6
+        },
+        {
+          "number": "02",
+          "title": "Melibatkan Pemuda",
+          "start": 132.79
+        },
+        {
+          "number": "03",
+          "title": "Memadukan Ikhtiar & Tawakal Penuh",
+          "start": 134.15
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "babak": 1,
+      "start": 0.0,
+      "end": 8.2,
+      "text": "Kamis pagi, di Darun Nadwah, Quraisy sepakat menjalankan siasat Abu Jahl, membunuh Rasulullah serentak lewat pemuda tiap kabilah.",
+      "isAyah": false
+    },
+    {
+      "babak": 1,
+      "start": 8.85,
+      "end": 12.7,
+      "text": "Atas makar itu, Allah berfirman dalam Al-Anfal ayat 30:",
+      "isAyah": false
+    },
+    {
+      "babak": 1,
+      "start": 13.32,
+      "end": 17.5,
+      "text": "QS. Al-Anfal: 30",
+      "isAyah": true
+    },
+    {
+      "babak": 2,
+      "start": 18.58,
+      "end": 21.0,
+      "text": "Hari itu, Jibril membawa izin hijrah.",
+      "isAyah": false
+    },
+    {
+      "babak": 2,
+      "start": 21.41,
+      "end": 23.35,
+      "text": "Siangnya, Nabi menemui Abu Bakar.",
+      "isAyah": false
+    },
+    {
+      "babak": 2,
+      "start": 24.04,
+      "end": 30.95,
+      "text": "Malam Jumat, Ali menggantikan beliau di ranjang, lalu Nabi keluar menabur debu sambil membaca Yasin ayat 9:",
+      "isAyah": false
+    },
+    {
+      "babak": 2,
+      "start": 31.53,
+      "end": 39.1,
+      "text": "QS. Yasin: 9",
+      "isAyah": true
+    },
+    {
+      "babak": 3,
+      "start": 39.86,
+      "end": 45.55,
+      "text": "Setelah bertemu Abu Bakar, keduanya langsung menuju Gua Tsur di selatan dan bersembunyi tiga malam.",
+      "isAyah": false
+    },
+    {
+      "babak": 3,
+      "start": 46.32,
+      "end": 51.35,
+      "text": "Keesokan paginya, Quraisy sadar tertipu lalu menggelar sayembara seratus unta.",
+      "isAyah": false
+    },
+    {
+      "babak": 3,
+      "start": 52.17,
+      "end": 58.65,
+      "text": "Tiap malam, Abdullah bin Abi Bakar membawa kabar, sedangkan Amir bin Fuhairah menghapus jejak dengan kambingnya.",
+      "isAyah": false
+    },
+    {
+      "babak": 3,
+      "start": 59.55,
+      "end": 64.6,
+      "text": "Ketika pengejar di mulut gua, Nabi menenangkan Abu Bakar sesuai At-Taubah ayat 40:",
+      "isAyah": false
+    },
+    {
+      "babak": 3,
+      "start": 65.33,
+      "end": 68.3,
+      "text": "QS. At-Taubah: 40",
+      "isAyah": true
+    },
+    {
+      "babak": 4,
+      "start": 69.04,
+      "end": 75.35,
+      "text": "Malam Senin, awal Rabiul Awal, saat pencarian mereda, Abdullah bin Uraiqith datang membawa dua unta.",
+      "isAyah": false
+    },
+    {
+      "babak": 4,
+      "start": 76.09,
+      "end": 80.6,
+      "text": "Usai Asma' mengikat bekal, mereka bertolak bersama Amir menyusuri pesisir.",
+      "isAyah": false
+    },
+    {
+      "babak": 4,
+      "start": 81.41,
+      "end": 89.1,
+      "text": "Di perjalanan, Suraqah mengejar hingga kudanya terperosok dua kali, lalu ia meminta aman dan berbalik menghalau pengejar.",
+      "isAyah": false
+    },
+    {
+      "babak": 4,
+      "start": 89.88,
+      "end": 94.45,
+      "text": "Berikutnya, di Kemah Ummu Ma'bad, kambing kurus memancarkan susu atas doa Nabi,",
+      "isAyah": false
+    },
+    {
+      "babak": 4,
+      "start": 94.9,
+      "end": 98.25,
+      "text": "lalu Abu Buraidah masuk Islam bersama 70 kaumnya.",
+      "isAyah": false
+    },
+    {
+      "babak": 5,
+      "start": 98.98,
+      "end": 100.85,
+      "text": "Pada hari Senin, mereka tiba di Quba.",
+      "isAyah": false
+    },
+    {
+      "babak": 5,
+      "start": 101.45,
+      "end": 107.55,
+      "text": "Selama empat hari, Nabi mendirikan Masjid Quba, dan Ali menyusul usai mengembalikan titipan warga Makkah.",
+      "isAyah": false
+    },
+    {
+      "babak": 5,
+      "start": 108.36,
+      "end": 114.0,
+      "text": "Hari Jumat, setelah salat Jumat pertama, Nabi masuk Madinah disambut kaum Anshar.",
+      "isAyah": false
+    },
+    {
+      "babak": 5,
+      "start": 114.45,
+      "end": 117.8,
+      "text": "Unta beliau berhenti di rumah Abu Ayyub al-Anshari,",
+      "isAyah": false
+    },
+    {
+      "babak": 5,
+      "start": 118.38,
+      "end": 122.45,
+      "text": "lalu beliau berdoa sesuai Al-Mu'minun ayat 29:",
+      "isAyah": false
+    },
+    {
+      "babak": 5,
+      "start": 122.97,
+      "end": 128.6,
+      "text": "QS. Al-Mu'minun: 29",
+      "isAyah": true
+    },
+    {
+      "babak": 6,
+      "start": 129.6,
+      "end": 132.35,
+      "text": "Hijrah mengajarkan kita mengutamakan akidah,",
+      "isAyah": false
+    },
+    {
+      "babak": 6,
+      "start": 132.79,
+      "end": 137.1,
+      "text": "melibatkan pemuda, serta memadukan ikhtiar dengan tawakal penuh.",
+      "isAyah": false
+    }
+  ],
+  "badges": [
+    { "category": "event", "text": "Kamis Pagi", "start": 0.1, "end": 2.9 },
+    { "category": "place", "text": "Darun Nadwah", "start": 1.2, "end": 4.2 },
+    { "category": "name", "text": "Quraisy • Abu Jahl", "start": 2.6, "end": 5.8 },
+    { "category": "name", "text": "Rasulullah", "start": 4.8, "end": 8.0 },
+    { "category": "event", "text": "Siasat Serentak", "start": 5.4, "end": 8.2 },
+
+    { "category": "name", "text": "Jibril", "start": 18.7, "end": 21.0 },
+    { "category": "event", "text": "Izin Hijrah", "start": 19.6, "end": 21.3 },
+    { "category": "name", "text": "Nabi • Abu Bakar", "start": 21.5, "end": 23.6 },
+    { "category": "event", "text": "Malam Jumat", "start": 24.1, "end": 27.0 },
+    { "category": "name", "text": "Ali", "start": 25.0, "end": 27.6 },
+    { "category": "event", "text": "Menabur Debu", "start": 27.7, "end": 30.8 },
+
+    { "category": "name", "text": "Abu Bakar", "start": 39.9, "end": 42.6 },
+    { "category": "place", "text": "Gua Tsur (Selatan)", "start": 41.8, "end": 45.4 },
+    { "category": "event", "text": "Tiga Malam", "start": 43.4, "end": 45.8 },
+    { "category": "name", "text": "Quraisy", "start": 46.5, "end": 49.0 },
+    { "category": "event", "text": "Sayembara 100 Unta", "start": 48.2, "end": 51.3 },
+    { "category": "name", "text": "Abdullah bin Abi Bakar", "start": 52.3, "end": 55.4 },
+    { "category": "event", "text": "Membawa Kabar", "start": 53.5, "end": 55.6 },
+    { "category": "name", "text": "Amir bin Fuhairah", "start": 55.7, "end": 58.6 },
+    { "category": "event", "text": "Menghapus Jejak", "start": 56.8, "end": 58.9 },
+    { "category": "place", "text": "Mulut Gua", "start": 59.7, "end": 62.6 },
+    { "category": "name", "text": "Nabi", "start": 61.5, "end": 64.4 },
+
+    { "category": "event", "text": "Malam Senin • Rabiul Awal", "start": 69.1, "end": 72.4 },
+    { "category": "name", "text": "Abdullah bin Uraiqith", "start": 72.3, "end": 75.3 },
+    { "category": "name", "text": "Asma' • Amir", "start": 76.2, "end": 79.6 },
+    { "category": "place", "text": "Jalur Pesisir", "start": 78.4, "end": 80.8 },
+    { "category": "name", "text": "Suraqah", "start": 81.5, "end": 84.8 },
+    { "category": "event", "text": "Kuda Terperosok 2×", "start": 83.2, "end": 86.8 },
+    { "category": "place", "text": "Kemah Ummu Ma'bad", "start": 90.0, "end": 93.0 },
+    { "category": "name", "text": "Ummu Ma'bad • Nabi", "start": 91.2, "end": 94.3 },
+    { "category": "event", "text": "Kambing Memancarkan Susu", "start": 91.8, "end": 94.5 },
+    { "category": "name", "text": "Abu Buraidah", "start": 95.0, "end": 98.1 },
+    { "category": "event", "text": "70 Kaumnya Masuk Islam", "start": 96.0, "end": 98.3 },
+
+    { "category": "event", "text": "Hari Senin", "start": 99.0, "end": 101.0 },
+    { "category": "place", "text": "Quba", "start": 99.6, "end": 101.6 },
+    { "category": "event", "text": "Empat Hari", "start": 101.5, "end": 104.2 },
+    { "category": "place", "text": "Masjid Quba", "start": 102.6, "end": 105.6 },
+    { "category": "name", "text": "Ali", "start": 104.5, "end": 107.4 },
+    { "category": "place", "text": "Makkah", "start": 105.6, "end": 107.6 },
+    { "category": "event", "text": "Hari Jumat • Salat Pertama", "start": 108.4, "end": 111.8 },
+    { "category": "place", "text": "Madinah", "start": 110.8, "end": 114.0 },
+    { "category": "name", "text": "Kaum Anshar", "start": 112.0, "end": 114.2 },
+    { "category": "place", "text": "Rumah Abu Ayyub", "start": 114.8, "end": 117.9 },
+    { "category": "name", "text": "Abu Ayyub al-Anshari", "start": 115.4, "end": 118.2 }
+  ]
+}

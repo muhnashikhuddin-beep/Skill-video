@@ -7,8 +7,9 @@ on:
         description: 'Nama ID komposisi di src/Root.tsx'
         required: true
         type: choice
-        default: 'BabIltifat'
+        default: 'HijrahMadinah'
         options:
+          - HijrahMadinah
           - BabIltifat
           - ShalatGerhana
           - WuduIdzar
@@ -17,7 +18,7 @@ on:
         description: 'Nama file output (tanpa .mp4)'
         required: true
         type: string
-        default: 'bab-iltifat'
+        default: 'hijrah_nabi_madinah'
 
 jobs:
   render:
@@ -79,7 +80,7 @@ jobs:
           EXTRA_FLAGS=""
           if [ "${{ github.event.inputs.composition }}" = "WuduIdzar3D" ]; then
             EXTRA_FLAGS="--gl=angle"
-          elif [ "${{ github.event.inputs.composition }}" = "BabIltifat" ]; then
+          elif [ "${{ github.event.inputs.composition }}" = "BabIltifat" ] || [ "${{ github.event.inputs.composition }}" = "HijrahMadinah" ]; then
             EXTRA_FLAGS="--codec=h264 --crf=20"
           fi
           npx remotion render src/index.ts "${{ github.event.inputs.composition }}" "out/${{ github.event.inputs.output_name }}.mp4" $EXTRA_FLAGS

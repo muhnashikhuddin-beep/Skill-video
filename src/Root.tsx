@@ -15,6 +15,11 @@ import { WUDU_FPS, WUDU_TOTAL_FRAMES } from "./config/wuduIdzar";
 import { IltifatVideo } from "./scenes/IltifatVideo";
 import { IltifatTiming } from "./config/iltifatData";
 import iltifatTimingJson from "./config/iltifatTiming.json";
+import {
+  HIJRAH_FPS,
+  HIJRAH_TOTAL_FRAMES,
+  HijrahMadinahVideo,
+} from "./scenes/HijrahMadinahVideo";
 
 const iltifatTiming = iltifatTimingJson as IltifatTiming;
 
@@ -114,6 +119,14 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
         defaultProps={iltifatTiming}
+      />
+      <Composition
+        id="HijrahMadinah"
+        component={HijrahMadinahVideo}
+        durationInFrames={HIJRAH_TOTAL_FRAMES}
+        fps={HIJRAH_FPS}
+        width={1080}
+        height={1920}
       />
     </>
   );
