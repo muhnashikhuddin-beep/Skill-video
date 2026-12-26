@@ -13,6 +13,7 @@ export interface WordTimestamp {
   start: number;
   end: number;
   isHero: boolean;
+  isFollowAyat?: boolean;
   chunkId: number;
   position?: SubtitlePosition;
 }
@@ -23,6 +24,7 @@ export interface SubtitleChunk {
   end: number;
   position: SubtitlePosition;
   hasHero: boolean;
+  isSurahAyatStack: boolean;
   leadWords: WordTimestamp[];
   heroWords: WordTimestamp[];
   followWords: WordTimestamp[];
@@ -36,6 +38,32 @@ export const SAFE_ZONE = {
 } as const;
 
 const FADE_OUT_SEC = 0.18;
+
+/**
+ * Frasa pendek yang wajib tetap 1 baris utuh (white-space: nowrap)
+ * termasuk apostrof pada "Ummu Ma'bad" dan "Asma'".
+ */
+const NOWRAP_HERO_PATTERNS = [
+  "ummu ma'bad",
+  "sayembara 100 unta",
+  "darun nadwah",
+  "abu jahl",
+  "abu bakar",
+  "gua tsur",
+  "asma'",
+  "abu buraidah",
+  "masjid quba",
+  "kaum anshar",
+  "surah al-anfal",
+  "surah yasin",
+  "surah at-taubah",
+  "surah al-mu'minun",
+];
+
+function shouldKeepHeroNowrap(heroText: string): boolean {
+  const low = heroText.toLowerCase().replace(/[,.;:]+$/g, "").trim();
+  return NOWRAP_HERO_PATTERNS.some((p) => low === p);
+}
 
 /**
  * Mengelompokkan array WordTimestamp menjadi lockup 2–5 kata per tampilan.
@@ -63,6 +91,7 @@ export function buildSubtitleChunks(
 
     const firstHeroIdx = group.findIndex((w) => w.isHero);
     const hasHero = firstHeroIdx !== -1;
+    const isSurahAyatStack = group.some((w) => Boolean(w.isFollowAyat));
 
     if (hasHero) {
       let lastHeroIdx = firstHeroIdx;
@@ -76,6 +105,7 @@ export function buildSubtitleChunks(
         end,
         position,
         hasHero: true,
+        isSurahAyatStack,
         leadWords: group.slice(0, firstHeroIdx),
         heroWords: group.slice(firstHeroIdx, lastHeroIdx + 1),
         followWords: group.slice(lastHeroIdx + 1),
@@ -88,6 +118,7 @@ export function buildSubtitleChunks(
         end,
         position,
         hasHero: false,
+        isSurahAyatStack: false,
         leadWords: group.slice(0, splitIdx),
         heroWords: [],
         followWords: group.slice(splitIdx),
@@ -98,28 +129,33 @@ export function buildSubtitleChunks(
 }
 
 /**
- * Skala ukuran huruf hero otomatis agar frasa panjang (mis. "Abdullah bin Uraiqith"
- * atau "Abu Ayyub al-Anshari") tetap muat rapi di lebar aman (~780px).
+ * Auto-fit ukuran huruf hero agar frasa panjang (mis. "Ummu Ma'bad" 1 baris utuh,
+ * "sayembara 100 unta", "Abu Ayyub al-Anshari") selalu muat rapi di lebar aman (~780px).
  */
-function computeHeroFontSize(heroText: string): {
+function computeHeroFontSize(
+  heroText: string,
+  nowrap: boolean
+): {
   fontSize: number;
   maxWidth: number;
-  isTwoLine: boolean;
 } {
   const len = heroText.trim().length;
-  if (len <= 6) {
-    return { fontSize: 134, maxWidth: 820, isTwoLine: false };
+  const maxWidth = 820;
+
+  if (nowrap) {
+    if (len <= 6) return { fontSize: 132, maxWidth };
+    if (len <= 10) return { fontSize: 112, maxWidth };
+    if (len <= 12) return { fontSize: 100, maxWidth };
+    if (len <= 15) return { fontSize: 84, maxWidth };
+    if (len <= 18) return { fontSize: 72, maxWidth };
+    return { fontSize: 66, maxWidth };
   }
-  if (len <= 10) {
-    return { fontSize: 118, maxWidth: 820, isTwoLine: false };
-  }
-  if (len <= 14) {
-    return { fontSize: 100, maxWidth: 820, isTwoLine: false };
-  }
-  if (len <= 18) {
-    return { fontSize: 88, maxWidth: 800, isTwoLine: true };
-  }
-  return { fontSize: 78, maxWidth: 790, isTwoLine: true };
+
+  if (len <= 6) return { fontSize: 134, maxWidth };
+  if (len <= 10) return { fontSize: 116, maxWidth };
+  if (len <= 14) return { fontSize: 98, maxWidth };
+  if (len <= 18) return { fontSize: 84, maxWidth };
+  return { fontSize: 74, maxWidth };
 }
 
 function getContainerPositionStyle(
@@ -138,7 +174,7 @@ function getContainerPositionStyle(
     case "top-center":
       return {
         ...base,
-        top: SAFE_ZONE.top + 30,
+        top: SAFE_ZONE.top + 20,
         alignItems: "center",
       };
     case "mid-left":
@@ -151,7 +187,7 @@ function getContainerPositionStyle(
     case "lower-left":
       return {
         ...base,
-        bottom: SAFE_ZONE.bottom + 80,
+        bottom: SAFE_ZONE.bottom + 70,
         alignItems: "flex-start",
       };
     case "center":
@@ -165,7 +201,7 @@ function getContainerPositionStyle(
     default:
       return {
         ...base,
-        top: SAFE_ZONE.top + 40,
+        top: SAFE_ZONE.top + 24,
         alignItems: "flex-start",
       };
   }
@@ -188,7 +224,6 @@ export const EditorialHeroSubtitle: React.FC<{
 }) => {
   if (hidden) return null;
 
-  // Cari chunk aktif (dengan jendela fade-out pendek 0.18 detik)
   let active: SubtitleChunk | undefined;
   for (let i = 0; i < chunks.length; i++) {
     const c = chunks[i];
@@ -209,7 +244,6 @@ export const EditorialHeroSubtitle: React.FC<{
       : active.end + 0.6;
   const displayEnd = Math.min(active.end + 0.36, nextStart - 0.02);
 
-  // Fade-out cepat (~0.18s) di akhir chunk
   const exitOpacity = interpolate(
     currentTimeSec,
     [Math.max(active.start + 0.05, displayEnd - FADE_OUT_SEC), displayEnd],
@@ -245,6 +279,7 @@ export const EditorialHeroSubtitle: React.FC<{
         key={`${w.chunkId}-${idx}-${w.start}`}
         style={{
           display: "inline-block",
+          whiteSpace: "nowrap",
           opacity: prog,
           transform: `translateY(${ty}px)`,
           marginRight: "0.26em",
@@ -255,26 +290,26 @@ export const EditorialHeroSubtitle: React.FC<{
     );
   };
 
-  // Soft radial scrim transparan (BUKAN kotak/pill hitam)
+  // Soft radial vignette scrim transparan (BUKAN kotak/pill hitam)
   const scrimStyle: React.CSSProperties = {
     position: "relative",
     display: "inline-flex",
     flexDirection: "column",
-    maxWidth: 870,
-    padding: "16px 24px 20px 10px",
+    maxWidth: 860,
+    padding: "14px 20px 18px 8px",
     opacity: exitOpacity,
   };
 
   const radialScrim: React.CSSProperties = {
     position: "absolute",
-    inset: "-65px -95px -70px -85px",
+    inset: "-120px -180px -120px -160px",
     background:
-      "radial-gradient(ellipse at 48% 50%, rgba(10, 14, 22, 0.56) 0%, rgba(10, 14, 22, 0.24) 48%, rgba(10, 14, 22, 0) 76%)",
+      "radial-gradient(ellipse at 50% 50%, rgba(12, 16, 24, 0.38) 0%, rgba(12, 16, 24, 0.16) 36%, rgba(12, 16, 24, 0) 64%)",
     pointerEvents: "none",
     zIndex: 0,
   };
 
-  // Lockup 2 baris minimalis putih bersih (untuk transisi tanpa kata penting)
+  // Lockup 2 baris minimalis putih bersih (transisi tanpa kata penting)
   if (!active.hasHero) {
     return (
       <div style={posStyle}>
@@ -300,7 +335,7 @@ export const EditorialHeroSubtitle: React.FC<{
                   color: "#FFFFFF",
                   letterSpacing: "-0.015em",
                   textShadow:
-                    "0 4px 18px rgba(0,0,0,0.72), 0 1px 4px rgba(0,0,0,0.65)",
+                    "0 4px 18px rgba(0,0,0,0.82), 0 1px 6px rgba(0,0,0,0.75)",
                 }}
               >
                 {active.leadWords.map((w, i) => renderAnimatedWord(w, i, 10))}
@@ -311,11 +346,11 @@ export const EditorialHeroSubtitle: React.FC<{
                 style={{
                   fontSize: 46,
                   fontWeight: 500,
-                  color: "rgba(255,255,255,0.94)",
+                  color: "rgba(255,255,255,0.96)",
                   letterSpacing: "-0.01em",
-                  paddingLeft: active.leadWords.length > 0 ? 44 : 0,
+                  paddingLeft: active.leadWords.length > 0 ? 40 : 0,
                   textShadow:
-                    "0 4px 18px rgba(0,0,0,0.72), 0 1px 4px rgba(0,0,0,0.65)",
+                    "0 4px 18px rgba(0,0,0,0.82), 0 1px 6px rgba(0,0,0,0.75)",
                 }}
               >
                 {active.followWords.map((w, i) =>
@@ -330,13 +365,14 @@ export const EditorialHeroSubtitle: React.FC<{
   }
 
   // Lockup 3 baris diagonal asimetris dengan HERO WORD kuning-limau bercahaya
-  const heroText = active.heroWords
-    .map((w) => w.word)
-    .join(" ")
-    .replace(/[,.;:]+$/g, "");
+  const heroTextRaw = active.heroWords.map((w) => w.word).join(" ");
+  const heroText = heroTextRaw.replace(/[,.;:]+$/g, "");
+  const nowrap = shouldKeepHeroNowrap(heroText);
+  const { fontSize: heroSize, maxWidth: heroMaxW } = computeHeroFontSize(
+    heroText,
+    nowrap
+  );
   const heroStart = active.heroWords[0].start;
-  const { fontSize: heroSize, maxWidth: heroMaxW } =
-    computeHeroFontSize(heroText);
 
   const heroFrameDelta = Math.max(0, (currentTimeSec - (heroStart - 0.03)) * fps);
   const heroSpring =
@@ -383,7 +419,7 @@ export const EditorialHeroSubtitle: React.FC<{
                 color: "#FFFFFF",
                 marginBottom: 4,
                 textShadow:
-                  "0 4px 18px rgba(0,0,0,0.75), 0 1px 4px rgba(0,0,0,0.68)",
+                  "0 4px 18px rgba(0,0,0,0.85), 0 1px 6px rgba(0,0,0,0.78)",
               }}
             >
               {active.leadWords.map((w, i) => renderAnimatedWord(w, i, 10))}
@@ -397,24 +433,25 @@ export const EditorialHeroSubtitle: React.FC<{
               alignSelf: "flex-start",
               fontSize: heroSize,
               fontWeight: 800,
-              lineHeight: 0.91,
+              lineHeight: 0.92,
               letterSpacing: "-0.03em",
               maxWidth: heroMaxW,
               opacity: heroOpacity,
               transform: `scale(${heroScale})`,
               transformOrigin: "left center",
+              whiteSpace: nowrap ? "nowrap" : "normal",
               wordBreak: "keep-all",
               overflowWrap: "normal",
             }}
           >
-            {/* Layer bayangan & outer glow */}
+            {/* Layer bayangan gelap & outer glow kuning-limau */}
             <div
               aria-hidden
               style={{
                 color: "#DDF528",
-                textShadow: `0 6px 20px rgba(0,0,0,0.72), 0 0 26px rgba(232,250,52,${
+                textShadow: `0 6px 22px rgba(0,0,0,0.82), 0 0 26px rgba(232,250,52,${
                   0.45 * glowIntensity
-                }), 0 0 54px rgba(203,227,24,${0.25 * glowIntensity})`,
+                }), 0 0 54px rgba(203,227,24,${0.22 * glowIntensity})`,
                 userSelect: "none",
               }}
             >
@@ -436,20 +473,20 @@ export const EditorialHeroSubtitle: React.FC<{
             </div>
           </div>
 
-          {/* Baris 3: Follow-up putih rata kanan sejajar ekor hero word */}
+          {/* Baris 3: Follow-up putih (untuk Surah + ayat, WAJIB tepat di bawah nama surat!) */}
           {active.followWords.length > 0 && (
             <div
               style={{
-                alignSelf: "flex-end",
-                textAlign: "right",
-                fontSize: 45,
-                fontWeight: 500,
+                alignSelf: active.isSurahAyatStack ? "flex-start" : "flex-end",
+                textAlign: active.isSurahAyatStack ? "left" : "right",
+                fontSize: active.isSurahAyatStack ? 46 : 45,
+                fontWeight: active.isSurahAyatStack ? 700 : 500,
                 lineHeight: 1.0,
                 letterSpacing: "-0.01em",
-                color: "#FFFFFF",
-                marginTop: 6,
+                color: active.isSurahAyatStack ? "#F3F8B8" : "#FFFFFF",
+                marginTop: active.isSurahAyatStack ? 10 : 6,
                 textShadow:
-                  "0 4px 18px rgba(0,0,0,0.75), 0 1px 4px rgba(0,0,0,0.68)",
+                  "0 4px 18px rgba(0,0,0,0.85), 0 1px 6px rgba(0,0,0,0.78)",
               }}
             >
               {active.followWords.map((w, i) =>

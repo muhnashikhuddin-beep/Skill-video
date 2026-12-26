@@ -6,290 +6,46 @@
   "paddingEndSeconds": 1.5,
   "fps": 30,
   "totalFrames": 6204,
-  "beats": [
+  "ayahs": [
     {
-      "id": 1,
-      "name": "Darun Nadwah & Makar Quraisy",
-      "start": 0.0,
-      "end": 23.0,
-      "ayah": {
-        "ref": "QS. Al-Anfal: 30",
-        "arabic": "وَيَمْكُرُونَ وَيَمْكُرُ اللَّهُ وَاللَّهُ خَيْرُ الْمَاكِرِينَ",
-        "translation": "Mereka memikirkan tipu daya dan Allah menggagalkan tipu daya itu. Dan Allah sebaik-baik pembalas tipu daya.",
-        "start": 16.4,
-        "end": 22.22
-      },
-      "slides": [
-        {
-          "type": "image",
-          "src": "images/hijrah/01-makkah-kuno.png",
-          "start": 0.0,
-          "end": 5.6,
-          "motion": "zoom-in",
-          "subtitlePosition": "top-left"
-        },
-        {
-          "type": "image",
-          "src": "images/hijrah/02-darun-nadwah.png",
-          "start": 5.6,
-          "end": 23.0,
-          "motion": "pan-right",
-          "subtitlePosition": "lower-left"
-        }
-      ]
+      "id": "AYAT_1",
+      "surah": "Surah Al-Anfal",
+      "ayah": "Ayat 30",
+      "ref": "Surah Al-Anfal • Ayat 30",
+      "arabic": "وَيَمْكُرُونَ وَيَمْكُرُ اللَّهُ وَاللَّهُ خَيْرُ الْمَاكِرِينَ",
+      "translation": "Mereka memikirkan tipu daya dan Allah menggagalkan tipu daya itu. Dan Allah sebaik-baik pembalas tipu daya.",
+      "start": 15.97,
+      "end": 22.59
     },
     {
-      "id": 2,
-      "name": "Izin Hijrah & Malam Pengepungan",
-      "start": 23.0,
-      "end": 67.52,
-      "ayah": {
-        "ref": "QS. Yasin: 9",
-        "arabic": "وَجَعَلْنَا مِنْ بَيْنِ أَيْدِيهِمْ سَدًّا وَمِنْ خَلْفِهِمْ سَدًّا فَأَغْشَيْنَاهُمْ فَهُمْ لَا يُبْصِرُونَ",
-        "translation": "Dan Kami adakan di hadapan mereka dinding dan di belakang mereka dinding (pula), dan Kami tutup (mata) mereka sehingga mereka tidak dapat melihat.",
-        "start": 56.94,
-        "end": 67.16
-      },
-      "slides": [
-        {
-          "type": "image",
-          "src": "images/hijrah/03-malam-cahaya-wahyu.png",
-          "start": 23.0,
-          "end": 39.1,
-          "motion": "zoom-in",
-          "subtitlePosition": "center"
-        },
-        {
-          "type": "image",
-          "src": "images/hijrah/04-rumah-malam-pengepungan.png",
-          "start": 39.1,
-          "end": 47.0,
-          "motion": "zoom-out",
-          "subtitlePosition": "top-left"
-        },
-        {
-          "type": "image",
-          "src": "images/hijrah/05-ranjang-burd-ali.png",
-          "start": 47.0,
-          "end": 52.8,
-          "motion": "zoom-in",
-          "subtitlePosition": "top-left"
-        },
-        {
-          "type": "image",
-          "src": "images/hijrah/06-debu-malam-makkah.png",
-          "start": 52.8,
-          "end": 67.52,
-          "motion": "pan-left",
-          "subtitlePosition": "lower-left"
-        }
-      ]
+      "id": "AYAT_2",
+      "surah": "Surah Yasin",
+      "ayah": "Ayat 9",
+      "ref": "Surah Yasin • Ayat 9",
+      "arabic": "وَجَعَلْنَا مِنْ بَيْنِ أَيْدِيهِمْ سَدًّا وَمِنْ خَلْفِهِمْ سَدًّا فَأَغْشَيْنَاهُمْ فَهُمْ لَا يُبْصِرُونَ",
+      "translation": "Dan Kami adakan di hadapan mereka dinding dan di belakang mereka dinding (pula), dan Kami tutup (mata) mereka sehingga mereka tidak dapat melihat.",
+      "start": 56.33,
+      "end": 67.37
     },
     {
-      "id": 3,
-      "name": "Menuju & Tiga Malam di Gua Tsur",
-      "start": 67.52,
-      "end": 109.5,
-      "ayah": {
-        "ref": "QS. At-Taubah: 40",
-        "arabic": "لَا تَحْزَنْ إِنَّ اللَّهَ مَعَنَا",
-        "translation": "Janganlah engkau bersedih, sesungguhnya Allah bersama kita.",
-        "start": 101.68,
-        "end": 104.96
-      },
-      "slides": [
-        {
-          "type": "map",
-          "mapStage": 1,
-          "start": 67.52,
-          "end": 74.02,
-          "motion": "zoom-in",
-          "subtitlePosition": "top-left"
-        },
-        {
-          "type": "image",
-          "src": "images/hijrah/07-gunung-padang-pasir.png",
-          "start": 74.02,
-          "end": 82.02,
-          "motion": "pan-right",
-          "subtitlePosition": "mid-left"
-        },
-        {
-          "type": "image",
-          "src": "images/hijrah/08-gua-tsur.png",
-          "start": 82.02,
-          "end": 89.52,
-          "motion": "zoom-in",
-          "subtitlePosition": "top-left"
-        },
-        {
-          "type": "image",
-          "src": "images/hijrah/09-abdullah-amir-gua.png",
-          "start": 89.52,
-          "end": 97.52,
-          "motion": "pan-left",
-          "subtitlePosition": "top-left"
-        },
-        {
-          "type": "image",
-          "src": "images/hijrah/10-pelacak-mulut-gua.png",
-          "start": 97.52,
-          "end": 109.5,
-          "motion": "zoom-out",
-          "subtitlePosition": "top-center"
-        }
-      ]
+      "id": "AYAT_3",
+      "surah": "Surah At-Taubah",
+      "ayah": "Ayat 40",
+      "ref": "Surah At-Taubah • Ayat 40",
+      "arabic": "لَا تَحْزَنْ إِنَّ اللَّهَ مَعَنَا",
+      "translation": "Janganlah engkau bersedih, sesungguhnya Allah bersama kita.",
+      "start": 100.99,
+      "end": 104.71
     },
     {
-      "id": 4,
-      "name": "Persiapan Keberangkatan Pesisir",
-      "start": 109.5,
-      "end": 128.16,
-      "slides": [
-        {
-          "type": "image",
-          "src": "images/hijrah/11-asma-bekal-unta.png",
-          "start": 109.5,
-          "end": 116.7,
-          "motion": "zoom-in",
-          "subtitlePosition": "top-left"
-        },
-        {
-          "type": "map",
-          "mapStage": 2,
-          "start": 116.7,
-          "end": 122.5,
-          "motion": "zoom-in",
-          "subtitlePosition": "top-left"
-        },
-        {
-          "type": "image",
-          "src": "images/hijrah/12-padang-pasir-pesisir.png",
-          "start": 122.5,
-          "end": 128.16,
-          "motion": "pan-right",
-          "subtitlePosition": "mid-left"
-        }
-      ]
-    },
-    {
-      "id": 5,
-      "name": "Suraqah, Ummu Ma'bad & Abu Buraidah",
-      "start": 128.16,
-      "end": 151.32,
-      "slides": [
-        {
-          "type": "image",
-          "src": "images/hijrah/13-kuda-suraqah.png",
-          "start": 128.16,
-          "end": 137.66,
-          "motion": "zoom-in",
-          "subtitlePosition": "top-left"
-        },
-        {
-          "type": "image",
-          "src": "images/hijrah/14-kemah-ummu-mabad.png",
-          "start": 137.66,
-          "end": 144.66,
-          "motion": "pan-left",
-          "subtitlePosition": "top-left"
-        },
-        {
-          "type": "image",
-          "src": "images/hijrah/15-abu-buraidah-panji.png",
-          "start": 144.66,
-          "end": 148.66,
-          "motion": "zoom-out",
-          "subtitlePosition": "top-left"
-        },
-        {
-          "type": "map",
-          "mapStage": 3,
-          "start": 148.66,
-          "end": 151.32,
-          "motion": "zoom-in",
-          "subtitlePosition": "lower-left"
-        }
-      ]
-    },
-    {
-      "id": 6,
-      "name": "Tiba di Quba & Ali Menyusul",
-      "start": 151.32,
-      "end": 167.44,
-      "slides": [
-        {
-          "type": "image",
-          "src": "images/hijrah/16-masjid-quba-madinah.png",
-          "start": 151.32,
-          "end": 161.12,
-          "motion": "zoom-in",
-          "subtitlePosition": "top-left"
-        },
-        {
-          "type": "image",
-          "src": "images/hijrah/17-ali-kembali-makkah.png",
-          "start": 161.12,
-          "end": 167.44,
-          "motion": "pan-right",
-          "subtitlePosition": "top-left"
-        }
-      ]
-    },
-    {
-      "id": 7,
-      "name": "Masuk Madinah & Rumah Abu Ayyub",
-      "start": 167.44,
-      "end": 195.74,
-      "ayah": {
-        "ref": "QS. Al-Mu'minun: 29",
-        "arabic": "رَبِّ أَنْزِلْنِي مُنْزَلًا مُبَارَكًا وَأَنْتَ خَيْرُ الْمُنْزِلِينَ",
-        "translation": "Ya Tuhanku, tempatkanlah aku pada tempat yang diberkahi, dan Engkau adalah sebaik-baik pemberi tempat.",
-        "start": 188.92,
-        "end": 195.99
-      },
-      "slides": [
-        {
-          "type": "map",
-          "mapStage": 4,
-          "start": 167.44,
-          "end": 173.94,
-          "motion": "zoom-in",
-          "subtitlePosition": "top-left"
-        },
-        {
-          "type": "image",
-          "src": "images/hijrah/18-sambutan-anshar-madinah.png",
-          "start": 173.94,
-          "end": 180.94,
-          "motion": "zoom-in",
-          "subtitlePosition": "top-left"
-        },
-        {
-          "type": "image",
-          "src": "images/hijrah/19-rumah-abu-ayyub.png",
-          "start": 180.94,
-          "end": 195.74,
-          "motion": "zoom-out",
-          "subtitlePosition": "top-left"
-        }
-      ]
-    },
-    {
-      "id": 8,
-      "name": "Penutup & Hikmah Hijrah",
-      "start": 195.74,
-      "end": 206.77,
-      "slides": [
-        {
-          "type": "image",
-          "src": "images/hijrah/20-penutup-sunrise-oasis.png",
-          "start": 195.74,
-          "end": 206.77,
-          "motion": "zoom-out",
-          "subtitlePosition": "center"
-        }
-      ]
+      "id": "AYAT_4",
+      "surah": "Surah Al-Mu'minun",
+      "ayah": "Ayat 29",
+      "ref": "Surah Al-Mu'minun • Ayat 29",
+      "arabic": "رَبِّ أَنْزِلْنِي مُنْزَلًا مُبَارَكًا وَأَنْتَ خَيْرُ الْمُنْزِلِينَ",
+      "translation": "Ya Tuhanku, tempatkanlah aku pada tempat yang diberkahi, dan Engkau adalah sebaik-baik pemberi tempat.",
+      "start": 188.27,
+      "end": 195.59
     }
   ],
   "words": [
@@ -299,7 +55,7 @@
       "end": 0.38,
       "isHero": false,
       "chunkId": 1,
-      "position": "top-left"
+      "isFollowAyat": false
     },
     {
       "word": "pagi,",
@@ -307,7 +63,7 @@
       "end": 0.82,
       "isHero": false,
       "chunkId": 1,
-      "position": "top-left"
+      "isFollowAyat": false
     },
     {
       "word": "26",
@@ -315,7 +71,7 @@
       "end": 1.78,
       "isHero": true,
       "chunkId": 1,
-      "position": "top-left"
+      "isFollowAyat": false
     },
     {
       "word": "Safar,",
@@ -323,7 +79,7 @@
       "end": 2.6,
       "isHero": true,
       "chunkId": 1,
-      "position": "top-left"
+      "isFollowAyat": false
     },
     {
       "word": "pemuka",
@@ -331,7 +87,7 @@
       "end": 3.6,
       "isHero": false,
       "chunkId": 2,
-      "position": "top-left"
+      "isFollowAyat": false
     },
     {
       "word": "Quraisy",
@@ -339,15 +95,15 @@
       "end": 4.18,
       "isHero": true,
       "chunkId": 2,
-      "position": "top-left"
+      "isFollowAyat": false
     },
     {
       "word": "di",
       "start": 4.18,
       "end": 4.36,
       "isHero": false,
-      "chunkId": 2,
-      "position": "top-left"
+      "chunkId": 3,
+      "isFollowAyat": false
     },
     {
       "word": "Darun",
@@ -355,31 +111,31 @@
       "end": 4.72,
       "isHero": true,
       "chunkId": 3,
-      "position": "top-left"
+      "isFollowAyat": false
     },
     {
-      "word": "Nadwah,",
+      "word": "Nadwah",
       "start": 4.72,
       "end": 5.16,
       "isHero": true,
       "chunkId": 3,
-      "position": "top-left"
+      "isFollowAyat": false
     },
     {
       "word": "sepakat",
       "start": 5.4,
       "end": 5.8,
       "isHero": false,
-      "chunkId": 3,
-      "position": "top-left"
+      "chunkId": 4,
+      "isFollowAyat": false
     },
     {
       "word": "menjalankan",
       "start": 5.8,
       "end": 6.52,
       "isHero": false,
-      "chunkId": 3,
-      "position": "lower-left"
+      "chunkId": 4,
+      "isFollowAyat": false
     },
     {
       "word": "siasat",
@@ -387,127 +143,119 @@
       "end": 7.04,
       "isHero": false,
       "chunkId": 4,
-      "position": "lower-left"
+      "isFollowAyat": false
     },
     {
       "word": "Abu",
       "start": 7.04,
       "end": 7.28,
       "isHero": true,
-      "chunkId": 4,
-      "position": "lower-left"
+      "chunkId": 5,
+      "isFollowAyat": false
     },
     {
       "word": "Jahl",
       "start": 7.28,
       "end": 7.62,
       "isHero": true,
-      "chunkId": 4,
-      "position": "lower-left"
+      "chunkId": 5,
+      "isFollowAyat": false
     },
     {
       "word": "untuk",
       "start": 7.62,
       "end": 8.12,
       "isHero": false,
-      "chunkId": 4,
-      "position": "lower-left"
+      "chunkId": 5,
+      "isFollowAyat": false
     },
     {
       "word": "membunuh",
       "start": 8.12,
       "end": 8.72,
       "isHero": false,
-      "chunkId": 4,
-      "position": "lower-left"
+      "chunkId": 6,
+      "isFollowAyat": false
     },
     {
       "word": "Rasulullah",
       "start": 8.72,
       "end": 9.36,
       "isHero": false,
-      "chunkId": 5,
-      "position": "lower-left"
+      "chunkId": 6,
+      "isFollowAyat": false
     },
     {
       "word": "lewat",
       "start": 9.36,
       "end": 9.96,
       "isHero": false,
-      "chunkId": 5,
-      "position": "lower-left"
+      "chunkId": 6,
+      "isFollowAyat": false
     },
     {
       "word": "pemuda",
       "start": 9.96,
       "end": 10.48,
       "isHero": false,
-      "chunkId": 5,
-      "position": "lower-left"
+      "chunkId": 7,
+      "isFollowAyat": false
     },
     {
       "word": "tiap",
       "start": 10.48,
       "end": 10.92,
       "isHero": false,
-      "chunkId": 6,
-      "position": "lower-left"
+      "chunkId": 7,
+      "isFollowAyat": false
     },
     {
       "word": "kabilah.",
       "start": 10.92,
       "end": 11.32,
       "isHero": false,
-      "chunkId": 6,
-      "position": "lower-left"
+      "chunkId": 7,
+      "isFollowAyat": false
     },
     {
       "word": "Allah",
       "start": 12.34,
       "end": 12.86,
       "isHero": false,
-      "chunkId": 7,
-      "position": "lower-left"
+      "chunkId": 8,
+      "isFollowAyat": false
     },
     {
       "word": "berfirman",
       "start": 12.86,
       "end": 13.48,
       "isHero": false,
-      "chunkId": 7,
-      "position": "lower-left"
+      "chunkId": 8,
+      "isFollowAyat": false
     },
     {
       "word": "dalam",
       "start": 13.48,
       "end": 13.8,
       "isHero": false,
-      "chunkId": 7,
-      "position": "lower-left"
+      "chunkId": 8,
+      "isFollowAyat": false
     },
     {
       "word": "Surah",
       "start": 13.8,
       "end": 14.22,
-      "isHero": false,
-      "chunkId": 8,
-      "position": "lower-left"
+      "isHero": true,
+      "chunkId": 9,
+      "isFollowAyat": false
     },
     {
-      "word": "Al",
+      "word": "Al-Anfal",
       "start": 14.22,
-      "end": 14.42,
-      "isHero": false,
-      "chunkId": 8,
-      "position": "lower-left"
-    },
-    {
-      "word": "-Anfal",
-      "start": 14.42,
       "end": 14.8,
-      "isHero": false,
-      "chunkId": 8,
-      "position": "lower-left"
+      "isHero": true,
+      "chunkId": 9,
+      "isFollowAyat": false
     },
     {
       "word": "ayat",
@@ -515,15 +263,15 @@
       "end": 15.4,
       "isHero": false,
       "chunkId": 9,
-      "position": "lower-left"
+      "isFollowAyat": true
     },
     {
-      "word": "30,",
+      "word": "30:",
       "start": 15.4,
       "end": 15.82,
       "isHero": false,
       "chunkId": 9,
-      "position": "lower-left"
+      "isFollowAyat": true
     },
     {
       "word": "Pagi",
@@ -531,7 +279,7 @@
       "end": 23.26,
       "isHero": false,
       "chunkId": 10,
-      "position": "lower-left"
+      "isFollowAyat": false
     },
     {
       "word": "itu,",
@@ -539,7 +287,7 @@
       "end": 23.54,
       "isHero": false,
       "chunkId": 10,
-      "position": "center"
+      "isFollowAyat": false
     },
     {
       "word": "Jibril",
@@ -547,23 +295,23 @@
       "end": 24.56,
       "isHero": true,
       "chunkId": 10,
-      "position": "center"
+      "isFollowAyat": false
     },
     {
       "word": "mengabarkan",
       "start": 24.56,
       "end": 25.1,
       "isHero": false,
-      "chunkId": 10,
-      "position": "center"
+      "chunkId": 11,
+      "isFollowAyat": false
     },
     {
-      "word": "Makar",
+      "word": "makar",
       "start": 25.1,
       "end": 25.56,
       "isHero": false,
-      "chunkId": 10,
-      "position": "center"
+      "chunkId": 11,
+      "isFollowAyat": false
     },
     {
       "word": "Quraisy",
@@ -571,23 +319,23 @@
       "end": 26.14,
       "isHero": true,
       "chunkId": 11,
-      "position": "center"
+      "isFollowAyat": false
     },
     {
       "word": "sekaligus",
       "start": 26.14,
       "end": 26.76,
       "isHero": false,
-      "chunkId": 11,
-      "position": "center"
+      "chunkId": 12,
+      "isFollowAyat": false
     },
     {
       "word": "membawa",
       "start": 26.76,
       "end": 27.22,
       "isHero": false,
-      "chunkId": 11,
-      "position": "center"
+      "chunkId": 12,
+      "isFollowAyat": false
     },
     {
       "word": "izin",
@@ -595,423 +343,423 @@
       "end": 27.7,
       "isHero": false,
       "chunkId": 12,
-      "position": "center"
+      "isFollowAyat": false
     },
     {
       "word": "hijrah.",
       "start": 27.7,
       "end": 28.12,
       "isHero": false,
-      "chunkId": 12,
-      "position": "center"
+      "chunkId": 13,
+      "isFollowAyat": false
     },
     {
       "word": "Siangnya,",
       "start": 29.0,
       "end": 29.66,
       "isHero": false,
-      "chunkId": 13,
-      "position": "center"
+      "chunkId": 14,
+      "isFollowAyat": false
     },
     {
       "word": "Nabi",
       "start": 29.92,
       "end": 30.56,
       "isHero": false,
-      "chunkId": 14,
-      "position": "center"
+      "chunkId": 15,
+      "isFollowAyat": false
     },
     {
       "word": "segera",
       "start": 30.56,
       "end": 31.02,
       "isHero": false,
-      "chunkId": 14,
-      "position": "center"
+      "chunkId": 15,
+      "isFollowAyat": false
     },
     {
       "word": "menemui",
       "start": 31.02,
       "end": 31.38,
       "isHero": false,
-      "chunkId": 14,
-      "position": "center"
+      "chunkId": 15,
+      "isFollowAyat": false
     },
     {
       "word": "Abu",
       "start": 31.38,
       "end": 31.68,
       "isHero": true,
-      "chunkId": 15,
-      "position": "center"
+      "chunkId": 16,
+      "isFollowAyat": false
     },
     {
       "word": "Bakar",
       "start": 31.68,
       "end": 32.1,
       "isHero": true,
-      "chunkId": 15,
-      "position": "center"
+      "chunkId": 16,
+      "isFollowAyat": false
     },
     {
       "word": "untuk",
       "start": 32.1,
       "end": 32.5,
       "isHero": false,
-      "chunkId": 15,
-      "position": "center"
+      "chunkId": 16,
+      "isFollowAyat": false
     },
     {
       "word": "menyiapkan",
       "start": 32.5,
       "end": 33.14,
       "isHero": false,
-      "chunkId": 15,
-      "position": "center"
+      "chunkId": 17,
+      "isFollowAyat": false
     },
     {
       "word": "keberangkatan,",
       "start": 33.14,
       "end": 34.0,
       "isHero": false,
-      "chunkId": 16,
-      "position": "center"
+      "chunkId": 17,
+      "isFollowAyat": false
     },
     {
       "word": "termasuk",
       "start": 34.24,
       "end": 34.78,
       "isHero": false,
-      "chunkId": 17,
-      "position": "center"
+      "chunkId": 18,
+      "isFollowAyat": false
     },
     {
-      "word": "menyewap",
+      "word": "menyewa",
       "start": 34.78,
       "end": 35.16,
       "isHero": false,
-      "chunkId": 17,
-      "position": "center"
+      "chunkId": 18,
+      "isFollowAyat": false
     },
     {
       "word": "pemandu",
       "start": 35.16,
       "end": 35.58,
       "isHero": false,
-      "chunkId": 17,
-      "position": "center"
+      "chunkId": 18,
+      "isFollowAyat": false
     },
     {
       "word": "jalan",
       "start": 35.58,
       "end": 35.86,
       "isHero": false,
-      "chunkId": 18,
-      "position": "center"
+      "chunkId": 19,
+      "isFollowAyat": false
     },
     {
       "word": "bernama",
       "start": 35.86,
       "end": 36.38,
       "isHero": false,
-      "chunkId": 18,
-      "position": "center"
+      "chunkId": 19,
+      "isFollowAyat": false
     },
     {
       "word": "Abdullah",
       "start": 36.38,
       "end": 36.96,
       "isHero": true,
-      "chunkId": 18,
-      "position": "center"
+      "chunkId": 19,
+      "isFollowAyat": false
     },
     {
       "word": "bin",
       "start": 36.96,
       "end": 37.58,
       "isHero": true,
-      "chunkId": 18,
-      "position": "center"
+      "chunkId": 19,
+      "isFollowAyat": false
     },
     {
       "word": "Uraiqith.",
       "start": 37.58,
       "end": 38.3,
       "isHero": true,
-      "chunkId": 18,
-      "position": "center"
+      "chunkId": 19,
+      "isFollowAyat": false
     },
     {
       "word": "Di",
       "start": 39.18,
       "end": 39.46,
       "isHero": false,
-      "chunkId": 19,
-      "position": "top-left"
+      "chunkId": 20,
+      "isFollowAyat": false
     },
     {
       "word": "malam",
       "start": 39.46,
       "end": 39.76,
       "isHero": false,
-      "chunkId": 19,
-      "position": "top-left"
+      "chunkId": 20,
+      "isFollowAyat": false
     },
     {
       "word": "harinya,",
       "start": 39.76,
       "end": 40.2,
       "isHero": false,
-      "chunkId": 19,
-      "position": "top-left"
+      "chunkId": 20,
+      "isFollowAyat": false
     },
     {
       "word": "yaitu",
       "start": 40.66,
       "end": 41.02,
       "isHero": false,
-      "chunkId": 20,
-      "position": "top-left"
+      "chunkId": 21,
+      "isFollowAyat": false
     },
     {
       "word": "malam",
       "start": 41.02,
       "end": 41.38,
       "isHero": false,
-      "chunkId": 20,
-      "position": "top-left"
+      "chunkId": 21,
+      "isFollowAyat": false
     },
     {
-      "word": "jumat",
+      "word": "Jumat,",
       "start": 41.38,
       "end": 41.8,
       "isHero": false,
-      "chunkId": 20,
-      "position": "top-left"
+      "chunkId": 21,
+      "isFollowAyat": false
     },
     {
       "word": "27",
       "start": 41.8,
       "end": 42.56,
       "isHero": true,
-      "chunkId": 21,
-      "position": "top-left"
+      "chunkId": 22,
+      "isFollowAyat": false
     },
     {
       "word": "Safar,",
       "start": 42.56,
       "end": 43.24,
       "isHero": true,
-      "chunkId": 21,
-      "position": "top-left"
+      "chunkId": 22,
+      "isFollowAyat": false
     },
     {
       "word": "11",
       "start": 43.74,
       "end": 44.1,
       "isHero": false,
-      "chunkId": 22,
-      "position": "top-left"
+      "chunkId": 23,
+      "isFollowAyat": false
     },
     {
       "word": "pemuka",
       "start": 44.1,
       "end": 44.64,
       "isHero": false,
-      "chunkId": 22,
-      "position": "top-left"
+      "chunkId": 23,
+      "isFollowAyat": false
     },
     {
       "word": "Quraisy",
       "start": 44.64,
       "end": 45.2,
       "isHero": true,
-      "chunkId": 22,
-      "position": "top-left"
+      "chunkId": 23,
+      "isFollowAyat": false
     },
     {
       "word": "mengepung",
       "start": 45.2,
       "end": 45.74,
       "isHero": false,
-      "chunkId": 22,
-      "position": "top-left"
+      "chunkId": 24,
+      "isFollowAyat": false
     },
     {
       "word": "rumah",
       "start": 45.74,
       "end": 45.98,
       "isHero": false,
-      "chunkId": 22,
-      "position": "top-left"
+      "chunkId": 24,
+      "isFollowAyat": false
     },
     {
       "word": "Nabi.",
       "start": 45.98,
       "end": 46.32,
       "isHero": false,
-      "chunkId": 23,
-      "position": "top-left"
+      "chunkId": 24,
+      "isFollowAyat": false
     },
     {
       "word": "Nabi",
       "start": 47.06,
       "end": 47.52,
       "isHero": false,
-      "chunkId": 24,
-      "position": "top-left"
+      "chunkId": 25,
+      "isFollowAyat": false
     },
     {
       "word": "pun",
       "start": 47.52,
       "end": 47.7,
       "isHero": false,
-      "chunkId": 24,
-      "position": "top-left"
+      "chunkId": 25,
+      "isFollowAyat": false
     },
     {
       "word": "meminta",
       "start": 47.7,
       "end": 48.1,
       "isHero": false,
-      "chunkId": 24,
-      "position": "top-left"
+      "chunkId": 25,
+      "isFollowAyat": false
     },
     {
       "word": "Ali",
       "start": 48.1,
       "end": 48.42,
       "isHero": true,
-      "chunkId": 25,
-      "position": "top-left"
+      "chunkId": 26,
+      "isFollowAyat": false
     },
     {
       "word": "bin",
       "start": 48.42,
       "end": 48.68,
       "isHero": true,
-      "chunkId": 25,
-      "position": "top-left"
+      "chunkId": 26,
+      "isFollowAyat": false
     },
     {
       "word": "Abi",
       "start": 48.68,
       "end": 48.88,
       "isHero": true,
-      "chunkId": 25,
-      "position": "top-left"
+      "chunkId": 26,
+      "isFollowAyat": false
     },
     {
       "word": "Thalib",
       "start": 48.88,
       "end": 49.24,
       "isHero": true,
-      "chunkId": 25,
-      "position": "top-left"
+      "chunkId": 26,
+      "isFollowAyat": false
     },
     {
       "word": "tidur",
       "start": 49.24,
       "end": 49.7,
       "isHero": false,
-      "chunkId": 25,
-      "position": "top-left"
+      "chunkId": 26,
+      "isFollowAyat": false
     },
     {
       "word": "menggantikannya",
       "start": 49.7,
       "end": 50.46,
       "isHero": false,
-      "chunkId": 26,
-      "position": "top-left"
+      "chunkId": 27,
+      "isFollowAyat": false
     },
     {
       "word": "di",
       "start": 50.46,
-      "end": 50.73,
+      "end": 50.89,
       "isHero": false,
-      "chunkId": 26,
-      "position": "top-left"
+      "chunkId": 27,
+      "isFollowAyat": false
     },
     {
       "word": "ranjang,",
-      "start": 50.73,
-      "end": 51.0,
+      "start": 50.89,
+      "end": 51.32,
       "isHero": false,
-      "chunkId": 26,
-      "position": "top-left"
+      "chunkId": 27,
+      "isFollowAyat": false
     },
     {
       "word": "lalu",
       "start": 51.32,
       "end": 51.58,
       "isHero": false,
-      "chunkId": 27,
-      "position": "top-left"
+      "chunkId": 28,
+      "isFollowAyat": false
     },
     {
       "word": "melangkah",
       "start": 51.58,
       "end": 52.0,
       "isHero": false,
-      "chunkId": 27,
-      "position": "top-left"
+      "chunkId": 28,
+      "isFollowAyat": false
     },
     {
       "word": "keluar",
       "start": 52.0,
       "end": 52.34,
       "isHero": false,
-      "chunkId": 27,
-      "position": "top-left"
+      "chunkId": 28,
+      "isFollowAyat": false
     },
     {
       "word": "menaburkan",
       "start": 52.34,
       "end": 53.16,
       "isHero": false,
-      "chunkId": 28,
-      "position": "top-left"
+      "chunkId": 29,
+      "isFollowAyat": false
     },
     {
       "word": "debu",
       "start": 53.16,
       "end": 53.56,
       "isHero": false,
-      "chunkId": 28,
-      "position": "lower-left"
+      "chunkId": 29,
+      "isFollowAyat": false
     },
     {
       "word": "sambil",
       "start": 53.56,
       "end": 54.06,
       "isHero": false,
-      "chunkId": 28,
-      "position": "lower-left"
+      "chunkId": 29,
+      "isFollowAyat": false
     },
     {
       "word": "membaca",
       "start": 54.06,
       "end": 54.44,
       "isHero": false,
-      "chunkId": 29,
-      "position": "lower-left"
+      "chunkId": 30,
+      "isFollowAyat": false
     },
     {
-      "word": "surah",
+      "word": "Surah",
       "start": 54.44,
       "end": 54.82,
-      "isHero": false,
-      "chunkId": 29,
-      "position": "lower-left"
+      "isHero": true,
+      "chunkId": 30,
+      "isFollowAyat": false
     },
     {
       "word": "Yasin",
       "start": 54.82,
       "end": 55.34,
-      "isHero": false,
-      "chunkId": 29,
-      "position": "lower-left"
+      "isHero": true,
+      "chunkId": 30,
+      "isFollowAyat": false
     },
     {
       "word": "ayat",
@@ -1019,15 +767,15 @@
       "end": 55.82,
       "isHero": false,
       "chunkId": 30,
-      "position": "lower-left"
+      "isFollowAyat": true
     },
     {
-      "word": "9.",
+      "word": "9:",
       "start": 55.82,
       "end": 56.18,
       "isHero": false,
       "chunkId": 30,
-      "position": "lower-left"
+      "isFollowAyat": true
     },
     {
       "word": "Usai",
@@ -1035,7 +783,7 @@
       "end": 68.28,
       "isHero": false,
       "chunkId": 31,
-      "position": "top-left"
+      "isFollowAyat": false
     },
     {
       "word": "bertemu",
@@ -1043,7 +791,7 @@
       "end": 68.68,
       "isHero": false,
       "chunkId": 31,
-      "position": "top-left"
+      "isFollowAyat": false
     },
     {
       "word": "Abu",
@@ -1051,7 +799,7 @@
       "end": 68.94,
       "isHero": true,
       "chunkId": 31,
-      "position": "top-left"
+      "isFollowAyat": false
     },
     {
       "word": "Bakar,",
@@ -1059,15 +807,15 @@
       "end": 69.34,
       "isHero": true,
       "chunkId": 31,
-      "position": "top-left"
+      "isFollowAyat": false
     },
     {
       "word": "keduanya",
       "start": 69.76,
       "end": 70.22,
       "isHero": false,
-      "chunkId": 31,
-      "position": "top-left"
+      "chunkId": 32,
+      "isFollowAyat": false
     },
     {
       "word": "berangkat",
@@ -1075,7 +823,7 @@
       "end": 70.82,
       "isHero": false,
       "chunkId": 32,
-      "position": "top-left"
+      "isFollowAyat": false
     },
     {
       "word": "ke",
@@ -1083,1895 +831,1871 @@
       "end": 70.96,
       "isHero": false,
       "chunkId": 32,
-      "position": "top-left"
+      "isFollowAyat": false
     },
     {
       "word": "Gua",
       "start": 70.96,
-      "end": 71.23,
+      "end": 71.08,
       "isHero": true,
-      "chunkId": 32,
-      "position": "top-left"
+      "chunkId": 33,
+      "isFollowAyat": false
     },
     {
       "word": "Tsur",
-      "start": 71.23,
+      "start": 70.96,
       "end": 71.5,
       "isHero": true,
-      "chunkId": 32,
-      "position": "top-left"
+      "chunkId": 33,
+      "isFollowAyat": false
     },
     {
       "word": "di",
       "start": 71.5,
       "end": 71.72,
       "isHero": false,
-      "chunkId": 32,
-      "position": "top-left"
+      "chunkId": 33,
+      "isFollowAyat": false
     },
     {
       "word": "selatan",
       "start": 71.72,
       "end": 72.06,
       "isHero": false,
-      "chunkId": 33,
-      "position": "top-left"
+      "chunkId": 34,
+      "isFollowAyat": false
     },
     {
       "word": "sebelum",
       "start": 72.06,
       "end": 72.68,
       "isHero": false,
-      "chunkId": 33,
-      "position": "top-left"
+      "chunkId": 34,
+      "isFollowAyat": false
     },
     {
       "word": "fajar.",
       "start": 72.68,
       "end": 73.14,
       "isHero": false,
-      "chunkId": 33,
-      "position": "top-left"
+      "chunkId": 34,
+      "isFollowAyat": false
     },
     {
       "word": "Baru",
       "start": 74.0,
       "end": 74.36,
       "isHero": false,
-      "chunkId": 34,
-      "position": "top-left"
+      "chunkId": 35,
+      "isFollowAyat": false
     },
     {
       "word": "pada",
       "start": 74.36,
       "end": 74.54,
       "isHero": false,
-      "chunkId": 34,
-      "position": "mid-left"
+      "chunkId": 35,
+      "isFollowAyat": false
     },
     {
-      "word": "jumat",
+      "word": "Jumat",
       "start": 74.54,
       "end": 74.88,
       "isHero": false,
-      "chunkId": 34,
-      "position": "mid-left"
+      "chunkId": 35,
+      "isFollowAyat": false
     },
     {
       "word": "pagi,",
       "start": 74.88,
       "end": 75.3,
       "isHero": false,
-      "chunkId": 35,
-      "position": "mid-left"
+      "chunkId": 36,
+      "isFollowAyat": false
     },
     {
       "word": "Quraisy",
       "start": 75.66,
       "end": 76.04,
       "isHero": true,
-      "chunkId": 35,
-      "position": "mid-left"
+      "chunkId": 36,
+      "isFollowAyat": false
     },
     {
       "word": "sadar",
       "start": 76.04,
       "end": 76.5,
       "isHero": false,
-      "chunkId": 35,
-      "position": "mid-left"
+      "chunkId": 37,
+      "isFollowAyat": false
     },
     {
       "word": "tertipu,",
       "start": 76.5,
       "end": 77.22,
       "isHero": false,
-      "chunkId": 35,
-      "position": "mid-left"
+      "chunkId": 37,
+      "isFollowAyat": false
     },
     {
       "word": "lalu",
       "start": 77.42,
       "end": 77.68,
       "isHero": false,
-      "chunkId": 36,
-      "position": "mid-left"
+      "chunkId": 38,
+      "isFollowAyat": false
     },
     {
       "word": "menggelar",
       "start": 77.68,
       "end": 78.06,
       "isHero": false,
-      "chunkId": 36,
-      "position": "mid-left"
+      "chunkId": 38,
+      "isFollowAyat": false
     },
     {
-      "word": "sayem",
+      "word": "sayembara",
       "start": 78.06,
-      "end": 78.38,
-      "isHero": false,
-      "chunkId": 36,
-      "position": "mid-left"
-    },
-    {
-      "word": "bara",
-      "start": 78.38,
       "end": 78.6,
-      "isHero": false,
-      "chunkId": 37,
-      "position": "mid-left"
+      "isHero": true,
+      "chunkId": 38,
+      "isFollowAyat": false
     },
     {
       "word": "100",
       "start": 78.6,
       "end": 79.2,
       "isHero": true,
-      "chunkId": 37,
-      "position": "mid-left"
+      "chunkId": 38,
+      "isFollowAyat": false
     },
     {
       "word": "unta",
       "start": 79.2,
       "end": 79.74,
       "isHero": true,
-      "chunkId": 37,
-      "position": "mid-left"
+      "chunkId": 38,
+      "isFollowAyat": false
     },
     {
       "word": "untuk",
       "start": 79.74,
       "end": 80.02,
       "isHero": false,
-      "chunkId": 37,
-      "position": "mid-left"
+      "chunkId": 39,
+      "isFollowAyat": false
     },
     {
       "word": "kepala",
       "start": 80.02,
       "end": 80.36,
       "isHero": false,
-      "chunkId": 37,
-      "position": "mid-left"
+      "chunkId": 39,
+      "isFollowAyat": false
     },
     {
       "word": "Rasulillah",
       "start": 80.36,
       "end": 80.98,
       "isHero": false,
-      "chunkId": 38,
-      "position": "mid-left"
+      "chunkId": 39,
+      "isFollowAyat": false
     },
     {
       "word": "dan",
       "start": 80.98,
       "end": 81.24,
       "isHero": false,
-      "chunkId": 38,
-      "position": "mid-left"
+      "chunkId": 40,
+      "isFollowAyat": false
     },
     {
       "word": "Abu",
       "start": 81.24,
       "end": 81.5,
       "isHero": true,
-      "chunkId": 38,
-      "position": "mid-left"
+      "chunkId": 40,
+      "isFollowAyat": false
     },
     {
-      "word": "Bakar,",
+      "word": "Bakar",
       "start": 81.5,
       "end": 81.92,
       "isHero": true,
-      "chunkId": 38,
-      "position": "mid-left"
+      "chunkId": 40,
+      "isFollowAyat": false
     },
     {
       "word": "serta",
       "start": 81.92,
       "end": 82.44,
       "isHero": false,
-      "chunkId": 38,
-      "position": "mid-left"
+      "chunkId": 41,
+      "isFollowAyat": false
     },
     {
       "word": "menyebar",
       "start": 82.44,
       "end": 82.88,
       "isHero": false,
-      "chunkId": 39,
-      "position": "top-left"
+      "chunkId": 41,
+      "isFollowAyat": false
     },
     {
       "word": "pelacak.",
       "start": 82.88,
       "end": 83.36,
       "isHero": false,
-      "chunkId": 39,
-      "position": "top-left"
+      "chunkId": 41,
+      "isFollowAyat": false
     },
     {
       "word": "Selama",
       "start": 84.22,
       "end": 84.72,
       "isHero": false,
-      "chunkId": 40,
-      "position": "top-left"
+      "chunkId": 42,
+      "isFollowAyat": false
     },
     {
       "word": "tiga",
       "start": 84.72,
       "end": 85.04,
       "isHero": true,
-      "chunkId": 40,
-      "position": "top-left"
+      "chunkId": 42,
+      "isFollowAyat": false
     },
     {
       "word": "malam",
       "start": 85.04,
       "end": 85.4,
       "isHero": true,
-      "chunkId": 40,
-      "position": "top-left"
+      "chunkId": 42,
+      "isFollowAyat": false
     },
     {
       "word": "persembunyian,",
       "start": 85.4,
       "end": 86.08,
       "isHero": false,
-      "chunkId": 40,
-      "position": "top-left"
+      "chunkId": 43,
+      "isFollowAyat": false
     },
     {
       "word": "Abdullah",
       "start": 86.44,
       "end": 86.76,
       "isHero": true,
-      "chunkId": 41,
-      "position": "top-left"
+      "chunkId": 43,
+      "isFollowAyat": false
     },
     {
       "word": "bin",
       "start": 86.76,
       "end": 87.22,
       "isHero": true,
-      "chunkId": 41,
-      "position": "top-left"
+      "chunkId": 43,
+      "isFollowAyat": false
     },
     {
       "word": "Abi",
       "start": 87.22,
       "end": 87.42,
       "isHero": true,
-      "chunkId": 41,
-      "position": "top-left"
+      "chunkId": 43,
+      "isFollowAyat": false
     },
     {
       "word": "Bakar",
       "start": 87.42,
       "end": 87.78,
       "isHero": true,
-      "chunkId": 41,
-      "position": "top-left"
+      "chunkId": 43,
+      "isFollowAyat": false
     },
     {
       "word": "rutin",
       "start": 87.78,
       "end": 88.22,
       "isHero": false,
-      "chunkId": 41,
-      "position": "top-left"
+      "chunkId": 44,
+      "isFollowAyat": false
     },
     {
       "word": "mengantar",
       "start": 88.22,
       "end": 88.64,
-      "isHero": false,
-      "chunkId": 42,
-      "position": "top-left"
+      "isHero": true,
+      "chunkId": 44,
+      "isFollowAyat": false
     },
     {
       "word": "kabar",
       "start": 88.64,
       "end": 89.0,
-      "isHero": false,
-      "chunkId": 42,
-      "position": "top-left"
+      "isHero": true,
+      "chunkId": 44,
+      "isFollowAyat": false
     },
     {
       "word": "dari",
       "start": 89.0,
       "end": 89.2,
       "isHero": false,
-      "chunkId": 42,
-      "position": "top-left"
+      "chunkId": 45,
+      "isFollowAyat": false
     },
     {
       "word": "Makkah,",
       "start": 89.2,
       "end": 89.7,
       "isHero": false,
-      "chunkId": 43,
-      "position": "top-left"
+      "chunkId": 45,
+      "isFollowAyat": false
     },
     {
       "word": "sementara",
       "start": 89.92,
       "end": 90.48,
       "isHero": false,
-      "chunkId": 43,
-      "position": "top-left"
+      "chunkId": 46,
+      "isFollowAyat": false
     },
     {
       "word": "Amir",
       "start": 90.48,
       "end": 90.86,
       "isHero": true,
-      "chunkId": 43,
-      "position": "top-left"
+      "chunkId": 46,
+      "isFollowAyat": false
     },
     {
       "word": "bin",
       "start": 90.86,
       "end": 91.06,
       "isHero": true,
-      "chunkId": 43,
-      "position": "top-left"
+      "chunkId": 46,
+      "isFollowAyat": false
     },
     {
       "word": "Fuhairah",
       "start": 91.06,
       "end": 91.7,
       "isHero": true,
-      "chunkId": 43,
-      "position": "top-left"
+      "chunkId": 46,
+      "isFollowAyat": false
     },
     {
       "word": "menghapus",
       "start": 91.7,
       "end": 92.08,
-      "isHero": false,
-      "chunkId": 44,
-      "position": "top-left"
+      "isHero": true,
+      "chunkId": 47,
+      "isFollowAyat": false
     },
     {
       "word": "jejak",
       "start": 92.08,
       "end": 92.48,
-      "isHero": false,
-      "chunkId": 44,
-      "position": "top-left"
+      "isHero": true,
+      "chunkId": 47,
+      "isFollowAyat": false
     },
     {
       "word": "dengan",
       "start": 92.48,
       "end": 92.8,
       "isHero": false,
-      "chunkId": 44,
-      "position": "top-left"
+      "chunkId": 47,
+      "isFollowAyat": false
     },
     {
       "word": "kambingnya.",
       "start": 92.8,
       "end": 93.4,
       "isHero": false,
-      "chunkId": 45,
-      "position": "top-left"
+      "chunkId": 48,
+      "isFollowAyat": false
     },
     {
       "word": "Saat",
       "start": 94.2,
       "end": 94.62,
       "isHero": false,
-      "chunkId": 46,
-      "position": "top-left"
+      "chunkId": 49,
+      "isFollowAyat": false
     },
     {
       "word": "para",
       "start": 94.62,
       "end": 94.82,
       "isHero": false,
-      "chunkId": 46,
-      "position": "top-left"
+      "chunkId": 49,
+      "isFollowAyat": false
     },
     {
       "word": "pelacak",
       "start": 94.82,
       "end": 95.24,
       "isHero": false,
-      "chunkId": 46,
-      "position": "top-left"
+      "chunkId": 49,
+      "isFollowAyat": false
     },
     {
       "word": "tiba",
       "start": 95.24,
       "end": 95.7,
       "isHero": false,
-      "chunkId": 47,
-      "position": "top-left"
+      "chunkId": 50,
+      "isFollowAyat": false
     },
     {
       "word": "di",
       "start": 95.7,
       "end": 95.88,
       "isHero": false,
-      "chunkId": 47,
-      "position": "top-left"
+      "chunkId": 50,
+      "isFollowAyat": false
     },
     {
       "word": "mulut",
       "start": 95.88,
       "end": 96.12,
       "isHero": false,
-      "chunkId": 47,
-      "position": "top-left"
+      "chunkId": 50,
+      "isFollowAyat": false
     },
     {
       "word": "gua,",
       "start": 96.12,
       "end": 96.34,
       "isHero": false,
-      "chunkId": 48,
-      "position": "top-left"
+      "chunkId": 51,
+      "isFollowAyat": false
     },
     {
       "word": "Nabi",
       "start": 96.84,
       "end": 97.16,
       "isHero": false,
-      "chunkId": 49,
-      "position": "top-left"
+      "chunkId": 52,
+      "isFollowAyat": false
     },
     {
       "word": "menenangkan",
       "start": 97.16,
       "end": 97.82,
       "isHero": false,
-      "chunkId": 49,
-      "position": "top-left"
+      "chunkId": 52,
+      "isFollowAyat": false
     },
     {
       "word": "Abu",
       "start": 97.82,
       "end": 98.08,
       "isHero": true,
-      "chunkId": 49,
-      "position": "top-center"
+      "chunkId": 52,
+      "isFollowAyat": false
     },
     {
-      "word": "Bakar,",
+      "word": "Bakar",
       "start": 98.08,
       "end": 98.48,
       "isHero": true,
-      "chunkId": 49,
-      "position": "top-center"
+      "chunkId": 52,
+      "isFollowAyat": false
     },
     {
       "word": "sesuai",
       "start": 98.72,
       "end": 99.02,
       "isHero": false,
-      "chunkId": 49,
-      "position": "top-center"
+      "chunkId": 53,
+      "isFollowAyat": false
     },
     {
-      "word": "surah",
+      "word": "Surah",
       "start": 99.02,
       "end": 99.34,
-      "isHero": false,
-      "chunkId": 50,
-      "position": "top-center"
+      "isHero": true,
+      "chunkId": 53,
+      "isFollowAyat": false
     },
     {
-      "word": "At",
+      "word": "At-Taubah",
       "start": 99.34,
-      "end": 99.56,
-      "isHero": false,
-      "chunkId": 50,
-      "position": "top-center"
-    },
-    {
-      "word": "-Tawbah",
-      "start": 99.56,
       "end": 99.98,
-      "isHero": false,
-      "chunkId": 50,
-      "position": "top-center"
+      "isHero": true,
+      "chunkId": 53,
+      "isFollowAyat": false
     },
     {
       "word": "ayat",
       "start": 99.98,
       "end": 100.38,
       "isHero": false,
-      "chunkId": 51,
-      "position": "top-center"
+      "chunkId": 53,
+      "isFollowAyat": true
     },
     {
-      "word": "40.",
+      "word": "40:",
       "start": 100.38,
       "end": 100.84,
       "isHero": false,
-      "chunkId": 51,
-      "position": "top-center"
+      "chunkId": 53,
+      "isFollowAyat": true
+    },
+    {
+      "word": "Para",
+      "start": 104.86,
+      "end": 106.14,
+      "isHero": false,
+      "chunkId": 54,
+      "isFollowAyat": false
     },
     {
       "word": "pelacak",
       "start": 106.14,
       "end": 106.58,
       "isHero": false,
-      "chunkId": 52,
-      "position": "top-center"
+      "chunkId": 54,
+      "isFollowAyat": false
     },
     {
       "word": "pun",
       "start": 106.58,
       "end": 106.8,
       "isHero": false,
-      "chunkId": 52,
-      "position": "top-center"
+      "chunkId": 54,
+      "isFollowAyat": false
     },
     {
       "word": "pulang",
       "start": 106.8,
       "end": 107.24,
       "isHero": false,
-      "chunkId": 52,
-      "position": "top-center"
+      "chunkId": 55,
+      "isFollowAyat": false
     },
     {
       "word": "tanpa",
       "start": 107.24,
       "end": 107.86,
       "isHero": false,
-      "chunkId": 53,
-      "position": "top-center"
+      "chunkId": 55,
+      "isFollowAyat": false
     },
     {
       "word": "melihat",
       "start": 107.86,
       "end": 108.24,
       "isHero": false,
-      "chunkId": 53,
-      "position": "top-center"
+      "chunkId": 55,
+      "isFollowAyat": false
     },
     {
       "word": "keduanya.",
       "start": 108.24,
       "end": 108.66,
       "isHero": false,
-      "chunkId": 53,
-      "position": "top-center"
+      "chunkId": 56,
+      "isFollowAyat": false
     },
     {
       "word": "Malam",
       "start": 109.46,
       "end": 109.9,
       "isHero": false,
-      "chunkId": 54,
-      "position": "top-center"
+      "chunkId": 57,
+      "isFollowAyat": false
     },
     {
       "word": "Senin,",
       "start": 109.9,
       "end": 110.26,
       "isHero": false,
-      "chunkId": 54,
-      "position": "top-left"
+      "chunkId": 57,
+      "isFollowAyat": false
     },
     {
-      "word": "satu",
+      "word": "1",
       "start": 110.52,
       "end": 110.86,
       "isHero": true,
-      "chunkId": 54,
-      "position": "top-left"
+      "chunkId": 57,
+      "isFollowAyat": false
     },
     {
-      "word": "rabiul",
+      "word": "Rabiul",
       "start": 110.86,
       "end": 111.3,
       "isHero": true,
-      "chunkId": 54,
-      "position": "top-left"
+      "chunkId": 57,
+      "isFollowAyat": false
     },
     {
-      "word": "awal",
+      "word": "Awal,",
       "start": 111.3,
       "end": 111.7,
       "isHero": true,
-      "chunkId": 54,
-      "position": "top-left"
+      "chunkId": 57,
+      "isFollowAyat": false
     },
     {
       "word": "saat",
       "start": 111.7,
       "end": 112.2,
       "isHero": false,
-      "chunkId": 55,
-      "position": "top-left"
+      "chunkId": 58,
+      "isFollowAyat": false
     },
     {
       "word": "pencarian",
       "start": 112.2,
       "end": 112.86,
       "isHero": false,
-      "chunkId": 55,
-      "position": "top-left"
+      "chunkId": 58,
+      "isFollowAyat": false
     },
     {
       "word": "mereda,",
       "start": 112.86,
       "end": 113.26,
       "isHero": false,
-      "chunkId": 55,
-      "position": "top-left"
+      "chunkId": 58,
+      "isFollowAyat": false
     },
     {
       "word": "Abdullah",
       "start": 113.76,
       "end": 114.0,
-      "isHero": false,
-      "chunkId": 56,
-      "position": "top-left"
+      "isHero": true,
+      "chunkId": 59,
+      "isFollowAyat": false
     },
     {
       "word": "bin",
       "start": 114.0,
       "end": 114.34,
-      "isHero": false,
-      "chunkId": 56,
-      "position": "top-left"
+      "isHero": true,
+      "chunkId": 59,
+      "isFollowAyat": false
     },
     {
-      "word": "Uraikit",
+      "word": "Uraiqith",
       "start": 114.34,
       "end": 114.76,
-      "isHero": false,
-      "chunkId": 56,
-      "position": "top-left"
+      "isHero": true,
+      "chunkId": 59,
+      "isFollowAyat": false
     },
     {
       "word": "tiba",
       "start": 114.76,
       "end": 115.28,
       "isHero": false,
-      "chunkId": 57,
-      "position": "top-left"
+      "chunkId": 59,
+      "isFollowAyat": false
     },
     {
       "word": "membawa",
       "start": 115.28,
       "end": 115.72,
       "isHero": false,
-      "chunkId": 57,
-      "position": "top-left"
+      "chunkId": 60,
+      "isFollowAyat": false
     },
     {
       "word": "dua",
       "start": 115.72,
       "end": 116.0,
       "isHero": false,
-      "chunkId": 57,
-      "position": "top-left"
+      "chunkId": 60,
+      "isFollowAyat": false
     },
     {
       "word": "unta.",
       "start": 116.0,
       "end": 116.48,
       "isHero": false,
-      "chunkId": 58,
-      "position": "top-left"
+      "chunkId": 60,
+      "isFollowAyat": false
     },
     {
       "word": "Usai",
       "start": 117.24,
       "end": 117.72,
       "isHero": false,
-      "chunkId": 58,
-      "position": "top-left"
+      "chunkId": 61,
+      "isFollowAyat": false
     },
     {
       "word": "Asma',",
       "start": 117.72,
       "end": 118.22,
       "isHero": true,
-      "chunkId": 58,
-      "position": "top-left"
+      "chunkId": 61,
+      "isFollowAyat": false
     },
     {
       "word": "putri",
       "start": 118.6,
       "end": 118.92,
       "isHero": false,
-      "chunkId": 58,
-      "position": "top-left"
+      "chunkId": 62,
+      "isFollowAyat": false
     },
     {
       "word": "Abu",
       "start": 118.92,
       "end": 119.16,
       "isHero": true,
-      "chunkId": 59,
-      "position": "top-left"
+      "chunkId": 62,
+      "isFollowAyat": false
     },
     {
-      "word": "Bakar",
+      "word": "Bakar,",
       "start": 119.16,
       "end": 119.56,
       "isHero": true,
-      "chunkId": 59,
-      "position": "top-left"
+      "chunkId": 62,
+      "isFollowAyat": false
     },
     {
       "word": "mengikat",
       "start": 119.56,
       "end": 120.22,
       "isHero": false,
-      "chunkId": 59,
-      "position": "top-left"
+      "chunkId": 63,
+      "isFollowAyat": false
     },
     {
       "word": "bekal,",
       "start": 120.22,
       "end": 120.66,
       "isHero": false,
-      "chunkId": 59,
-      "position": "top-left"
+      "chunkId": 63,
+      "isFollowAyat": false
     },
     {
       "word": "Nabi,",
       "start": 121.1,
       "end": 121.44,
       "isHero": false,
-      "chunkId": 60,
-      "position": "top-left"
+      "chunkId": 64,
+      "isFollowAyat": false
     },
     {
       "word": "Abu",
       "start": 121.88,
       "end": 122.12,
       "isHero": true,
-      "chunkId": 60,
-      "position": "top-left"
+      "chunkId": 64,
+      "isFollowAyat": false
     },
     {
       "word": "Bakar,",
       "start": 122.12,
       "end": 122.56,
       "isHero": true,
-      "chunkId": 60,
-      "position": "top-left"
+      "chunkId": 64,
+      "isFollowAyat": false
     },
     {
       "word": "Amir,",
       "start": 123.08,
       "end": 123.42,
       "isHero": false,
-      "chunkId": 61,
-      "position": "mid-left"
+      "chunkId": 65,
+      "isFollowAyat": false
     },
     {
       "word": "dan",
       "start": 123.78,
       "end": 123.94,
       "isHero": false,
-      "chunkId": 62,
-      "position": "mid-left"
+      "chunkId": 66,
+      "isFollowAyat": false
     },
     {
       "word": "Abdullah",
       "start": 123.94,
       "end": 124.36,
-      "isHero": false,
-      "chunkId": 62,
-      "position": "mid-left"
+      "isHero": true,
+      "chunkId": 66,
+      "isFollowAyat": false
     },
     {
       "word": "bin",
       "start": 124.36,
       "end": 124.6,
-      "isHero": false,
-      "chunkId": 62,
-      "position": "mid-left"
+      "isHero": true,
+      "chunkId": 66,
+      "isFollowAyat": false
     },
     {
-      "word": "Uraikit",
+      "word": "Uraiqith",
       "start": 124.6,
       "end": 125.0,
-      "isHero": false,
-      "chunkId": 63,
-      "position": "mid-left"
+      "isHero": true,
+      "chunkId": 66,
+      "isFollowAyat": false
     },
     {
       "word": "bertolak",
       "start": 125.0,
       "end": 125.72,
       "isHero": false,
-      "chunkId": 63,
-      "position": "mid-left"
+      "chunkId": 67,
+      "isFollowAyat": false
     },
     {
       "word": "menyisir",
       "start": 125.72,
       "end": 126.28,
       "isHero": false,
-      "chunkId": 63,
-      "position": "mid-left"
+      "chunkId": 67,
+      "isFollowAyat": false
     },
     {
       "word": "jalur",
       "start": 126.28,
       "end": 126.72,
       "isHero": true,
-      "chunkId": 64,
-      "position": "mid-left"
+      "chunkId": 67,
+      "isFollowAyat": false
     },
     {
       "word": "pesisir.",
       "start": 126.72,
       "end": 127.26,
       "isHero": true,
-      "chunkId": 64,
-      "position": "mid-left"
+      "chunkId": 67,
+      "isFollowAyat": false
     },
     {
       "word": "Sekitar",
       "start": 128.16,
       "end": 128.62,
       "isHero": false,
-      "chunkId": 65,
-      "position": "top-left"
+      "chunkId": 68,
+      "isFollowAyat": false
     },
     {
       "word": "hari",
       "start": 128.62,
       "end": 128.94,
       "isHero": false,
-      "chunkId": 65,
-      "position": "top-left"
+      "chunkId": 68,
+      "isFollowAyat": false
     },
     {
       "word": "ketiga",
       "start": 128.94,
       "end": 129.28,
       "isHero": false,
-      "chunkId": 65,
-      "position": "top-left"
+      "chunkId": 68,
+      "isFollowAyat": false
     },
     {
       "word": "perjalanan,",
       "start": 129.28,
       "end": 130.06,
       "isHero": false,
-      "chunkId": 66,
-      "position": "top-left"
+      "chunkId": 69,
+      "isFollowAyat": false
     },
     {
       "word": "Suraqah",
       "start": 130.44,
       "end": 130.88,
       "isHero": true,
-      "chunkId": 66,
-      "position": "top-left"
+      "chunkId": 69,
+      "isFollowAyat": false
     },
     {
       "word": "mengejar",
       "start": 130.88,
       "end": 131.36,
       "isHero": false,
-      "chunkId": 66,
-      "position": "top-left"
+      "chunkId": 70,
+      "isFollowAyat": false
     },
     {
       "word": "hingga",
       "start": 131.36,
       "end": 131.7,
       "isHero": false,
-      "chunkId": 66,
-      "position": "top-left"
+      "chunkId": 70,
+      "isFollowAyat": false
     },
     {
       "word": "kudanya",
       "start": 131.7,
       "end": 132.14,
       "isHero": false,
-      "chunkId": 67,
-      "position": "top-left"
+      "chunkId": 70,
+      "isFollowAyat": false
     },
     {
       "word": "terperosok",
       "start": 132.14,
       "end": 132.78,
       "isHero": false,
-      "chunkId": 67,
-      "position": "top-left"
+      "chunkId": 71,
+      "isFollowAyat": false
     },
     {
       "word": "dua",
       "start": 132.78,
       "end": 133.02,
       "isHero": false,
-      "chunkId": 67,
-      "position": "top-left"
+      "chunkId": 71,
+      "isFollowAyat": false
     },
     {
       "word": "kali,",
       "start": 133.02,
       "end": 133.38,
       "isHero": false,
-      "chunkId": 68,
-      "position": "top-left"
+      "chunkId": 71,
+      "isFollowAyat": false
     },
     {
       "word": "lalu",
       "start": 133.84,
       "end": 134.18,
       "isHero": false,
-      "chunkId": 69,
-      "position": "top-left"
+      "chunkId": 72,
+      "isFollowAyat": false
     },
     {
       "word": "ia",
       "start": 134.18,
       "end": 134.34,
       "isHero": false,
-      "chunkId": 69,
-      "position": "top-left"
+      "chunkId": 72,
+      "isFollowAyat": false
     },
     {
       "word": "meminta",
       "start": 134.34,
       "end": 134.66,
       "isHero": false,
-      "chunkId": 69,
-      "position": "top-left"
+      "chunkId": 72,
+      "isFollowAyat": false
     },
     {
       "word": "aman",
       "start": 134.66,
       "end": 135.02,
       "isHero": false,
-      "chunkId": 70,
-      "position": "top-left"
+      "chunkId": 73,
+      "isFollowAyat": false
     },
     {
       "word": "dan",
       "start": 135.02,
       "end": 135.48,
       "isHero": false,
-      "chunkId": 70,
-      "position": "top-left"
+      "chunkId": 73,
+      "isFollowAyat": false
     },
     {
       "word": "berbalik",
       "start": 135.48,
       "end": 136.06,
       "isHero": false,
-      "chunkId": 70,
-      "position": "top-left"
+      "chunkId": 73,
+      "isFollowAyat": false
     },
     {
       "word": "menghalau",
       "start": 136.06,
       "end": 136.64,
       "isHero": false,
-      "chunkId": 71,
-      "position": "top-left"
+      "chunkId": 74,
+      "isFollowAyat": false
     },
     {
       "word": "pengejar",
       "start": 136.64,
       "end": 137.12,
       "isHero": false,
-      "chunkId": 71,
-      "position": "top-left"
+      "chunkId": 74,
+      "isFollowAyat": false
     },
     {
       "word": "lain.",
       "start": 137.12,
       "end": 137.34,
       "isHero": false,
-      "chunkId": 71,
-      "position": "top-left"
+      "chunkId": 74,
+      "isFollowAyat": false
     },
     {
       "word": "Berikutnya,",
       "start": 137.9,
       "end": 138.76,
       "isHero": false,
-      "chunkId": 72,
-      "position": "top-left"
+      "chunkId": 75,
+      "isFollowAyat": false
     },
     {
       "word": "di",
       "start": 139.12,
       "end": 139.38,
       "isHero": false,
-      "chunkId": 73,
-      "position": "top-left"
+      "chunkId": 76,
+      "isFollowAyat": false
     },
     {
-      "word": "Kemah",
+      "word": "kemah",
       "start": 139.38,
       "end": 139.8,
       "isHero": false,
-      "chunkId": 73,
-      "position": "top-left"
+      "chunkId": 76,
+      "isFollowAyat": false
     },
     {
       "word": "Ummu",
       "start": 139.8,
       "end": 140.36,
-      "isHero": false,
-      "chunkId": 73,
-      "position": "top-left"
+      "isHero": true,
+      "chunkId": 76,
+      "isFollowAyat": false
     },
     {
-      "word": "Ma",
+      "word": "Ma'bad,",
       "start": 140.36,
-      "end": 140.6,
-      "isHero": false,
-      "chunkId": 74,
-      "position": "top-left"
+      "end": 141.44,
+      "isHero": true,
+      "chunkId": 76,
+      "isFollowAyat": false
     },
     {
-      "word": "'abat,",
-      "start": 140.6,
-      "end": 141.0,
-      "isHero": false,
-      "chunkId": 74,
-      "position": "top-left"
-    },
-    {
-      "word": "Kambing",
+      "word": "kambing",
       "start": 141.44,
       "end": 141.86,
       "isHero": false,
-      "chunkId": 75,
-      "position": "top-left"
+      "chunkId": 77,
+      "isFollowAyat": false
     },
     {
       "word": "kurus",
       "start": 141.86,
       "end": 142.28,
       "isHero": false,
-      "chunkId": 75,
-      "position": "top-left"
+      "chunkId": 77,
+      "isFollowAyat": false
     },
     {
       "word": "memancarkan",
       "start": 142.28,
       "end": 142.88,
       "isHero": false,
-      "chunkId": 75,
-      "position": "top-left"
+      "chunkId": 77,
+      "isFollowAyat": false
     },
     {
       "word": "susu",
       "start": 142.88,
       "end": 143.46,
       "isHero": false,
-      "chunkId": 76,
-      "position": "top-left"
+      "chunkId": 78,
+      "isFollowAyat": false
     },
     {
       "word": "atas",
       "start": 143.46,
       "end": 143.84,
       "isHero": false,
-      "chunkId": 76,
-      "position": "top-left"
+      "chunkId": 78,
+      "isFollowAyat": false
     },
     {
       "word": "doa",
       "start": 143.84,
       "end": 144.16,
       "isHero": false,
-      "chunkId": 76,
-      "position": "top-left"
+      "chunkId": 78,
+      "isFollowAyat": false
     },
     {
       "word": "Nabi.",
       "start": 144.16,
       "end": 144.44,
       "isHero": false,
-      "chunkId": 77,
-      "position": "top-left"
+      "chunkId": 79,
+      "isFollowAyat": false
     },
     {
       "word": "Di",
-      "start": 145.44,
-      "end": 145.66,
+      "start": 144.44,
+      "end": 145.16,
       "isHero": false,
-      "chunkId": 78,
-      "position": "top-left"
+      "chunkId": 80,
+      "isFollowAyat": false
     },
     {
       "word": "sisa",
-      "start": 145.66,
+      "start": 145.16,
       "end": 145.88,
       "isHero": false,
-      "chunkId": 78,
-      "position": "top-left"
+      "chunkId": 80,
+      "isFollowAyat": false
     },
     {
       "word": "perjalanan,",
       "start": 145.88,
       "end": 146.54,
       "isHero": false,
-      "chunkId": 78,
-      "position": "top-left"
+      "chunkId": 80,
+      "isFollowAyat": false
     },
     {
       "word": "Abu",
       "start": 147.04,
       "end": 147.28,
       "isHero": true,
-      "chunkId": 79,
-      "position": "top-left"
+      "chunkId": 81,
+      "isFollowAyat": false
     },
     {
       "word": "Buraidah",
       "start": 147.28,
       "end": 147.84,
       "isHero": true,
-      "chunkId": 79,
-      "position": "top-left"
+      "chunkId": 81,
+      "isFollowAyat": false
     },
     {
       "word": "masuk",
       "start": 147.84,
       "end": 148.3,
       "isHero": false,
-      "chunkId": 79,
-      "position": "top-left"
+      "chunkId": 81,
+      "isFollowAyat": false
     },
     {
       "word": "Islam",
       "start": 148.3,
       "end": 148.8,
       "isHero": false,
-      "chunkId": 79,
-      "position": "top-left"
+      "chunkId": 82,
+      "isFollowAyat": false
     },
     {
       "word": "bersama",
       "start": 148.8,
       "end": 149.24,
       "isHero": false,
-      "chunkId": 80,
-      "position": "lower-left"
+      "chunkId": 82,
+      "isFollowAyat": false
     },
     {
       "word": "70",
       "start": 149.24,
       "end": 149.66,
       "isHero": true,
-      "chunkId": 80,
-      "position": "lower-left"
+      "chunkId": 82,
+      "isFollowAyat": false
     },
     {
       "word": "kaumnya.",
       "start": 149.66,
       "end": 150.52,
       "isHero": true,
-      "chunkId": 80,
-      "position": "lower-left"
+      "chunkId": 82,
+      "isFollowAyat": false
     },
     {
       "word": "Sepekan",
       "start": 151.32,
       "end": 151.84,
       "isHero": false,
-      "chunkId": 81,
-      "position": "top-left"
+      "chunkId": 83,
+      "isFollowAyat": false
     },
     {
       "word": "kemudian,",
       "start": 151.84,
       "end": 152.3,
       "isHero": false,
-      "chunkId": 81,
-      "position": "top-left"
+      "chunkId": 83,
+      "isFollowAyat": false
     },
     {
       "word": "Senin",
       "start": 152.86,
       "end": 153.24,
       "isHero": false,
-      "chunkId": 82,
-      "position": "top-left"
+      "chunkId": 84,
+      "isFollowAyat": false
     },
     {
-      "word": "delapan",
+      "word": "8",
       "start": 153.24,
       "end": 153.66,
       "isHero": true,
-      "chunkId": 82,
-      "position": "top-left"
+      "chunkId": 84,
+      "isFollowAyat": false
     },
     {
-      "word": "rabiul",
+      "word": "Rabiul",
       "start": 153.66,
       "end": 154.2,
       "isHero": true,
-      "chunkId": 82,
-      "position": "top-left"
+      "chunkId": 84,
+      "isFollowAyat": false
     },
     {
-      "word": "awal,",
+      "word": "Awal,",
       "start": 154.2,
       "end": 154.7,
       "isHero": true,
-      "chunkId": 82,
-      "position": "top-left"
+      "chunkId": 84,
+      "isFollowAyat": false
     },
     {
       "word": "mereka",
       "start": 154.92,
       "end": 155.34,
       "isHero": false,
-      "chunkId": 82,
-      "position": "top-left"
+      "chunkId": 85,
+      "isFollowAyat": false
     },
     {
       "word": "tiba",
       "start": 155.34,
       "end": 155.74,
       "isHero": false,
-      "chunkId": 83,
-      "position": "top-left"
+      "chunkId": 85,
+      "isFollowAyat": false
     },
     {
       "word": "di",
       "start": 155.74,
       "end": 155.9,
       "isHero": false,
-      "chunkId": 83,
-      "position": "top-left"
+      "chunkId": 85,
+      "isFollowAyat": false
     },
     {
       "word": "Quba.",
       "start": 155.9,
       "end": 156.12,
       "isHero": true,
-      "chunkId": 83,
-      "position": "top-left"
+      "chunkId": 86,
+      "isFollowAyat": false
     },
     {
       "word": "Selama",
       "start": 157.2,
       "end": 157.54,
       "isHero": false,
-      "chunkId": 84,
-      "position": "top-left"
+      "chunkId": 87,
+      "isFollowAyat": false
     },
     {
       "word": "empat",
       "start": 157.54,
       "end": 157.84,
       "isHero": false,
-      "chunkId": 84,
-      "position": "top-left"
+      "chunkId": 87,
+      "isFollowAyat": false
     },
     {
       "word": "hari",
       "start": 157.84,
       "end": 158.18,
       "isHero": false,
-      "chunkId": 84,
-      "position": "top-left"
+      "chunkId": 87,
+      "isFollowAyat": false
     },
     {
       "word": "di",
       "start": 158.18,
       "end": 158.36,
       "isHero": false,
-      "chunkId": 85,
-      "position": "top-left"
+      "chunkId": 88,
+      "isFollowAyat": false
     },
     {
       "word": "sana,",
       "start": 158.36,
       "end": 158.6,
       "isHero": false,
-      "chunkId": 85,
-      "position": "top-left"
+      "chunkId": 88,
+      "isFollowAyat": false
     },
     {
       "word": "Nabi",
       "start": 159.28,
       "end": 159.58,
       "isHero": false,
-      "chunkId": 86,
-      "position": "top-left"
+      "chunkId": 89,
+      "isFollowAyat": false
     },
     {
       "word": "mendirikan",
       "start": 159.58,
       "end": 160.12,
       "isHero": false,
-      "chunkId": 86,
-      "position": "top-left"
+      "chunkId": 89,
+      "isFollowAyat": false
     },
     {
-      "word": "masjid",
+      "word": "Masjid",
       "start": 160.12,
       "end": 160.68,
       "isHero": true,
-      "chunkId": 86,
-      "position": "top-left"
+      "chunkId": 89,
+      "isFollowAyat": false
     },
     {
       "word": "Quba,",
       "start": 160.68,
       "end": 161.1,
       "isHero": true,
-      "chunkId": 86,
-      "position": "top-left"
+      "chunkId": 89,
+      "isFollowAyat": false
     },
     {
       "word": "sementara",
       "start": 161.1,
       "end": 162.16,
       "isHero": false,
-      "chunkId": 86,
-      "position": "top-left"
+      "chunkId": 90,
+      "isFollowAyat": false
     },
     {
       "word": "Ali",
       "start": 162.16,
       "end": 162.46,
       "isHero": false,
-      "chunkId": 87,
-      "position": "top-left"
+      "chunkId": 90,
+      "isFollowAyat": false
     },
     {
       "word": "menyusul",
       "start": 162.46,
       "end": 163.08,
       "isHero": false,
-      "chunkId": 87,
-      "position": "top-left"
+      "chunkId": 90,
+      "isFollowAyat": false
     },
     {
-      "word": "Usai",
+      "word": "usai",
       "start": 163.08,
       "end": 163.44,
       "isHero": false,
-      "chunkId": 87,
-      "position": "top-left"
+      "chunkId": 91,
+      "isFollowAyat": false
     },
     {
       "word": "tiga",
       "start": 163.44,
       "end": 163.8,
       "isHero": false,
-      "chunkId": 88,
-      "position": "top-left"
+      "chunkId": 91,
+      "isFollowAyat": false
     },
     {
       "word": "hari",
       "start": 163.8,
       "end": 164.08,
       "isHero": false,
-      "chunkId": 88,
-      "position": "top-left"
+      "chunkId": 91,
+      "isFollowAyat": false
     },
     {
       "word": "di",
       "start": 164.08,
       "end": 164.24,
       "isHero": false,
-      "chunkId": 88,
-      "position": "top-left"
+      "chunkId": 92,
+      "isFollowAyat": false
     },
     {
-      "word": "Makkah,",
+      "word": "Makkah",
       "start": 164.24,
       "end": 164.66,
       "isHero": false,
-      "chunkId": 89,
-      "position": "top-left"
+      "chunkId": 92,
+      "isFollowAyat": false
     },
     {
       "word": "mengembalikan",
       "start": 164.78,
       "end": 165.64,
       "isHero": false,
-      "chunkId": 90,
-      "position": "top-left"
+      "chunkId": 92,
+      "isFollowAyat": false
     },
     {
       "word": "titipan",
       "start": 165.64,
       "end": 166.12,
       "isHero": false,
-      "chunkId": 90,
-      "position": "top-left"
+      "chunkId": 93,
+      "isFollowAyat": false
     },
     {
       "word": "warga.",
       "start": 166.12,
       "end": 166.5,
       "isHero": false,
-      "chunkId": 90,
-      "position": "top-left"
+      "chunkId": 93,
+      "isFollowAyat": false
     },
     {
       "word": "Pada",
       "start": 167.44,
       "end": 167.8,
       "isHero": false,
-      "chunkId": 91,
-      "position": "top-left"
+      "chunkId": 94,
+      "isFollowAyat": false
     },
     {
       "word": "hari",
       "start": 167.8,
       "end": 168.02,
       "isHero": false,
-      "chunkId": 91,
-      "position": "top-left"
+      "chunkId": 94,
+      "isFollowAyat": false
     },
     {
       "word": "Jumat,",
       "start": 168.02,
       "end": 168.32,
       "isHero": false,
-      "chunkId": 91,
-      "position": "top-left"
+      "chunkId": 94,
+      "isFollowAyat": false
     },
     {
       "word": "12",
       "start": 168.72,
       "end": 169.12,
       "isHero": true,
-      "chunkId": 92,
-      "position": "top-left"
+      "chunkId": 95,
+      "isFollowAyat": false
     },
     {
-      "word": "rabiul",
+      "word": "Rabiul",
       "start": 169.12,
       "end": 169.54,
       "isHero": true,
-      "chunkId": 92,
-      "position": "top-left"
+      "chunkId": 95,
+      "isFollowAyat": false
     },
     {
-      "word": "awal,",
+      "word": "Awal,",
       "start": 169.54,
       "end": 169.94,
       "isHero": true,
-      "chunkId": 92,
-      "position": "top-left"
+      "chunkId": 95,
+      "isFollowAyat": false
     },
     {
       "word": "Nabi",
       "start": 170.54,
       "end": 170.8,
       "isHero": false,
-      "chunkId": 93,
-      "position": "top-left"
+      "chunkId": 96,
+      "isFollowAyat": false
     },
     {
       "word": "bertolak",
       "start": 170.8,
       "end": 171.36,
       "isHero": false,
-      "chunkId": 93,
-      "position": "top-left"
+      "chunkId": 96,
+      "isFollowAyat": false
     },
     {
       "word": "dari",
       "start": 171.36,
       "end": 171.54,
       "isHero": false,
-      "chunkId": 93,
-      "position": "top-left"
+      "chunkId": 96,
+      "isFollowAyat": false
     },
     {
       "word": "Quba",
       "start": 171.54,
       "end": 171.86,
       "isHero": true,
-      "chunkId": 94,
-      "position": "top-left"
+      "chunkId": 97,
+      "isFollowAyat": false
     },
     {
       "word": "menuju",
       "start": 171.86,
       "end": 172.58,
       "isHero": false,
-      "chunkId": 94,
-      "position": "top-left"
+      "chunkId": 97,
+      "isFollowAyat": false
     },
     {
       "word": "pusat",
       "start": 172.58,
       "end": 173.1,
       "isHero": true,
-      "chunkId": 95,
-      "position": "top-left"
+      "chunkId": 98,
+      "isFollowAyat": false
     },
     {
       "word": "Madinah.",
       "start": 173.1,
       "end": 173.64,
       "isHero": true,
-      "chunkId": 95,
-      "position": "top-left"
+      "chunkId": 98,
+      "isFollowAyat": false
     },
     {
       "word": "Usai",
       "start": 174.34,
       "end": 174.78,
       "isHero": false,
-      "chunkId": 96,
-      "position": "top-left"
+      "chunkId": 99,
+      "isFollowAyat": false
     },
     {
       "word": "salat",
       "start": 174.78,
       "end": 175.0,
       "isHero": false,
-      "chunkId": 96,
-      "position": "top-left"
+      "chunkId": 99,
+      "isFollowAyat": false
     },
     {
       "word": "Jumat",
       "start": 175.0,
       "end": 175.38,
       "isHero": false,
-      "chunkId": 96,
-      "position": "top-left"
+      "chunkId": 99,
+      "isFollowAyat": false
     },
     {
       "word": "pertama",
       "start": 175.38,
       "end": 175.84,
       "isHero": false,
-      "chunkId": 97,
-      "position": "top-left"
+      "chunkId": 100,
+      "isFollowAyat": false
     },
     {
       "word": "di",
       "start": 175.84,
       "end": 176.1,
       "isHero": false,
-      "chunkId": 97,
-      "position": "top-left"
+      "chunkId": 100,
+      "isFollowAyat": false
     },
     {
       "word": "tengah",
       "start": 176.1,
       "end": 176.28,
       "isHero": false,
-      "chunkId": 97,
-      "position": "top-left"
+      "chunkId": 100,
+      "isFollowAyat": false
     },
     {
       "word": "perjalanan,",
       "start": 176.28,
       "end": 176.94,
       "isHero": false,
-      "chunkId": 98,
-      "position": "top-left"
+      "chunkId": 101,
+      "isFollowAyat": false
     },
     {
-      "word": "Beliau",
+      "word": "beliau",
       "start": 177.3,
       "end": 177.54,
       "isHero": false,
-      "chunkId": 99,
-      "position": "top-left"
+      "chunkId": 102,
+      "isFollowAyat": false
     },
     {
       "word": "memasuki",
       "start": 177.54,
       "end": 178.04,
       "isHero": false,
-      "chunkId": 99,
-      "position": "top-left"
+      "chunkId": 102,
+      "isFollowAyat": false
     },
     {
       "word": "Madinah",
       "start": 178.04,
       "end": 178.66,
       "isHero": false,
-      "chunkId": 99,
-      "position": "top-left"
+      "chunkId": 102,
+      "isFollowAyat": false
     },
     {
       "word": "disambut",
       "start": 178.66,
       "end": 179.44,
       "isHero": false,
-      "chunkId": 100,
-      "position": "top-left"
+      "chunkId": 103,
+      "isFollowAyat": false
     },
     {
       "word": "kaum",
       "start": 179.44,
       "end": 179.64,
       "isHero": true,
-      "chunkId": 100,
-      "position": "top-left"
+      "chunkId": 103,
+      "isFollowAyat": false
     },
     {
       "word": "Anshar.",
       "start": 179.64,
       "end": 180.2,
       "isHero": true,
-      "chunkId": 100,
-      "position": "top-left"
+      "chunkId": 103,
+      "isFollowAyat": false
     },
     {
       "word": "Unta",
       "start": 181.02,
       "end": 181.32,
       "isHero": false,
-      "chunkId": 101,
-      "position": "top-left"
+      "chunkId": 104,
+      "isFollowAyat": false
     },
     {
-      "word": "Beliau",
+      "word": "beliau",
       "start": 181.32,
       "end": 181.66,
       "isHero": false,
-      "chunkId": 101,
-      "position": "top-left"
+      "chunkId": 104,
+      "isFollowAyat": false
     },
     {
       "word": "berhenti",
       "start": 181.66,
       "end": 182.16,
       "isHero": false,
-      "chunkId": 101,
-      "position": "top-left"
+      "chunkId": 104,
+      "isFollowAyat": false
     },
     {
       "word": "di",
       "start": 182.16,
       "end": 182.36,
       "isHero": false,
-      "chunkId": 102,
-      "position": "top-left"
+      "chunkId": 105,
+      "isFollowAyat": false
     },
     {
       "word": "rumah",
       "start": 182.36,
       "end": 182.52,
       "isHero": false,
-      "chunkId": 102,
-      "position": "top-left"
+      "chunkId": 105,
+      "isFollowAyat": false
     },
     {
       "word": "Abu",
       "start": 182.52,
       "end": 182.92,
-      "isHero": false,
-      "chunkId": 102,
-      "position": "top-left"
+      "isHero": true,
+      "chunkId": 105,
+      "isFollowAyat": false
     },
     {
       "word": "Ayyub",
       "start": 182.92,
       "end": 183.36,
-      "isHero": false,
-      "chunkId": 103,
-      "position": "top-left"
+      "isHero": true,
+      "chunkId": 105,
+      "isFollowAyat": false
     },
     {
-      "word": "al",
+      "word": "al-Anshari,",
       "start": 183.36,
-      "end": 183.58,
-      "isHero": false,
-      "chunkId": 103,
-      "position": "top-left"
-    },
-    {
-      "word": "-Anshari,",
-      "start": 183.58,
-      "end": 184.06,
-      "isHero": false,
-      "chunkId": 103,
-      "position": "top-left"
+      "end": 184.5,
+      "isHero": true,
+      "chunkId": 105,
+      "isFollowAyat": false
     },
     {
       "word": "lalu",
       "start": 184.5,
       "end": 184.82,
       "isHero": false,
-      "chunkId": 104,
-      "position": "top-left"
+      "chunkId": 106,
+      "isFollowAyat": false
     },
     {
-      "word": "Beliau",
+      "word": "beliau",
       "start": 184.82,
       "end": 185.08,
       "isHero": false,
-      "chunkId": 104,
-      "position": "top-left"
+      "chunkId": 106,
+      "isFollowAyat": false
     },
     {
       "word": "berdoa",
       "start": 185.08,
       "end": 185.64,
       "isHero": false,
-      "chunkId": 104,
-      "position": "top-left"
+      "chunkId": 106,
+      "isFollowAyat": false
     },
     {
       "word": "sesuai",
       "start": 185.64,
       "end": 186.08,
       "isHero": false,
-      "chunkId": 105,
-      "position": "top-left"
+      "chunkId": 107,
+      "isFollowAyat": false
     },
     {
-      "word": "surah",
+      "word": "Surah",
       "start": 186.08,
       "end": 186.4,
-      "isHero": false,
-      "chunkId": 105,
-      "position": "top-left"
+      "isHero": true,
+      "chunkId": 107,
+      "isFollowAyat": false
     },
     {
-      "word": "al",
+      "word": "Al-Mu'minun",
       "start": 186.4,
-      "end": 186.62,
-      "isHero": false,
-      "chunkId": 105,
-      "position": "top-left"
-    },
-    {
-      "word": "-Mu'minun",
-      "start": 186.62,
       "end": 187.22,
-      "isHero": false,
-      "chunkId": 106,
-      "position": "top-left"
+      "isHero": true,
+      "chunkId": 107,
+      "isFollowAyat": false
     },
     {
       "word": "ayat",
       "start": 187.22,
       "end": 187.6,
       "isHero": false,
-      "chunkId": 106,
-      "position": "top-left"
+      "chunkId": 107,
+      "isFollowAyat": true
     },
     {
-      "word": "29.",
+      "word": "29:",
       "start": 187.6,
       "end": 188.12,
       "isHero": false,
-      "chunkId": 106,
-      "position": "top-left"
+      "chunkId": 107,
+      "isFollowAyat": true
+    },
+    {
+      "word": "Hijrah",
+      "start": 195.74,
+      "end": 197.12,
+      "isHero": false,
+      "chunkId": 108,
+      "isFollowAyat": false
     },
     {
       "word": "mengajarkan",
       "start": 197.12,
       "end": 197.66,
       "isHero": false,
-      "chunkId": 107,
-      "position": "center"
+      "chunkId": 108,
+      "isFollowAyat": false
     },
     {
       "word": "kita",
       "start": 197.66,
       "end": 198.0,
       "isHero": false,
-      "chunkId": 107,
-      "position": "center"
+      "chunkId": 108,
+      "isFollowAyat": false
     },
     {
       "word": "mengutamakan",
       "start": 198.0,
       "end": 198.76,
       "isHero": true,
-      "chunkId": 107,
-      "position": "center"
+      "chunkId": 109,
+      "isFollowAyat": false
     },
     {
       "word": "akidah,",
       "start": 198.76,
       "end": 199.52,
       "isHero": true,
-      "chunkId": 107,
-      "position": "center"
+      "chunkId": 109,
+      "isFollowAyat": false
     },
     {
       "word": "melibatkan",
       "start": 199.86,
       "end": 200.44,
       "isHero": false,
-      "chunkId": 107,
-      "position": "center"
+      "chunkId": 109,
+      "isFollowAyat": false
     },
     {
       "word": "pemuda,",
       "start": 200.44,
       "end": 200.9,
       "isHero": false,
-      "chunkId": 108,
-      "position": "center"
+      "chunkId": 110,
+      "isFollowAyat": false
     },
     {
       "word": "serta",
       "start": 201.42,
       "end": 201.76,
       "isHero": false,
-      "chunkId": 109,
-      "position": "center"
+      "chunkId": 111,
+      "isFollowAyat": false
     },
     {
       "word": "memadukan",
       "start": 201.76,
       "end": 202.26,
       "isHero": false,
-      "chunkId": 109,
-      "position": "center"
+      "chunkId": 111,
+      "isFollowAyat": false
     },
     {
       "word": "ikhtiar",
       "start": 202.26,
       "end": 202.9,
       "isHero": true,
-      "chunkId": 109,
-      "position": "center"
+      "chunkId": 111,
+      "isFollowAyat": false
     },
     {
       "word": "terbaik",
       "start": 202.9,
       "end": 203.48,
       "isHero": true,
-      "chunkId": 109,
-      "position": "center"
+      "chunkId": 111,
+      "isFollowAyat": false
     },
     {
       "word": "dengan",
       "start": 203.48,
       "end": 203.96,
       "isHero": false,
-      "chunkId": 109,
-      "position": "center"
+      "chunkId": 112,
+      "isFollowAyat": false
     },
     {
       "word": "tawakal",
       "start": 203.96,
       "end": 204.7,
-      "isHero": false,
-      "chunkId": 110,
-      "position": "center"
+      "isHero": true,
+      "chunkId": 112,
+      "isFollowAyat": false
     },
     {
       "word": "penuh.",
       "start": 204.7,
       "end": 205.04,
-      "isHero": false,
-      "chunkId": 110,
-      "position": "center"
+      "isHero": true,
+      "chunkId": 112,
+      "isFollowAyat": false
     }
   ]
 }

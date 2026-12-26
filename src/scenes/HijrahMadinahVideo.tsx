@@ -12,12 +12,21 @@ import {
 } from "remotion";
 import {
   EditorialHeroSubtitle,
-  SubtitlePosition,
-  WordTimestamp,
   buildSubtitleChunks,
 } from "../components/EditorialHeroSubtitle";
-import { HijrahMapStage, HijrahRouteMap } from "../components/HijrahRouteMap";
-import hijrahDataJson from "../data/hijrah-timestamps.json";
+import { HijrahRouteMap } from "../components/HijrahRouteMap";
+import {
+  HIJRAH_AYAHS,
+  HIJRAH_DATA,
+  HIJRAH_FPS,
+  HIJRAH_SLIDES,
+  HIJRAH_TOTAL_FRAMES,
+  HijrahAyah,
+  HijrahTimelineSlide,
+  MAP_STAGE1_TSUR_LOCK,
+} from "../data/hijrah-timeline";
+
+export { HIJRAH_DATA, HIJRAH_FPS, HIJRAH_TOTAL_FRAMES };
 
 const { fontFamily: AMIRI_FONT } = loadAmiri("normal", {
   weights: ["400", "700"],
@@ -29,72 +38,22 @@ const { fontFamily: SANS_FONT } = loadPlusJakartaSans("normal", {
   subsets: ["latin"],
 });
 
-export interface HijrahVisualSlide {
-  type: "image" | "map";
-  src?: string;
-  mapStage?: HijrahMapStage;
-  start: number;
-  end: number;
-  motion: "zoom-in" | "zoom-out" | "pan-left" | "pan-right";
-  subtitlePosition: SubtitlePosition;
-}
-
-export interface HijrahAyah {
-  ref: string;
-  arabic: string;
-  translation: string;
-  start: number;
-  end: number;
-}
-
-export interface HijrahBeat {
-  id: number;
-  name: string;
-  start: number;
-  end: number;
-  slides: HijrahVisualSlide[];
-  ayah?: HijrahAyah;
-}
-
-export interface HijrahData {
-  title: string;
-  audioFile: string;
-  ambientAudioFile?: string;
-  durationSeconds: number;
-  paddingEndSeconds: number;
-  fps: number;
-  totalFrames: number;
-  beats: HijrahBeat[];
-  words: WordTimestamp[];
-}
-
-export const HIJRAH_DATA = hijrahDataJson as HijrahData;
-export const HIJRAH_FPS = HIJRAH_DATA.fps || 30;
-export const HIJRAH_TOTAL_FRAMES = HIJRAH_DATA.totalFrames || 6204;
-
-const ALL_SLIDES: HijrahVisualSlide[] = HIJRAH_DATA.beats.flatMap(
-  (b) => b.slides
-);
-const ALL_AYAHS: HijrahAyah[] = HIJRAH_DATA.beats
-  .map((b) => b.ayah)
-  .filter((a): a is HijrahAyah => Boolean(a));
 const SUBTITLE_CHUNKS = buildSubtitleChunks(HIJRAH_DATA.words, "top-left");
-
-const CROSSFADE_SEC = 0.72;
+const CROSSFADE_SEC = 0.65;
 
 /**
  * Partikel debu cahaya halus yang deterministik untuk render paralel Remotion.
  */
-const DUST_PARTICLES = Array.from({ length: 24 }, (_, i) => {
+const DUST_PARTICLES = Array.from({ length: 22 }, (_, i) => {
   const seed = i * 97.31;
   return {
     id: i,
     x: (seed * 17.3) % 100,
     y: (seed * 31.7) % 100,
-    size: 2.2 + ((seed * 3.1) % 4.4),
-    speedX: 0.35 + ((seed * 1.9) % 0.9),
-    speedY: -0.3 - ((seed * 2.3) % 0.8),
-    baseOpacity: 0.12 + ((seed * 4.7) % 0.24),
+    size: 2.2 + ((seed * 3.1) % 4.0),
+    speedX: 0.32 + ((seed * 1.9) % 0.8),
+    speedY: -0.28 - ((seed * 2.3) % 0.7),
+    baseOpacity: 0.1 + ((seed * 4.7) % 0.2),
     phase: (seed * 0.7) % (Math.PI * 2),
   };
 });
@@ -122,7 +81,7 @@ const DustParticlesOverlay: React.FC = () => {
               borderRadius: "50%",
               backgroundColor: "#F2D99B",
               opacity,
-              boxShadow: `0 0 ${p.size * 3}px rgba(200, 157, 70, 0.55)`,
+              boxShadow: `0 0 ${p.size * 3}px rgba(200, 157, 70, 0.5)`,
             }}
           />
         );
@@ -132,7 +91,7 @@ const DustParticlesOverlay: React.FC = () => {
 };
 
 const VisualSlideLayer: React.FC<{
-  slide: HijrahVisualSlide;
+  slide: HijrahTimelineSlide;
   currentTimeSec: number;
   isFirst: boolean;
   isLast: boolean;
@@ -173,17 +132,34 @@ const VisualSlideLayer: React.FC<{
   const opacity = Math.min(fadeIn, fadeOut);
   const progress = interpolate(
     currentTimeSec,
-    [visibleStart, visibleEnd],
+    [slide.start, slide.end],
     [0, 1],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
 
   if (slide.type === "map" && slide.mapStage) {
+    // Khusus Tahap 1: garis biru leg1 STOP tepat di Bukit Tsur saat kata "Gua Tsur" selesai
+    const leg1Override =
+      slide.mapStage === 1
+        ? interpolate(
+            currentTimeSec,
+            [MAP_STAGE1_TSUR_LOCK.start, MAP_STAGE1_TSUR_LOCK.stopAt],
+            [0, 1],
+            {
+              extrapolateLeft: "clamp",
+              extrapolateRight: "clamp",
+              easing: Easing.out(Easing.cubic),
+            }
+          )
+        : undefined;
+
     return (
       <AbsoluteFill style={{ opacity }}>
         <HijrahRouteMap
           stage={slide.mapStage}
           progress={progress}
+          legProgressOverride={leg1Override}
+          timeSec={currentTimeSec}
           fontFamily={SANS_FONT}
         />
       </AbsoluteFill>
@@ -195,19 +171,19 @@ const VisualSlideLayer: React.FC<{
   let translateY = 0;
 
   if (slide.motion === "zoom-in") {
-    scale = interpolate(progress, [0, 1], [1.02, 1.12]);
-    translateY = interpolate(progress, [0, 1], [10, -14]);
+    scale = interpolate(progress, [0, 1], [1.02, 1.11]);
+    translateY = interpolate(progress, [0, 1], [8, -12]);
   } else if (slide.motion === "zoom-out") {
-    scale = interpolate(progress, [0, 1], [1.14, 1.02]);
-    translateY = interpolate(progress, [0, 1], [-12, 10]);
+    scale = interpolate(progress, [0, 1], [1.12, 1.02]);
+    translateY = interpolate(progress, [0, 1], [-10, 10]);
   } else if (slide.motion === "pan-right") {
-    scale = 1.11;
-    translateX = interpolate(progress, [0, 1], [-24, 24]);
-    translateY = interpolate(progress, [0, 1], [-6, 6]);
+    scale = 1.1;
+    translateX = interpolate(progress, [0, 1], [-22, 22]);
+    translateY = interpolate(progress, [0, 1], [-5, 5]);
   } else {
-    scale = 1.11;
-    translateX = interpolate(progress, [0, 1], [24, -24]);
-    translateY = interpolate(progress, [0, 1], [6, -6]);
+    scale = 1.1;
+    translateX = interpolate(progress, [0, 1], [22, -22]);
+    translateY = interpolate(progress, [0, 1], [5, -5]);
   }
 
   return (
@@ -220,7 +196,7 @@ const VisualSlideLayer: React.FC<{
             height: "100%",
             objectFit: "cover",
             transform: `scale(${scale}) translate(${translateX}px, ${translateY}px)`,
-            filter: "sepia(0.10) saturate(1.06) contrast(1.05) brightness(0.84)",
+            filter: "contrast(1.04) brightness(0.88)",
           }}
         />
       )}
@@ -229,7 +205,11 @@ const VisualSlideLayer: React.FC<{
 };
 
 /**
- * Tampilan tenang 4 ayat Al-Qur'an di tengah layar saat ayat dibacakan.
+ * Kartu 4 ayat Al-Qur'an:
+ *   Baris 1: nama surat (Surah Al-Anfal)
+ *   Baris 2 (tepat DI BAWAH nama surat): Ayat 30
+ *   Baris 3 (tengah besar, dir="rtl", tegak, font Amiri): teks Arab lengkap
+ *   Baris 4 (bawah): terjemahan Indonesia muncul bertahap
  */
 const AyahOverlay: React.FC<{
   ayah: HijrahAyah;
@@ -237,7 +217,7 @@ const AyahOverlay: React.FC<{
 }> = ({ ayah, currentTimeSec }) => {
   const fadeIn = interpolate(
     currentTimeSec,
-    [ayah.start, ayah.start + 0.5],
+    [ayah.start, ayah.start + 0.45],
     [0, 1],
     {
       extrapolateLeft: "clamp",
@@ -247,7 +227,7 @@ const AyahOverlay: React.FC<{
   );
   const fadeOut = interpolate(
     currentTimeSec,
-    [ayah.end - 0.45, ayah.end],
+    [ayah.end - 0.4, ayah.end],
     [1, 0],
     {
       extrapolateLeft: "clamp",
@@ -256,11 +236,11 @@ const AyahOverlay: React.FC<{
     }
   );
   const alpha = Math.min(fadeIn, fadeOut);
-  const translateY = interpolate(fadeIn, [0, 1], [20, 0]);
+  const translateY = interpolate(fadeIn, [0, 1], [18, 0]);
 
   const transProg = interpolate(
     currentTimeSec,
-    [ayah.start + 0.7, ayah.start + 1.5],
+    [ayah.start + 0.65, ayah.start + 1.4],
     [0, 1],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
@@ -285,27 +265,47 @@ const AyahOverlay: React.FC<{
           flexDirection: "column",
           alignItems: "center",
           textAlign: "center",
-          gap: 32,
+          gap: 28,
           transform: `translateY(${translateY}px)`,
           maxWidth: 860,
         }}
       >
-        {/* Nama surat & ayat kecil (kuning lembut #E9F54B) */}
+        {/* Baris 1 & Baris 2: Nama Surat, dan Ayat XX SELALU tepat di bawahnya */}
         <div
           style={{
-            fontFamily: SANS_FONT,
-            fontSize: 28,
-            fontWeight: 700,
-            letterSpacing: "0.08em",
-            textTransform: "uppercase",
-            color: "#E9F54B",
-            textShadow: "0 2px 12px rgba(0,0,0,0.65)",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            gap: 4,
           }}
         >
-          {ayah.ref}
+          <div
+            style={{
+              fontFamily: SANS_FONT,
+              fontSize: 34,
+              fontWeight: 700,
+              letterSpacing: "0.04em",
+              color: "#E9F54B",
+              textShadow: "0 2px 12px rgba(0,0,0,0.7)",
+            }}
+          >
+            {ayah.surah}
+          </div>
+          <div
+            style={{
+              fontFamily: SANS_FONT,
+              fontSize: 28,
+              fontWeight: 600,
+              letterSpacing: "0.06em",
+              color: "#F6F8C4",
+              textShadow: "0 2px 10px rgba(0,0,0,0.7)",
+            }}
+          >
+            {ayah.ayah}
+          </div>
         </div>
 
-        {/* Teks Arab lengkap tegak RTL dengan font Naskh Amiri */}
+        {/* Baris 3: Teks Arab lengkap tegak RTL dengan font Naskh Amiri */}
         <div
           dir="rtl"
           style={{
@@ -317,7 +317,7 @@ const AyahOverlay: React.FC<{
             unicodeBidi: "isolate",
             color: "#FFFFFF",
             fontStyle: "normal",
-            textShadow: "0 6px 24px rgba(0,0,0,0.75)",
+            textShadow: "0 6px 24px rgba(0,0,0,0.78)",
           }}
         >
           {ayah.arabic}
@@ -334,17 +334,17 @@ const AyahOverlay: React.FC<{
           }}
         />
 
-        {/* Terjemahan Indonesia muncul bertahap */}
+        {/* Baris 4: Terjemahan Indonesia muncul bertahap */}
         <div
           style={{
             fontFamily: SANS_FONT,
             fontSize: 33,
             fontWeight: 400,
             lineHeight: 1.5,
-            color: "rgba(245, 243, 236, 0.94)",
+            color: "rgba(245, 243, 236, 0.96)",
             opacity: transProg,
             transform: `translateY(${interpolate(transProg, [0, 1], [10, 0])}px)`,
-            textShadow: "0 3px 16px rgba(0,0,0,0.72)",
+            textShadow: "0 3px 16px rgba(0,0,0,0.75)",
           }}
         >
           {ayah.translation}
@@ -359,18 +359,21 @@ export const HijrahMadinahVideo: React.FC = () => {
   const currentTimeSec = frame / HIJRAH_FPS;
 
   const activeSlide =
-    ALL_SLIDES.find(
+    HIJRAH_SLIDES.find(
       (s) => currentTimeSec >= s.start && currentTimeSec < s.end
-    ) ?? ALL_SLIDES[ALL_SLIDES.length - 1];
+    ) ?? HIJRAH_SLIDES[HIJRAH_SLIDES.length - 1];
 
-  const activeAyah = ALL_AYAHS.find(
+  const activeAyah = HIJRAH_AYAHS.find(
     (a) => currentTimeSec >= a.start && currentTimeSec <= a.end
   );
 
   // Fade-out lembut di 1.0 detik terakhir video
   const endFade = interpolate(
     currentTimeSec,
-    [HIJRAH_DATA.durationSeconds + 0.4, HIJRAH_DATA.durationSeconds + HIJRAH_DATA.paddingEndSeconds],
+    [
+      HIJRAH_DATA.durationSeconds + 0.4,
+      HIJRAH_DATA.durationSeconds + HIJRAH_DATA.paddingEndSeconds,
+    ],
     [1, 0],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
@@ -385,23 +388,23 @@ export const HijrahMadinahVideo: React.FC = () => {
         <Audio src={staticFile(HIJRAH_DATA.ambientAudioFile)} volume={0.14} />
       )}
 
-      {/* Lapisan Visual (20 gambar 9:16 + 4 tahap peta SVG) */}
+      {/* Lapisan Visual */}
       <AbsoluteFill style={{ opacity: endFade }}>
-        {ALL_SLIDES.map((slide, idx) => (
+        {HIJRAH_SLIDES.map((slide, idx) => (
           <VisualSlideLayer
-            key={`${slide.type}-${slide.src ?? slide.mapStage}-${idx}`}
+            key={slide.id}
             slide={slide}
             currentTimeSec={currentTimeSec}
             isFirst={idx === 0}
-            isLast={idx === ALL_SLIDES.length - 1}
+            isLast={idx === HIJRAH_SLIDES.length - 1}
           />
         ))}
 
-        {/* Vignette sinematik hangat-gelap */}
+        {/* Vignette tipis agar subtitle atas & bawah makin tajam */}
         <AbsoluteFill
           style={{
             background:
-              "radial-gradient(ellipse at 50% 48%, rgba(27,38,59,0.06) 35%, rgba(10,14,22,0.58) 100%)",
+              "radial-gradient(ellipse at 50% 48%, rgba(27,38,59,0.03) 40%, rgba(10,14,22,0.44) 100%)",
             pointerEvents: "none",
           }}
         />
@@ -409,12 +412,12 @@ export const HijrahMadinahVideo: React.FC = () => {
         {/* Partikel debu cahaya halus */}
         <DustParticlesOverlay />
 
-        {/* Tampilan Ayat Al-Qur'an (saat ayat dibacakan, subtitle Latin disembunyikan) */}
+        {/* Kartu Ayat Al-Qur'an */}
         {activeAyah && (
           <AyahOverlay ayah={activeAyah} currentTimeSec={currentTimeSec} />
         )}
 
-        {/* Subtitle Bertingkat Diagonal 3 Baris (Editorial Hero Subtitle) */}
+        {/* Subtitle Bertingkat Diagonal 3 Baris */}
         <EditorialHeroSubtitle
           chunks={SUBTITLE_CHUNKS}
           currentTimeSec={currentTimeSec}

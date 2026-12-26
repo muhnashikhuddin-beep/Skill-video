@@ -1,367 +1,412 @@
 import React from "react";
-import { AbsoluteFill, Easing, interpolate } from "remotion";
+import { AbsoluteFill, Easing, Img, interpolate, staticFile } from "remotion";
 
 export type HijrahMapStage = 1 | 2 | 3 | 4;
 
-interface MapWaypoint {
-  name: string;
-  x: number;
-  y: number;
-  labelOffsetX: number;
-  labelOffsetY: number;
-  textAnchor: "start" | "middle" | "end";
-  showFromProgress: number;
-  isMajor?: boolean;
-}
-
 /**
- * Koordinat stilistik pada viewBox 1080×1920 untuk peta perjalanan hijrah
- * (Makkah -> selatan Gua Tsur -> memutar pesisir Laut Merah -> Quba -> Madinah).
+ * Dimensi piksel asli public/images/hijrah/peta-referensi.jpg (733 x 1024).
+ * Seluruh koordinat jalur dikonversi langsung dari persentase kalibrasi
+ * grid 5% di atas cetakan garis putus-putus hitam peta asli.
  */
-const HIJRAH_WAYPOINTS: MapWaypoint[] = [
-  {
-    name: "Makkah",
-    x: 680,
-    y: 1380,
-    labelOffsetX: 26,
-    labelOffsetY: 10,
-    textAnchor: "start",
-    showFromProgress: 0.0,
-    isMajor: true,
-  },
-  {
-    name: "Gua Tsur",
-    x: 705,
-    y: 1545,
-    labelOffsetX: 24,
-    labelOffsetY: 12,
-    textAnchor: "start",
-    showFromProgress: 0.14,
-    isMajor: true,
-  },
-  {
-    name: "Usfan",
-    x: 420,
-    y: 1340,
-    labelOffsetX: -24,
-    labelOffsetY: 8,
-    textAnchor: "end",
-    showFromProgress: 0.34,
-  },
-  {
-    name: "Amaj",
-    x: 345,
-    y: 1210,
-    labelOffsetX: -24,
-    labelOffsetY: 6,
-    textAnchor: "end",
-    showFromProgress: 0.44,
-  },
-  {
-    name: "Qudaid",
-    x: 295,
-    y: 1065,
-    labelOffsetX: -24,
-    labelOffsetY: 6,
-    textAnchor: "end",
-    showFromProgress: 0.54,
-  },
-  {
-    name: "Al-'Araj",
-    x: 340,
-    y: 895,
-    labelOffsetX: -24,
-    labelOffsetY: 6,
-    textAnchor: "end",
-    showFromProgress: 0.66,
-  },
-  {
-    name: "Bathn Ri'm",
-    x: 455,
-    y: 770,
-    labelOffsetX: -22,
-    labelOffsetY: -12,
-    textAnchor: "end",
-    showFromProgress: 0.74,
-  },
-  {
-    name: "Quba",
-    x: 615,
-    y: 660,
-    labelOffsetX: 24,
-    labelOffsetY: 8,
-    textAnchor: "start",
-    showFromProgress: 0.85,
-    isMajor: true,
-  },
-  {
-    name: "Bani Salim",
-    x: 632,
-    y: 590,
-    labelOffsetX: 24,
-    labelOffsetY: 4,
-    textAnchor: "start",
-    showFromProgress: 0.92,
-  },
-  {
-    name: "Madinah",
-    x: 640,
-    y: 515,
-    labelOffsetX: 26,
-    labelOffsetY: 6,
-    textAnchor: "start",
-    showFromProgress: 0.98,
-    isMajor: true,
-  },
+const MAP_W = 733;
+const MAP_H = 1024;
+
+const pct = (px: number, py: number): [number, number] => [
+  Math.round(((px * MAP_W) / 100) * 10) / 10,
+  Math.round(((py * MAP_H) / 100) * 10) / 10,
 ];
 
-// Jalur utama kafilah (utara lurus melalui sekitar Badar) — garis putus-putus samar
-const CARAVAN_PATH =
-  "M 680 1380 C 660 1180, 625 970, 560 800 C 520 695, 595 595, 640 515";
-
-// Jalur hijrah aktual: Makkah -> selatan Gua Tsur -> memutar barat menyisir Laut Merah -> Quba -> Madinah
-const HIJRAH_PATH =
-  "M 680 1380 C 712 1455, 725 1515, 705 1545 C 625 1575, 495 1470, 420 1340 C 375 1265, 355 1245, 345 1210 C 315 1135, 285 1110, 295 1065 C 308 995, 308 955, 340 895 C 375 832, 412 805, 455 770 C 518 718, 575 692, 615 660 C 625 638, 630 612, 632 590 C 636 560, 638 538, 640 515";
-
-const STAGE_RANGES: Record<HijrahMapStage, [number, number]> = {
-  1: [0.0, 0.22], // Makkah -> Gua Tsur
-  2: [0.22, 0.56], // Gua Tsur -> pesisir (Usfan, Amaj, Qudaid)
-  3: [0.56, 0.85], // Qudaid -> Al-'Araj -> Bathn Ri'm -> mendekati Quba
-  4: [0.85, 1.0], // Quba -> Bani Salim -> pusat Madinah
+const toPath = (points: Array<[number, number]>): string => {
+  if (points.length === 0) return "";
+  const [x0, y0] = pct(points[0][0], points[0][1]);
+  if (points.length === 1) return `M ${x0} ${y0}`;
+  let d = `M ${x0} ${y0}`;
+  for (let i = 1; i < points.length; i++) {
+    const [x, y] = pct(points[i][0], points[i][1]);
+    d += ` L ${x} ${y}`;
+  }
+  return d;
 };
 
-const TOTAL_PATH_LEN = 1920;
+// 4 segmen <path pathLength="1"> TERPISAH mengikuti garis putus-putus hitam asli
+const LEG1_PATH = toPath([
+  [78.2, 90.0], // Mekah (pusat lingkaran merah)
+  [75.8, 90.2],
+  [73.0, 90.2], // Bukit Tsur / Gua Tsur (STOP MUTLAK di sini)
+]);
+
+const LEG2_PATH = toPath([
+  [73.0, 90.2], // Bukit Tsur
+  [69.0, 91.5],
+  [63.0, 91.5],
+  [58.0, 89.2],
+  [56.6, 85.0],
+  [57.2, 82.0],
+  [61.5, 79.8],
+  [66.2, 78.8],
+  [66.8, 75.8],
+  [65.2, 71.5],
+  [60.2, 67.8], // Usfan (arah panah putus-putus)
+  [55.0, 64.5],
+  [55.0, 62.0],
+  [58.8, 58.2],
+  [61.2, 55.2], // dekat Kadid atas / Kemah Umm Ma'bad
+  [58.5, 52.0],
+  [53.2, 50.2],
+  [48.2, 48.8], // Al-Juhfah (STOP)
+]);
+
+const LEG3_PATH = toPath([
+  [48.2, 48.8], // Al-Juhfah
+  [43.6, 44.0],
+  [43.8, 40.2],
+  [46.2, 34.8], // Thanniyat Al-Murrah
+  [47.5, 32.0], // Mulijah Laqaf
+  [49.2, 29.0],
+  [49.3, 25.8], // Bathnu Dzu Kasyra
+  [47.0, 22.8], // Dzu-Salmi
+  [43.2, 21.0],
+  [40.4, 19.6], // al-Araj
+  [43.8, 16.5],
+  [45.5, 14.8], // Ar-Ruaitsah
+  [49.0, 13.8], // Mallal
+  [53.2, 12.2], // Batn Rim
+  [58.8, 10.2], // Quba (STOP)
+]);
+
+const LEG4_PATH = toPath([
+  [58.8, 10.2], // Quba
+  [62.2, 9.2],
+  [65.4, 8.6], // Madinah (pusat lingkaran biru besar)
+]);
+
+const [TSUR_X, TSUR_Y] = pct(73.0, 90.2);
+const [QUBA_X, QUBA_Y] = pct(58.8, 10.2);
+const [MADINAH_X, MADINAH_Y] = pct(65.4, 8.6);
+
+/**
+ * Render satu leg garis biru bercahaya dengan inti tipis terang #E0F2FE.
+ */
+const GlowingBlueLeg: React.FC<{
+  d: string;
+  progress: number; // 0..1
+  visible: boolean;
+}> = ({ d, progress, visible }) => {
+  if (!visible || progress <= 0.001) return null;
+  const clamped = Math.max(0, Math.min(1, progress));
+  return (
+    <g>
+      {/* Glow biru lembut */}
+      <path
+        d={d}
+        fill="none"
+        stroke="#1D8CF8"
+        strokeWidth={11}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength={1}
+        strokeDasharray="1"
+        strokeDashoffset={1 - clamped}
+        opacity={0.48}
+        filter="url(#hijrahBlueGlow)"
+      />
+      {/* Garis utama biru perjalanan */}
+      <path
+        d={d}
+        fill="none"
+        stroke="#38BDF8"
+        strokeWidth={6.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength={1}
+        strokeDasharray="1"
+        strokeDashoffset={1 - clamped}
+      />
+      {/* Inti tipis terang */}
+      <path
+        d={d}
+        fill="none"
+        stroke="#E0F2FE"
+        strokeWidth={2.4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        pathLength={1}
+        strokeDasharray="1"
+        strokeDashoffset={1 - clamped}
+        opacity={0.95}
+      />
+    </g>
+  );
+};
+
+const PulsePin: React.FC<{
+  cx: number;
+  cy: number;
+  label: string;
+  labelAlign?: "left" | "right" | "above";
+  pulsePhase: number; // 0..1 berulang
+  fontFamily: string;
+}> = ({ cx, cy, label, labelAlign = "left", pulsePhase, fontFamily }) => {
+  const ringR = 11 + pulsePhase * 22;
+  const ringOpacity = (1 - pulsePhase) * 0.72;
+
+  let lx = cx - 18;
+  let ly = cy + 6;
+  let anchor: "start" | "middle" | "end" = "end";
+  if (labelAlign === "right") {
+    lx = cx + 18;
+    anchor = "start";
+  } else if (labelAlign === "above") {
+    lx = cx;
+    ly = cy - 22;
+    anchor = "middle";
+  }
+
+  return (
+    <g>
+      <circle
+        cx={cx}
+        cy={cy}
+        r={ringR}
+        fill="rgba(56, 189, 248, 0.25)"
+        stroke="#38BDF8"
+        strokeWidth={2}
+        opacity={ringOpacity}
+      />
+      <circle
+        cx={cx}
+        cy={cy}
+        r={8}
+        fill="#E0F2FE"
+        stroke="#1D8CF8"
+        strokeWidth={3.5}
+        filter="url(#hijrahBlueGlow)"
+      />
+      {/* Label ringkas dengan outline gelap halus agar terbaca jelas di atas peta */}
+      <text
+        x={lx}
+        y={ly}
+        fontFamily={fontFamily}
+        fontSize={19}
+        fontWeight={800}
+        textAnchor={anchor}
+        fill="#0F172A"
+        stroke="rgba(255,255,255,0.92)"
+        strokeWidth={5}
+        paintOrder="stroke"
+      >
+        {label}
+      </text>
+    </g>
+  );
+};
 
 export const HijrahRouteMap: React.FC<{
   stage: HijrahMapStage;
-  progress: number; // 0..1 dalam sequence peta saat ini
+  progress: number; // 0..1 di dalam durasi segmen peta aktif
+  legProgressOverride?: number; // khusus tahap 1 agar leg1 berhenti tepat di kata "Gua Tsur"
+  timeSec: number;
   fontFamily: string;
-}> = ({ stage, progress, fontFamily }) => {
-  const [fromP, toP] = STAGE_RANGES[stage];
-  const routeProgress = interpolate(
-    progress,
-    [0, 1],
-    [fromP, toP],
-    {
+}> = ({ stage, progress, legProgressOverride, timeSec, fontFamily }) => {
+  const pulsePhase = (timeSec * 0.9) % 1;
+
+  // Hitung progress masing-masing dari 4 leg terpisah
+  let leg1 = 0;
+  let leg2 = 0;
+  let leg3 = 0;
+  let leg4 = 0;
+
+  let showLeg1 = false;
+  let showLeg2 = false;
+  let showLeg3 = false;
+  let showLeg4 = false;
+
+  if (stage === 1) {
+    showLeg1 = true;
+    leg1 =
+      legProgressOverride !== undefined
+        ? Math.max(0, Math.min(1, legProgressOverride))
+        : interpolate(progress, [0, 0.55], [0, 1], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+            easing: Easing.out(Easing.cubic),
+          });
+  } else if (stage === 2) {
+    showLeg1 = true;
+    showLeg2 = true;
+    leg1 = 1;
+    leg2 = interpolate(progress, [0, 0.92], [0, 1], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
       easing: Easing.inOut(Easing.cubic),
-    }
-  );
+    });
+  } else if (stage === 3) {
+    showLeg1 = true;
+    showLeg2 = true;
+    showLeg3 = true;
+    leg1 = 1;
+    leg2 = 1;
+    leg3 = interpolate(progress, [0, 0.9], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.inOut(Easing.cubic),
+    });
+  } else {
+    showLeg1 = true;
+    showLeg2 = true;
+    showLeg3 = true;
+    showLeg4 = true;
+    leg1 = 1;
+    leg2 = 1;
+    leg3 = 1;
+    leg4 = interpolate(progress, [0, 0.45], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    });
+  }
 
-  const dashOffset = TOTAL_PATH_LEN * (1 - routeProgress);
+  // Kamera pan & zoom halus di atas peta asli (viewBox tetap 733x1024 agar jalur tidak pernah meleset)
+  let scale = 1;
+  let tx = 0; // dalam px layar 1080x1920
+  let ty = 0;
+
+  if (stage === 1) {
+    // Zoom lembut ke selatan: Mekah - Bukit Tsur - Al-Hudaybiah
+    scale = interpolate(progress, [0, 1], [1.45, 1.58], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+    });
+    tx = -190;
+    ty = -560;
+  } else if (stage === 2) {
+    // Pan menyisir pesisir selatan-tengah (Bukit Tsur -> Al-Juhfah)
+    scale = 1.32;
+    tx = interpolate(progress, [0, 1], [-80, 10]);
+    ty = interpolate(progress, [0, 1], [-360, -20]);
+  } else if (stage === 3) {
+    // Pan naik ke utara (Al-Juhfah -> al-Araj -> Quba)
+    scale = 1.34;
+    tx = interpolate(progress, [0, 1], [10, -60]);
+    ty = interpolate(progress, [0, 1], [20, 380]);
+  } else {
+    // Tahap 4: mulai dekat Quba-Madinah, lalu zoom out memperlihatkan seluruh rute biru Mekah-Madinah
+    const zoomOut = interpolate(progress, [0.45, 0.92], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.inOut(Easing.cubic),
+    });
+    scale = interpolate(zoomOut, [0, 1], [1.55, 1.0]);
+    tx = interpolate(zoomOut, [0, 1], [-120, 0]);
+    ty = interpolate(zoomOut, [0, 1], [540, 0]);
+  }
 
   return (
     <AbsoluteFill
       style={{
         background:
-          "radial-gradient(ellipse at 50% 45%, #232A38 0%, #151B27 65%, #0D1119 100%)",
+          "linear-gradient(180deg, #2D261D 0%, #3E3325 22%, #3E3325 78%, #262018 100%)",
+        justifyContent: "center",
+        alignItems: "center",
         overflow: "hidden",
       }}
     >
-      {/* Tekstur perkamen gelap halus */}
-      <svg
-        width="1080"
-        height="1920"
-        viewBox="0 0 1080 1920"
-        style={{ position: "absolute", inset: 0 }}
+      <div
+        style={{
+          width: 1080,
+          height: (1080 * MAP_H) / MAP_W,
+          transform: `translate(${tx}px, ${ty}px) scale(${scale})`,
+          transformOrigin: "center center",
+          position: "relative",
+          boxShadow: "0 24px 80px rgba(0,0,0,0.65)",
+        }}
       >
-        <defs>
-          <linearGradient id="redSeaGrad" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#102133" stopOpacity="0.95" />
-            <stop offset="70%" stopColor="#1B3047" stopOpacity="0.72" />
-            <stop offset="100%" stopColor="#1B3047" stopOpacity="0" />
-          </linearGradient>
-          <filter id="goldGlow" x="-40%" y="-40%" width="180%" height="180%">
-            <feGaussianBlur stdDeviation="7" result="blur" />
-            <feMerge>
-              <feMergeNode in="blur" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
-          <radialGradient id="compassGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#C89D46" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#C89D46" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-
-        {/* Grid kartografi halus */}
-        {[200, 400, 600, 800, 1000, 1200, 1400, 1600].map((y) => (
-          <line
-            key={`hy-${y}`}
-            x1="0"
-            y1={y}
-            x2="1080"
-            y2={y}
-            stroke="rgba(200, 157, 70, 0.06)"
-            strokeWidth="1.2"
-          />
-        ))}
-        {[180, 360, 540, 720, 900].map((x) => (
-          <line
-            key={`vx-${x}`}
-            x1={x}
-            y1="0"
-            x2={x}
-            y2="1920"
-            stroke="rgba(200, 157, 70, 0.06)"
-            strokeWidth="1.2"
-          />
-        ))}
-
-        {/* Garis pantai Laut Merah di sisi barat */}
-        <path
-          d="M 0 380 L 145 450 C 175 620, 150 760, 210 930 C 265 1090, 240 1245, 315 1410 C 370 1530, 330 1660, 285 1920 L 0 1920 Z"
-          fill="url(#redSeaGrad)"
-        />
-        <path
-          d="M 145 450 C 175 620, 150 760, 210 930 C 265 1090, 240 1245, 315 1410 C 370 1530, 330 1660, 285 1920"
-          fill="none"
-          stroke="rgba(130, 178, 214, 0.25)"
-          strokeWidth="3"
+        {/* Peta asli UTUH tanpa diedit */}
+        <Img
+          src={staticFile("images/hijrah/peta-referensi.jpg")}
+          style={{
+            width: "100%",
+            height: "100%",
+            display: "block",
+            objectFit: "fill",
+          }}
         />
 
-        {/* Label Laut Merah */}
-        <text
-          x="105"
-          y="1080"
-          transform="rotate(-76, 105, 1080)"
-          fill="rgba(165, 200, 224, 0.32)"
-          fontFamily={fontFamily}
-          fontSize="28"
-          fontWeight="600"
-          letterSpacing="12"
-          textAnchor="middle"
+        {/* Overlay SVG tepat mengikuti dimensi asli 733x1024 */}
+        <svg
+          viewBox={`0 0 ${MAP_W} ${MAP_H}`}
+          width="100%"
+          height="100%"
+          style={{
+            position: "absolute",
+            inset: 0,
+            pointerEvents: "none",
+          }}
         >
-          LAUT MERAH
-        </text>
+          <defs>
+            <filter
+              id="hijrahBlueGlow"
+              x="-50%"
+              y="-50%"
+              width="200%"
+              height="200%"
+            >
+              <feGaussianBlur stdDeviation="5.5" result="blur" />
+              <feMerge>
+                <feMergeNode in="blur" />
+                <feMergeNode in="SourceGraphic" />
+              </feMerge>
+            </filter>
+          </defs>
 
-        {/* Kontur pegunungan Hijaz halus */}
-        <path
-          d="M 520 620 Q 590 560 660 620 M 490 880 Q 560 820 630 880 M 610 1120 Q 690 1055 770 1120 M 665 1300 Q 745 1235 825 1300 M 540 1480 Q 620 1415 700 1480 M 730 1540 Q 810 1475 890 1540"
-          fill="none"
-          stroke="rgba(200, 157, 70, 0.14)"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
+          {/* 4 leg terpisah — TIDAK PERNAH 1 path utuh */}
+          <GlowingBlueLeg d={LEG1_PATH} progress={leg1} visible={showLeg1} />
+          <GlowingBlueLeg d={LEG2_PATH} progress={leg2} visible={showLeg2} />
+          <GlowingBlueLeg d={LEG3_PATH} progress={leg3} visible={showLeg3} />
+          <GlowingBlueLeg d={LEG4_PATH} progress={leg4} visible={showLeg4} />
 
-        {/* Jalur kafilah umum (lurus ke utara melewati sekitar Badar) — garis putus-putus samar */}
-        <path
-          d={CARAVAN_PATH}
-          fill="none"
-          stroke="rgba(220, 212, 195, 0.28)"
-          strokeWidth="3.5"
-          strokeDasharray="12 14"
-        />
-        <text
-          x="615"
-          y="965"
-          fill="rgba(220, 212, 195, 0.36)"
-          fontFamily={fontFamily}
-          fontSize="22"
-          fontWeight="500"
-          letterSpacing="2"
-        >
-          Jalur kafilah (Badar)
-        </text>
+          {/* Pin bersih resmi HANYA untuk Gua Tsur, Masjid Quba, dan Madinah
+              (TANPA pin Suraqah dan TANPA pin Abu Buraidah!) */}
+          {showLeg1 && leg1 >= 0.99 && (
+            <PulsePin
+              cx={TSUR_X}
+              cy={TSUR_Y}
+              label="Gua Tsur • 3 malam"
+              labelAlign="left"
+              pulsePhase={pulsePhase}
+              fontFamily={fontFamily}
+            />
+          )}
 
-        {/* Bayangan jalur hijrah penuh */}
-        <path
-          d={HIJRAH_PATH}
-          fill="none"
-          stroke="rgba(200, 157, 70, 0.14)"
-          strokeWidth="12"
-          strokeLinecap="round"
-        />
+          {showLeg3 && leg3 >= 0.99 && (
+            <PulsePin
+              cx={QUBA_X}
+              cy={QUBA_Y}
+              label="Masjid Quba • 4 hari"
+              labelAlign="left"
+              pulsePhase={pulsePhase}
+              fontFamily={fontFamily}
+            />
+          )}
 
-        {/* Garis emas solid bergerak bertahap */}
-        <path
-          d={HIJRAH_PATH}
-          fill="none"
-          stroke="#E9C46A"
-          strokeWidth="6.5"
-          strokeLinecap="round"
-          strokeDasharray={TOTAL_PATH_LEN}
-          strokeDashoffset={dashOffset}
-          filter="url(#goldGlow)"
-        />
+          {showLeg4 && leg4 >= 0.99 && (
+            <PulsePin
+              cx={MADINAH_X}
+              cy={MADINAH_Y}
+              label="Madinah • Rumah Abu Ayyub"
+              labelAlign="above"
+              pulsePhase={pulsePhase}
+              fontFamily={fontFamily}
+            />
+          )}
+        </svg>
+      </div>
 
-        {/* Kompas kartografi minimalis di area terbuka kanan atas */}
-        <g transform="translate(870, 320)" opacity="0.48">
-          <circle cx="0" cy="0" r="64" fill="url(#compassGlow)" />
-          <circle
-            cx="0"
-            cy="0"
-            r="46"
-            fill="none"
-            stroke="#C89D46"
-            strokeWidth="1.5"
-          />
-          <path d="M 0 -54 L 8 0 L 0 54 L -8 0 Z" fill="#C89D46" opacity="0.7" />
-          <path d="M -54 0 L 0 -8 L 54 0 L 0 8 Z" fill="#C89D46" opacity="0.4" />
-          <text
-            x="0"
-            y="-64"
-            fill="#E9C46A"
-            fontFamily={fontFamily}
-            fontSize="18"
-            fontWeight="700"
-            textAnchor="middle"
-          >
-            U
-          </text>
-        </g>
-
-        {/* Titik & label kota/singgahan */}
-        {HIJRAH_WAYPOINTS.map((wp) => {
-          const isReached = routeProgress >= wp.showFromProgress - 0.02;
-          const opacity = interpolate(
-            routeProgress,
-            [wp.showFromProgress - 0.04, wp.showFromProgress + 0.04],
-            [0.22, 1],
-            { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
-          );
-          const r = wp.isMajor ? 10 : 6.5;
-
-          return (
-            <g key={wp.name} opacity={opacity}>
-              {isReached && wp.isMajor && (
-                <circle
-                  cx={wp.x}
-                  cy={wp.y}
-                  r={22}
-                  fill="rgba(233, 196, 106, 0.2)"
-                />
-              )}
-              <circle
-                cx={wp.x}
-                cy={wp.y}
-                r={r}
-                fill={isReached ? "#F2FF4A" : "#C89D46"}
-                stroke="#151B27"
-                strokeWidth="3"
-              />
-              <text
-                x={wp.x + wp.labelOffsetX}
-                y={wp.y + wp.labelOffsetY}
-                fill={isReached ? "#FFFFFF" : "rgba(255,255,255,0.6)"}
-                fontFamily={fontFamily}
-                fontSize={wp.isMajor ? 32 : 24}
-                fontWeight={wp.isMajor ? 700 : 500}
-                textAnchor={wp.textAnchor}
-              >
-                {wp.name}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-
-      {/* Vignette halus */}
+      {/* Vignette tepi hangat gelap agar margin atas/bawah menyatu halus */}
       <AbsoluteFill
         style={{
           background:
-            "radial-gradient(circle at 50% 50%, rgba(0,0,0,0) 48%, rgba(6,9,15,0.68) 100%)",
+            "radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0) 56%, rgba(16,12,8,0.62) 100%)",
           pointerEvents: "none",
         }}
       />
