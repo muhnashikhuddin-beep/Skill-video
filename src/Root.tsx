@@ -20,6 +20,11 @@ import {
   HIJRAH_TOTAL_FRAMES,
   HijrahMadinahVideo,
 } from "./scenes/HijrahMadinahVideo";
+import {
+  BILAL_FPS,
+  BILAL_TOTAL_FRAMES,
+  BilalBinRabahVideo,
+} from "./scenes/BilalBinRabahVideo";
 
 const iltifatTiming = iltifatTimingJson as IltifatTiming;
 
@@ -125,6 +130,14 @@ export const RemotionRoot: React.FC = () => {
         component={HijrahMadinahVideo}
         durationInFrames={HIJRAH_TOTAL_FRAMES}
         fps={HIJRAH_FPS}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="BilalBinRabah"
+        component={BilalBinRabahVideo}
+        durationInFrames={BILAL_TOTAL_FRAMES}
+        fps={BILAL_FPS}
         width={1080}
         height={1920}
       />

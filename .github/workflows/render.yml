@@ -9,6 +9,7 @@ on:
         type: choice
         default: 'HijrahMadinah'
         options:
+          - BilalBinRabah
           - HijrahMadinah
           - BabIltifat
           - ShalatGerhana
@@ -80,7 +81,7 @@ jobs:
           EXTRA_FLAGS=""
           if [ "${{ github.event.inputs.composition }}" = "WuduIdzar3D" ]; then
             EXTRA_FLAGS="--gl=angle"
-          elif [ "${{ github.event.inputs.composition }}" = "BabIltifat" ] || [ "${{ github.event.inputs.composition }}" = "HijrahMadinah" ]; then
+          elif [ "${{ github.event.inputs.composition }}" = "BabIltifat" ] || [ "${{ github.event.inputs.composition }}" = "HijrahMadinah" ] || [ "${{ github.event.inputs.composition }}" = "BilalBinRabah" ]; then
             EXTRA_FLAGS="--codec=h264 --crf=20"
           fi
           npx remotion render src/index.ts "${{ github.event.inputs.composition }}" "out/${{ github.event.inputs.output_name }}.mp4" $EXTRA_FLAGS
