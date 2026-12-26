@@ -77,9 +77,9 @@ export const CHAPTER1_SCENES: BilalChapter1Scene[] = [
     id: "liberation",
     start: 57.15,
     end: 64.6,
-    src: "images/bilal/05-liberation-path.png",
+    src: "images/bilal/05-abu-bakar-liberation.jpg",
     motion: "zoom-out",
-    filter: "sepia(0.1) contrast(1.02) brightness(0.97) saturate(1.04)",
+    filter: "contrast(1.03) brightness(0.96) saturate(1.04)",
   },
 ];
 
@@ -232,7 +232,6 @@ export const CHAPTER1_CUES: Chapter1SubtitleCue[] = [
     id: "c1-17-ahad2",
     start: 54.68,
     end: 57.0,
-    lead: "Tetap menggemakan",
     hero: "Ahad, Ahad",
     arabic: "أَحَدٌ، أَحَدٌ",
     position: "top-center",

@@ -147,20 +147,46 @@ const WatercolorSceneLayer: React.FC<{
   );
 };
 
+const renderProgressiveWords = (
+  text: string,
+  currentTimeSec: number,
+  startSec: number,
+  stepSec: number,
+  wordOffset: number,
+  yOffset = 10,
+  dir?: "rtl"
+) => {
+  const words = text.split(/\s+/).filter(Boolean);
+  return words.map((word, idx) => {
+    const wStart = startSec + (wordOffset + idx) * stepSec;
+    const prog = interpolate(currentTimeSec, [wStart, wStart + 0.28], [0, 1], {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    });
+    const ty = interpolate(prog, [0, 1], [yOffset, 0]);
+    return (
+      <span
+        key={`${dir ?? "ltr"}-${word}-${idx}`}
+        style={{
+          display: "inline-block",
+          whiteSpace: "nowrap",
+          opacity: prog,
+          transform: `translateY(${ty}px)`,
+          marginRight: dir === "rtl" ? 0 : idx < words.length - 1 ? "0.26em" : 0,
+          marginLeft: dir === "rtl" && idx < words.length - 1 ? "0.22em" : 0,
+        }}
+      >
+        {word}
+      </span>
+    );
+  });
+};
+
 const Chapter1SubtitleOverlay: React.FC<{
   cue: Chapter1SubtitleCue;
   currentTimeSec: number;
 }> = ({ cue, currentTimeSec }) => {
-  const fadeIn = interpolate(
-    currentTimeSec,
-    [cue.start, cue.start + 0.32],
-    [0, 1],
-    {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: Easing.out(Easing.cubic),
-    }
-  );
   const fadeOut = interpolate(
     currentTimeSec,
     [Math.max(cue.start + 0.25, cue.end - 0.28), cue.end],
@@ -171,8 +197,6 @@ const Chapter1SubtitleOverlay: React.FC<{
       easing: Easing.in(Easing.ease),
     }
   );
-  const opacity = Math.min(fadeIn, fadeOut);
-  const ty = interpolate(fadeIn, [0, 1], [14, 0]);
 
   const pos = cue.position ?? "top-left";
   const isCentered = pos === "center" || pos === "top-center";
@@ -184,7 +208,7 @@ const Chapter1SubtitleOverlay: React.FC<{
           left: 72,
           right: 72,
           top: "46%",
-          transform: `translateY(calc(-50% + ${ty}px))`,
+          transform: "translateY(-50%)",
           alignItems: "center",
           textAlign: "center",
         }
@@ -194,7 +218,6 @@ const Chapter1SubtitleOverlay: React.FC<{
             left: 72,
             right: 72,
             top: 235,
-            transform: `translateY(${ty}px)`,
             alignItems: "center",
             textAlign: "center",
           }
@@ -203,14 +226,46 @@ const Chapter1SubtitleOverlay: React.FC<{
             left: 76,
             right: 84,
             top: 220,
-            transform: `translateY(${ty}px)`,
             alignItems: "flex-start",
             textAlign: "left",
           };
 
+  // Hitung urutan dan tempo kemunculan bertahap mengikuti durasi suara cue
+  const leadCount = cue.lead ? cue.lead.split(/\s+/).filter(Boolean).length : 0;
+  const arabicCount = cue.arabic
+    ? cue.arabic.split(/\s+/).filter(Boolean).length
+    : 0;
+  const heroCount = cue.hero ? cue.hero.split(/\s+/).filter(Boolean).length : 0;
+  const followCount = cue.follow
+    ? cue.follow.split(/\s+/).filter(Boolean).length
+    : 0;
+  const totalUnits = Math.max(
+    1,
+    leadCount + arabicCount + heroCount + followCount
+  );
+
+  const speakSpan = Math.max(0.45, (cue.end - cue.start - 0.45) * 0.72);
+  const stepSec =
+    totalUnits <= 1 ? 0 : Math.min(0.42, Math.max(0.11, speakSpan / totalUnits));
+
+  const arabicOffset = leadCount;
+  const heroOffset = leadCount + arabicCount;
+  const followOffset = leadCount + arabicCount + heroCount;
+
   const heroLen = cue.hero?.length ?? 0;
   const heroFontSize =
     heroLen <= 8 ? 104 : heroLen <= 14 ? 86 : heroLen <= 18 ? 74 : 64;
+
+  const scrimFadeIn = interpolate(
+    currentTimeSec,
+    [cue.start, cue.start + 0.35],
+    [0, 1],
+    {
+      extrapolateLeft: "clamp",
+      extrapolateRight: "clamp",
+      easing: Easing.out(Easing.cubic),
+    }
+  );
 
   return (
     <div
@@ -219,7 +274,7 @@ const Chapter1SubtitleOverlay: React.FC<{
         display: "flex",
         flexDirection: "column",
         gap: 10,
-        opacity,
+        opacity: fadeOut,
         pointerEvents: "none",
         zIndex: 14,
       }}
@@ -236,7 +291,14 @@ const Chapter1SubtitleOverlay: React.FC<{
               "0 4px 18px rgba(32, 20, 10, 0.85), 0 1px 6px rgba(32, 20, 10, 0.72)",
           }}
         >
-          {cue.lead}
+          {renderProgressiveWords(
+            cue.lead,
+            currentTimeSec,
+            cue.start,
+            stepSec,
+            0,
+            10
+          )}
         </div>
       )}
 
@@ -247,6 +309,7 @@ const Chapter1SubtitleOverlay: React.FC<{
             inset: "-180px -120px -180px -120px",
             background:
               "radial-gradient(ellipse at 50% 50%, rgba(36, 22, 10, 0.48) 0%, rgba(36, 22, 10, 0.2) 42%, rgba(36, 22, 10, 0) 70%)",
+            opacity: scrimFadeIn,
             pointerEvents: "none",
             zIndex: -1,
           }}
@@ -269,7 +332,15 @@ const Chapter1SubtitleOverlay: React.FC<{
             marginBottom: pos === "center" ? 8 : 0,
           }}
         >
-          {cue.arabic}
+          {renderProgressiveWords(
+            cue.arabic,
+            currentTimeSec,
+            cue.start,
+            Math.max(stepSec, pos === "center" ? 0.95 : 0.45),
+            arabicOffset,
+            14,
+            "rtl"
+          )}
         </div>
       )}
 
@@ -286,7 +357,14 @@ const Chapter1SubtitleOverlay: React.FC<{
               "0 6px 24px rgba(28, 18, 8, 0.84), 0 0 28px rgba(235, 192, 78, 0.28)",
           }}
         >
-          {cue.hero}
+          {renderProgressiveWords(
+            cue.hero,
+            currentTimeSec,
+            cue.start,
+            Math.max(stepSec, 0.16),
+            heroOffset,
+            14
+          )}
         </div>
       )}
 
@@ -304,7 +382,14 @@ const Chapter1SubtitleOverlay: React.FC<{
               "0 4px 18px rgba(28, 18, 8, 0.84), 0 1px 6px rgba(28, 18, 8, 0.72)",
           }}
         >
-          {cue.follow}
+          {renderProgressiveWords(
+            cue.follow,
+            currentTimeSec,
+            cue.start,
+            stepSec,
+            followOffset,
+            10
+          )}
         </div>
       )}
     </div>
