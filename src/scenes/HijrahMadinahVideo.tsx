@@ -15,15 +15,20 @@ import {
   buildSubtitleChunks,
 } from "../components/EditorialHeroSubtitle";
 import { HijrahRouteMap } from "../components/HijrahRouteMap";
+import { ReferencesEndCard } from "../components/ReferencesEndCard";
+import { SourceFootnote } from "../components/SourceFootnote";
 import {
+  END_VIDEO_SEC,
   HIJRAH_AYAHS,
   HIJRAH_DATA,
+  HIJRAH_FOOTNOTES,
   HIJRAH_FPS,
   HIJRAH_SLIDES,
   HIJRAH_TOTAL_FRAMES,
   HijrahAyah,
   HijrahTimelineSlide,
   MAP_STAGE1_TSUR_LOCK,
+  REFERENCES_START_SEC,
 } from "../data/hijrah-timeline";
 
 export { HIJRAH_DATA, HIJRAH_FPS, HIJRAH_TOTAL_FRAMES };
@@ -367,13 +372,20 @@ export const HijrahMadinahVideo: React.FC = () => {
     (a) => currentTimeSec >= a.start && currentTimeSec <= a.end
   );
 
-  // Fade-out lembut di 1.0 detik terakhir video
+  const isReferencesActive = currentTimeSec >= REFERENCES_START_SEC;
+
+  // Fade-out lembut audio ambient hingga frame terakhir
+  const ambientVolume = interpolate(
+    currentTimeSec,
+    [END_VIDEO_SEC - 1.8, END_VIDEO_SEC],
+    [0.14, 0],
+    { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
+  );
+
+  // Fade-out lembut visual di 0.7 detik terakhir video
   const endFade = interpolate(
     currentTimeSec,
-    [
-      HIJRAH_DATA.durationSeconds + 0.4,
-      HIJRAH_DATA.durationSeconds + HIJRAH_DATA.paddingEndSeconds,
-    ],
+    [END_VIDEO_SEC - 0.7, END_VIDEO_SEC],
     [1, 0],
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
@@ -383,9 +395,13 @@ export const HijrahMadinahVideo: React.FC = () => {
       {/* Audio Narasi Utama */}
       <Audio src={staticFile(HIJRAH_DATA.audioFile)} volume={1.0} />
 
-      {/* Backsound Ambient Gurun Lembut (~ -26 dB di bawah narasi) */}
+      {/* Backsound Ambient Gurun Lembut (~ -26 dB di bawah narasi, loop + fade-out akhir) */}
       {HIJRAH_DATA.ambientAudioFile && (
-        <Audio src={staticFile(HIJRAH_DATA.ambientAudioFile)} volume={0.14} />
+        <Audio
+          src={staticFile(HIJRAH_DATA.ambientAudioFile)}
+          volume={ambientVolume}
+          loop
+        />
       )}
 
       {/* Lapisan Visual */}
@@ -417,14 +433,29 @@ export const HijrahMadinahVideo: React.FC = () => {
           <AyahOverlay ayah={activeAyah} currentTimeSec={currentTimeSec} />
         )}
 
-        {/* Subtitle Bertingkat Diagonal 3 Baris */}
+        {/* Subtitle Bertingkat Diagonal 3 Baris (sembunyi saat ayat atau layar rujukan) */}
         <EditorialHeroSubtitle
           chunks={SUBTITLE_CHUNKS}
           currentTimeSec={currentTimeSec}
           fps={HIJRAH_FPS}
           fontFamily={SANS_FONT}
           overridePosition={activeSlide?.subtitlePosition}
-          hidden={Boolean(activeAyah)}
+          hidden={Boolean(activeAyah) || isReferencesActive}
+        />
+
+        {/* Micro-Teks Rujukan Kitab per adegan (sembunyi saat ayat atau layar rujukan) */}
+        <SourceFootnote
+          items={HIJRAH_FOOTNOTES}
+          currentTimeSec={currentTimeSec}
+          fontFamily={SANS_FONT}
+          hidden={Boolean(activeAyah) || isReferencesActive}
+        />
+
+        {/* Layar Penutup Rujukan Utama */}
+        <ReferencesEndCard
+          startSec={REFERENCES_START_SEC}
+          currentTimeSec={currentTimeSec}
+          fontFamily={SANS_FONT}
         />
       </AbsoluteFill>
     </AbsoluteFill>

@@ -187,7 +187,7 @@ function getContainerPositionStyle(
     case "lower-left":
       return {
         ...base,
-        bottom: SAFE_ZONE.bottom + 70,
+        bottom: SAFE_ZONE.bottom + 130,
         alignItems: "flex-start",
       };
     case "center":

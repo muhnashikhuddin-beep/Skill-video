@@ -1,6 +1,7 @@
 import hijrahDataJson from "./hijrah-timestamps.json";
 import { SubtitlePosition, WordTimestamp } from "../components/EditorialHeroSubtitle";
 import { HijrahMapStage } from "../components/HijrahRouteMap";
+import { SourceFootnoteItem } from "../components/SourceFootnote";
 
 export interface HijrahAyah {
   id: string;
@@ -41,7 +42,15 @@ export interface HijrahTimelineSlide {
 
 export const HIJRAH_DATA = hijrahDataJson as HijrahData;
 export const HIJRAH_FPS = HIJRAH_DATA.fps || 30;
-export const HIJRAH_TOTAL_FRAMES = HIJRAH_DATA.totalFrames || 6204;
+
+// Layar penutup Rujukan Utama: jeda ~0.5s setelah narasi berakhir + tampil ~4.0s
+export const END_CARD_PAUSE_SEC = 0.5;
+export const END_CARD_DURATION_SEC = 4.0;
+export const REFERENCES_START_SEC =
+  Math.round((HIJRAH_DATA.durationSeconds + END_CARD_PAUSE_SEC) * 100) / 100;
+export const END_VIDEO_SEC =
+  Math.round((REFERENCES_START_SEC + END_CARD_DURATION_SEC) * 100) / 100;
+export const HIJRAH_TOTAL_FRAMES = Math.ceil(END_VIDEO_SEC * HIJRAH_FPS);
 
 const norm = (s: string) =>
   s
@@ -90,10 +99,6 @@ export function getAyahById(id: string): HijrahAyah {
 export function toFrame(sec: number): number {
   return Math.round(sec * HIJRAH_FPS);
 }
-
-export const END_VIDEO_SEC =
-  Math.round((HIJRAH_DATA.durationSeconds + HIJRAH_DATA.paddingEndSeconds) * 100) /
-  100;
 
 // Anchor exact boundaries from ground-truth alignment JSON
 const T_AYAT1 = getAyahById("AYAT_1");
@@ -383,7 +388,7 @@ export const HIJRAH_SLIDES: HijrahTimelineSlide[] = [
     T_JUMAT_12,
     T_SALAT_JUMAT,
     "zoom-in",
-    "lower-left",
+    "mid-left",
     { mapStage: 4 }
   ),
   makeSlide(
@@ -421,3 +426,89 @@ export const HIJRAH_SLIDES: HijrahTimelineSlide[] = [
 ];
 
 export const HIJRAH_AYAHS: HijrahAyah[] = [T_AYAT1, T_AYAT2, T_AYAT3, T_AYAT4];
+
+const FOOTNOTE_DURATION_SEC = 3.8;
+
+function makeFootnote(
+  id: string,
+  anchorPhrase: string,
+  maxEndSec: number,
+  parts: Array<{ text: string; italic?: boolean }>
+): SourceFootnoteItem {
+  const { start } = findPhraseTime(anchorPhrase);
+  const s = Math.round(start * 100) / 100;
+  const e = Math.round(Math.min(s + FOOTNOTE_DURATION_SEC, maxEndSec) * 100) / 100;
+  return { id, anchorPhrase, start: s, end: e, parts };
+}
+
+/**
+ * 9 micro-teks rujukan kitab per adegan tanggal/kisah, seluruhnya ditautkan
+ * langsung ke hijrah-timestamps.json via findPhraseTime(...) tanpa hardcode.
+ */
+export const HIJRAH_FOOTNOTES: SourceFootnoteItem[] = [
+  makeFootnote("fn-1", "Kamis pagi, 26 Safar", T_AYAT1.start, [
+    { text: "Sumber: Al-Mubarakfuri, " },
+    { text: "Ar-Rahiq al-Makhtum", italic: true },
+    { text: ", hlm. 114; al-Manshurfuri, " },
+    { text: "Rahmatan lil 'Alamin", italic: true },
+  ]),
+  makeFootnote("fn-2", "malam Jumat, 27 Safar", T_ALI_REQ, [
+    { text: "Sumber: " },
+    { text: "Ar-Rahiq al-Makhtum", italic: true },
+    { text: ", hlm. 117–118; " },
+    { text: "Rahmatan lil 'Alamin", italic: true },
+    { text: ", hlm. 601" },
+  ]),
+  makeFootnote("fn-3", "Selama tiga malam", T_PELACAK, [
+    { text: "Sumber: Ibnu Hajar, " },
+    { text: "Fath al-Bari", italic: true },
+    { text: " (via al-Kurdi, " },
+    { text: "at-Tarikh al-Qawim", italic: true },
+    { text: ", hlm. 402)" },
+  ]),
+  makeFootnote("fn-4", "Malam Senin, 1 Rabiul Awal", T_BERTOLAK, [
+    { text: "Sumber: " },
+    { text: "Ar-Rahiq al-Makhtum", italic: true },
+    { text: ", hlm. 120; " },
+    { text: "Rahmatan lil 'Alamin", italic: true },
+    { text: ", hlm. 80" },
+  ]),
+  makeFootnote("fn-5", "Sekitar hari ketiga", T_UMMU, [
+    { text: "Sumber: " },
+    { text: "Ar-Rahiq al-Makhtum", italic: true },
+    { text: "; Ibnu Hajar al-Haitami, " },
+    { text: "al-Minah al-Makkiyyah", italic: true },
+    { text: ", hlm. 206" },
+  ]),
+  makeFootnote("fn-6", "kemah Ummu Ma'bad", T_BURAIDAH, [
+    { text: "Sumber: " },
+    { text: "Ar-Rahiq al-Makhtum", italic: true },
+    { text: "; al-'Azimi, " },
+    { text: "al-Lu'lu' al-Maknun", italic: true },
+    { text: ", jil. 2, hlm. 72–73" },
+  ]),
+  makeFootnote("fn-7", "Abu Buraidah masuk Islam", T_SEPEKAN, [
+    { text: "Sumber: " },
+    { text: "Rahmatan lil 'Alamin", italic: true },
+    { text: ", hlm. 84; al-Anshari, " },
+    { text: "Thariq al-Hijrah", italic: true },
+    { text: ", hlm. 53–54" },
+  ]),
+  makeFootnote("fn-8", "Senin 8 Rabiul Awal", T_EMPAT_HARI, [
+    { text: "Sumber: " },
+    { text: "Rahmatan lil 'Alamin", italic: true },
+    { text: ", hlm. 84 (menukil " },
+    { text: "Surur al-Mahzun", italic: true },
+    { text: "); " },
+    { text: "Ar-Rahiq al-Makhtum", italic: true },
+    { text: ", hlm. 123" },
+  ]),
+  makeFootnote("fn-9", "Jumat, 12 Rabiul Awal", T_SALAT_JUMAT, [
+    { text: "Sumber: " },
+    { text: "Rahmatan lil 'Alamin", italic: true },
+    { text: ", hlm. 85 & 601; " },
+    { text: "Ar-Rahiq al-Makhtum", italic: true },
+    { text: ", hlm. 124 (riwayat Ibnu al-Kalbi)" },
+  ]),
+];
+

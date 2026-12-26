@@ -80,6 +80,7 @@ const LEG4_PATH = toPath([
   [65.4, 8.6], // Madinah (pusat lingkaran biru besar)
 ]);
 
+const [MEKAH_X, MEKAH_Y] = pct(78.2, 90.0);
 const [TSUR_X, TSUR_Y] = pct(73.0, 90.2);
 const [QUBA_X, QUBA_Y] = pct(58.8, 10.2);
 const [MADINAH_X, MADINAH_Y] = pct(65.4, 8.6);
@@ -143,12 +144,23 @@ const PulsePin: React.FC<{
   cx: number;
   cy: number;
   label: string;
-  labelAlign?: "left" | "right" | "above";
+  labelAlign?: "left" | "right" | "above" | "below" | "below-right";
+  dotColor?: string;
+  ringColor?: string;
   pulsePhase: number; // 0..1 berulang
   fontFamily: string;
-}> = ({ cx, cy, label, labelAlign = "left", pulsePhase, fontFamily }) => {
-  const ringR = 11 + pulsePhase * 22;
-  const ringOpacity = (1 - pulsePhase) * 0.72;
+}> = ({
+  cx,
+  cy,
+  label,
+  labelAlign = "left",
+  dotColor = "#E0F2FE",
+  ringColor = "#1D8CF8",
+  pulsePhase,
+  fontFamily,
+}) => {
+  const ringR = 12 + pulsePhase * 24;
+  const ringOpacity = (1 - pulsePhase) * 0.78;
 
   let lx = cx - 18;
   let ly = cy + 6;
@@ -160,6 +172,14 @@ const PulsePin: React.FC<{
     lx = cx;
     ly = cy - 22;
     anchor = "middle";
+  } else if (labelAlign === "below") {
+    lx = cx;
+    ly = cy + 34;
+    anchor = "middle";
+  } else if (labelAlign === "below-right") {
+    lx = cx + 12;
+    ly = cy + 34;
+    anchor = "middle";
   }
 
   return (
@@ -169,20 +189,20 @@ const PulsePin: React.FC<{
         cy={cy}
         r={ringR}
         fill="rgba(56, 189, 248, 0.25)"
-        stroke="#38BDF8"
-        strokeWidth={2}
+        stroke={ringColor}
+        strokeWidth={2.4}
         opacity={ringOpacity}
       />
       <circle
         cx={cx}
         cy={cy}
-        r={8}
-        fill="#E0F2FE"
-        stroke="#1D8CF8"
-        strokeWidth={3.5}
+        r={9.5}
+        fill={dotColor}
+        stroke={ringColor}
+        strokeWidth={4}
         filter="url(#hijrahBlueGlow)"
       />
-      {/* Label ringkas dengan outline gelap halus agar terbaca jelas di atas peta */}
+      {/* Label ringkas dengan outline gelap/terang halus agar terbaca jelas di atas peta */}
       <text
         x={lx}
         y={ly}
@@ -191,8 +211,8 @@ const PulsePin: React.FC<{
         fontWeight={800}
         textAnchor={anchor}
         fill="#0F172A"
-        stroke="rgba(255,255,255,0.92)"
-        strokeWidth={5}
+        stroke="rgba(255,255,255,0.95)"
+        strokeWidth={5.5}
         paintOrder="stroke"
       >
         {label}
@@ -364,6 +384,18 @@ export const HijrahRouteMap: React.FC<{
           <GlowingBlueLeg d={LEG2_PATH} progress={leg2} visible={showLeg2} />
           <GlowingBlueLeg d={LEG3_PATH} progress={leg3} visible={showLeg3} />
           <GlowingBlueLeg d={LEG4_PATH} progress={leg4} visible={showLeg4} />
+
+          {/* Titik Awal Jelas: Mekah (selalu tampil pada semua tahap peta) */}
+          <PulsePin
+            cx={MEKAH_X}
+            cy={MEKAH_Y}
+            label="Awal • Mekah"
+            labelAlign="below-right"
+            dotColor="#F2FF4A"
+            ringColor="#EF4444"
+            pulsePhase={pulsePhase}
+            fontFamily={fontFamily}
+          />
 
           {/* Pin bersih resmi HANYA untuk Gua Tsur, Masjid Quba, dan Madinah
               (TANPA pin Suraqah dan TANPA pin Abu Buraidah!) */}
