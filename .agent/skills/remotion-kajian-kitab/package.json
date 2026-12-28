@@ -1,0 +1,6 @@
+{
+  "name": "kajian-kitab-v2",
+  "private": true,
+  "dependencies": { "sharp": "0.35.6" },
+  "scripts": { "test": "node --test scan.test.cjs" }
+}
