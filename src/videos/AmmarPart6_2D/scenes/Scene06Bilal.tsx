@@ -1,7 +1,7 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { Companion2D } from "../components/Companion2D";
-import { BrokenChain, DesertHorizon } from "../components/EditorialProps";
+import { BrokenChain } from "../components/EditorialProps";
 import { SceneFrame } from "../SceneFrame";
 import {
   AP6_COLORS,
@@ -82,7 +82,7 @@ export const Scene06Bilal: React.FC = () => {
         </h2>
       </div>
 
-      {/* Panggung 2 sahabat berdampingan + siluet tombak Anshar */}
+      {/* Panggung 2 sahabat berdampingan + lengkung kemenangan & barisan Anshar */}
       <div
         style={{
           position: "relative",
@@ -92,48 +92,76 @@ export const Scene06Bilal: React.FC = () => {
           overflow: "hidden",
           border: `2px solid ${AP6_COLORS.borderStrong}`,
           background:
-            "linear-gradient(180deg, #F3EEE2 0%, #ECE2CD 68%, #DFCEAF 100%)",
+            "linear-gradient(180deg, #E2EAE6 0%, #EFE8D8 60%, #DFCEB0 100%)",
           marginTop: 14,
         }}
       >
-        {/* Siluet tombak/barisan Anshar di latar jauh */}
+        {/* Bingkai lengkung arsitektur editorial + barisan perisai & tombak Anshar */}
         <svg
           width={920}
           height={555}
           viewBox="0 0 920 555"
           style={{ position: "absolute", inset: 0 }}
         >
-          {[135, 225, 315, 610, 695, 785].map((sx, idx) => (
-            <g key={sx} opacity={0.28}>
+          {/* Lengkung gerbang lembut */}
+          <path
+            d="M 46 555 L 46 210 Q 46 42 460 42 Q 874 42 874 210 L 874 555"
+            fill="none"
+            stroke={AP6_COLORS.accent}
+            strokeWidth={3}
+            opacity={0.22}
+          />
+          {/* Cahaya matahari hangat menembus tengah */}
+          <circle cx={460} cy={220} r={195} fill="#F9EBC3" opacity={0.45} />
+
+          {/* Siluet tombak & perisai Anshar */}
+          {[100, 175, 255, 665, 745, 820].map((sx, idx) => (
+            <g key={sx} opacity={0.34}>
               <line
                 x1={sx}
-                y1={420}
-                x2={sx + (idx % 2 === 0 ? -4 : 4)}
-                y2={135 + (idx % 3) * 20}
+                y1={430}
+                x2={sx + (idx % 2 === 0 ? -5 : 5)}
+                y2={132 + (idx % 3) * 22}
                 stroke={AP6_COLORS.accent}
                 strokeWidth={5}
                 strokeLinecap="round"
               />
               <polygon
-                points={`${sx + (idx % 2 === 0 ? -4 : 4)},${118 + (idx % 3) * 20} ${sx - 7},${145 + (idx % 3) * 20} ${sx + 7},${145 + (idx % 3) * 20}`}
+                points={`${sx + (idx % 2 === 0 ? -5 : 5)},${112 + (idx % 3) * 22} ${sx - 8},${142 + (idx % 3) * 22} ${sx + 8},${142 + (idx % 3) * 22}`}
                 fill={AP6_COLORS.accent}
               />
+              {idx % 2 === 1 && (
+                <ellipse
+                  cx={sx}
+                  cy={395}
+                  rx={20}
+                  ry={28}
+                  fill={AP6_COLORS.clay}
+                  opacity={0.65}
+                  stroke={AP6_COLORS.text}
+                  strokeWidth={1.6}
+                />
+              )}
             </g>
+          ))}
+
+          {/* Lantai ubin batu datar */}
+          <rect x={0} y={448} width={920} height={107} fill="#D5C09D" />
+          <line x1={0} y1={448} x2={920} y2={448} stroke={AP6_COLORS.text} strokeWidth={2.4} />
+          {[180, 360, 560, 740].map((tx) => (
+            <line key={tx} x1={tx} y1={448} x2={tx + (tx - 460) * 0.25} y2={555} stroke={AP6_COLORS.robeBrown} strokeWidth={1.5} opacity={0.28} />
           ))}
         </svg>
 
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: 0 }}>
-          <DesertHorizon scrollX={0} height={170} />
-        </div>
-
-        {/* Bilal bin Rabah (kiri) */}
-        <div style={{ position: "absolute", left: 155, bottom: 48 }}>
+        {/* Bilal bin Rabah (kiri, mengangguk ringan ke arah Ammar) */}
+        <div style={{ position: "absolute", left: 148, bottom: 48 }}>
           <Companion2D
             role="bilal"
             pose="stand-dignified"
-            cycleRad={frame * 0.07}
+            cycleRad={frame * 0.08}
             blink={blinkBilal}
-            width={255}
+            headTiltDeg={Math.sin(frame * 0.09) * 3.5 + (breakProgress > 0.6 ? 4 : 0)}
+            width={265}
           />
           <div
             style={{
@@ -149,15 +177,16 @@ export const Scene06Bilal: React.FC = () => {
           </div>
         </div>
 
-        {/* Ammar bin Yasir (kanan, menghadap Bilal) */}
-        <div style={{ position: "absolute", right: 155, bottom: 48 }}>
+        {/* Ammar bin Yasir (kanan, menghadap & mengangguk ke arah Bilal) */}
+        <div style={{ position: "absolute", right: 148, bottom: 48 }}>
           <Companion2D
             role="ammar"
             pose="stand-dignified"
-            cycleRad={frame * 0.07 + 1.2}
+            cycleRad={frame * 0.08 + 1.4}
             blink={blinkAmmar}
+            headTiltDeg={Math.sin(frame * 0.09 + 1.1) * 3.5 + (breakProgress > 0.6 ? 4 : 0)}
             facing={-1}
-            width={255}
+            width={265}
           />
           <div
             style={{

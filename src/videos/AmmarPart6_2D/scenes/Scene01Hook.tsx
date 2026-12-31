@@ -131,6 +131,31 @@ export const Scene01Hook: React.FC = () => {
             <DesertHorizon scrollX={scroll1} height={155} />
           </div>
 
+          {/* Tumpukan dinding bata tujuan di sisi kanan */}
+          <svg
+            width={150}
+            height={170}
+            viewBox="0 0 150 170"
+            style={{ position: "absolute", right: 20, bottom: 26, opacity: 0.72 }}
+          >
+            {[0, 1, 2, 3].map((row) =>
+              [0, 1].map((col) => (
+                <rect
+                  key={`${row}-${col}`}
+                  x={28 + col * 54 + (row % 2) * 14}
+                  y={128 - row * 24}
+                  width={48}
+                  height={20}
+                  rx={3}
+                  fill={AP6_COLORS.clay}
+                  stroke={AP6_COLORS.text}
+                  strokeWidth={2}
+                />
+              ))
+            )}
+            <path d="M 10 152 L 145 152" stroke={AP6_COLORS.text} strokeWidth={2.2} />
+          </svg>
+
           {/* Label badge 1 Bata */}
           <div
             style={{
@@ -209,6 +234,31 @@ export const Scene01Hook: React.FC = () => {
           <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "flex-end" }}>
             <DesertHorizon scrollX={scroll2} height={175} />
           </div>
+
+          {/* Tumpukan dinding Masjid Nabawi lebih tinggi di jalur Ammar */}
+          <svg
+            width={180}
+            height={220}
+            viewBox="0 0 180 220"
+            style={{ position: "absolute", right: 16, bottom: 28, opacity: 0.85 }}
+          >
+            {[0, 1, 2, 3, 4, 5].map((row) =>
+              [0, 1].map((col) => (
+                <rect
+                  key={`${row}-${col}`}
+                  x={34 + col * 58 + (row % 2) * 16}
+                  y={170 - row * 24}
+                  width={52}
+                  height={20}
+                  rx={3}
+                  fill={row >= 4 ? AP6_COLORS.highlight : AP6_COLORS.clay}
+                  stroke={AP6_COLORS.text}
+                  strokeWidth={2}
+                />
+              ))
+            )}
+            <path d="M 10 194 L 170 194" stroke={AP6_COLORS.text} strokeWidth={2.4} />
+          </svg>
 
           {/* Label badge 2 Bata */}
           <div
