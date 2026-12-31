@@ -65,12 +65,6 @@ export const Scene06Syahid: React.FC = () => {
     extrapolateRight: "clamp",
   });
 
-  const badge = !isReunionPhase
-    ? frame < 46
-      ? "Kamera 3D · Berhadapan di Shiffin"
-      : "Kamera Atas · Benturan Medan"
-    : "Langit Malam · Keluarga Syuhada";
-
   const clashBurst = interpolate(frame, [52, 60, 74], [0, 1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -353,19 +347,6 @@ export const Scene06Syahid: React.FC = () => {
               }}
             >
               Akhir Perjalanan
-            </span>
-            <span
-              style={{
-                padding: "4px 14px",
-                borderRadius: 999,
-                backgroundColor: "rgba(30, 29, 27, 0.78)",
-                color: AP7_COLORS.cream,
-                fontFamily: AP7_FONTS.sans,
-                fontSize: 18,
-                fontWeight: 600,
-              }}
-            >
-              {badge}
             </span>
           </div>
           <h2

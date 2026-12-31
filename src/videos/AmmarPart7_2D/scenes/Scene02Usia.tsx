@@ -7,7 +7,8 @@ import {
   useVideoConfig,
 } from "remotion";
 import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
-import { Shiffin3D } from "../components/Shiffin3D";
+import { CharacterRig } from "../components/CharacterRig";
+import { CHARACTER_PRESETS } from "../components/characterPresets";
 import {
   FlowWindWisps,
   FractalBranchTree,
@@ -95,14 +96,18 @@ export const Scene02Usia: React.FC = () => {
 
         <VolumetricLightShafts id="s02-rays" tone="amber" originX={820} originY={190} intensity={0.18} />
 
-        {/* Karakter 3D Ammar lansia memegang tombak 3D bergetar */}
-        <Shiffin3D
-          mode="elder"
+        {/* Karakter 3D Ammar lansia (>90 thn) — CharacterRig universal sesuai RIG_SPEC.md */}
+        <CharacterRig
+          preset={CHARACTER_PRESETS.ammar_elderly}
+          mode="idle_spear"
+          handTremor
+          windStrength={1.2}
+          facing="front_three_quarter"
+          yawSign={-1}
           width={1080}
-          height={720}
+          height={740}
           top={580}
-          left={165}
-          facing={-1}
+          left={160}
         />
 
         <FlowWindWisps tone="gold" count={26} opacity={0.48} areaTop={460} areaHeight={860} />

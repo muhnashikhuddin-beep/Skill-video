@@ -6,11 +6,9 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { MilkBowl } from "../../AmmarPart6_2D/components/EditorialProps";
 import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
 import { Shiffin3D } from "../components/Shiffin3D";
 import {
-  EmissiveBloomOrb,
   EuphratesReflectionBand,
   FlowWindWisps,
   FractalBranchTree,
@@ -43,11 +41,6 @@ export const Scene01Hook: React.FC = () => {
     frame: Math.max(0, frame - 4),
     fps,
     config: AP7_MOTION.springCalm,
-  });
-  const bowlSpring = spring({
-    frame: Math.max(0, frame - 68),
-    fps,
-    config: AP7_MOTION.springPop,
   });
 
   const camZoom = interpolate(frame, [0, 240], [1.0, 1.08], {
@@ -98,17 +91,6 @@ export const Scene01Hook: React.FC = () => {
         {/* Volumetric light shafts diagonal (god rays senja) */}
         <VolumetricLightShafts id="s01-rays" tone="sunset" originX={180} originY={180} intensity={0.22} />
 
-        {/* Emissive bloom di belakang mangkuk susu */}
-        {bowlSpring > 0.02 && (
-          <EmissiveBloomOrb
-            x={228}
-            y={870}
-            radius={95}
-            color="#FFE29A"
-            intensity={0.78 * bowlSpring}
-          />
-        )}
-
         {/* Karakter 3D Ammar identik Part 6 R10 (kaki menapak Y=0) */}
         <Shiffin3D
           mode="stand"
@@ -118,26 +100,6 @@ export const Scene01Hook: React.FC = () => {
           left={0}
           facing={-1}
         />
-
-        {/* Mangkuk susu bercahaya muncul tepat saat kata "seteguk susu" */}
-        {bowlSpring > 0.02 && (
-          <div
-            style={{
-              position: "absolute",
-              left: 118,
-              top: 760,
-              opacity: bowlSpring,
-              transform: `scale(${0.78 + bowlSpring * 0.22}) translateY(${Math.sin(frame * 0.09) * 7}px)`,
-              zIndex: 7,
-            }}
-          >
-            <MilkBowl
-              size={220}
-              ripplePhase={(frame / fps) * 0.7}
-              glowOpacity={0.82}
-            />
-          </div>
-        )}
 
         {/* Aliran partikel angin flow-map */}
         <FlowWindWisps tone="gold" count={24} opacity={0.5} areaTop={520} areaHeight={780} />
