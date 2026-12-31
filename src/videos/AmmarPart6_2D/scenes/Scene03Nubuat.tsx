@@ -1,3 +1,4 @@
+import { Worker } from "./Scene06Bilal";
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { BannerProp, MilkBowl, RewardScales } from "../components/EditorialProps";
@@ -73,6 +74,7 @@ export const Scene03Nubuat: React.FC = () => {
   };
 
   return (
+    <>
     <SceneFrame
       sceneNumber={AP6_SCENES.nubuat.number}
       sceneLabel={AP6_SCENES.nubuat.label}
@@ -132,7 +134,7 @@ export const Scene03Nubuat: React.FC = () => {
               />
             )}
             {activeClause === 2 && (
-              <MilkBowl size={280} ripplePhase={ripplePhase} glowOpacity={0.62} />
+              <MilkBowl size={280} ripplePhase={ripplePhase} glowOpacity={0} />
             )}
             {activeClause === 3 && (
               <BannerProp
@@ -238,7 +240,7 @@ export const Scene03Nubuat: React.FC = () => {
                 <MilkBowl
                   size={132}
                   ripplePhase={ripplePhase}
-                  glowOpacity={activeClause === 2 ? 0.72 : 0.25}
+                  glowOpacity={0}
                 />
               ),
             },
@@ -359,5 +361,8 @@ export const Scene03Nubuat: React.FC = () => {
         </div>
       )}
     </SceneFrame>
+    <Worker pose="listen" top={1245} height={296} left={402}/>
+    </>
   );
 };
+

@@ -1,3 +1,4 @@
+import { Hejaz } from "./Hejaz";
 import React from "react";
 import {
   AbsoluteFill,
@@ -67,23 +68,7 @@ export const Scene07Waktu: React.FC = () => {
         opacity: fadeIn,
       }}
     >
-      {/* Lingkaran cahaya & bukit gurun lembut full-width */}
-      <svg
-        width={1080}
-        height={1920}
-        viewBox="0 0 1080 1920"
-        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-      >
-        <circle cx={540} cy={980} r={390} fill="#F7E3AC" opacity={0.14 + bowlSpring * 0.16} />
-        <circle cx={540} cy={980} r={250} fill="#F7E3AC" opacity={0.18 + bowlSpring * 0.22} />
-        {/* Bukit jauh */}
-        <path
-          d="M 0 1440 Q 260 1320 560 1390 T 1080 1350 L 1080 1920 L 0 1920 Z"
-          fill="#CBB07E"
-          opacity={0.55}
-        />
-      </svg>
-
+      <Hejaz place="night"/>
       <FullScreenHeader
         sceneNumber={AP6_SCENES.waktu.number}
         sceneLabel={AP6_SCENES.waktu.label}
@@ -158,7 +143,7 @@ export const Scene07Waktu: React.FC = () => {
         </div>
       </FullScreenHeader>
 
-      {/* Mangkuk susu bercahaya di tengah layar */}
+      {/* Mangkuk susu di tengah layar */}
       <div
         style={{
           position: "absolute",
@@ -173,7 +158,7 @@ export const Scene07Waktu: React.FC = () => {
           transform: `scale(${0.86 + bowlSpring * 0.14})`,
         }}
       >
-        <MilkBowl size={390} ripplePhase={ripplePhase} glowOpacity={0.86} />
+        <MilkBowl size={390} ripplePhase={ripplePhase} glowOpacity={0} />
         <div
           dir="rtl"
           style={{
@@ -222,3 +207,4 @@ export const Scene07Waktu: React.FC = () => {
     </AbsoluteFill>
   );
 };
+

@@ -1,3 +1,4 @@
+import { Hejaz } from "./Hejaz";
 import React from "react";
 import {
   AbsoluteFill,
@@ -6,9 +7,8 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { CanonicalCharacter } from "../components/CanonicalCharacter";
-import { Companion2D } from "../components/Companion2D";
-import { DesertHorizon } from "../components/EditorialProps";
+import { Worker } from "./Scene06Bilal";
+
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP6_COLORS,
@@ -21,7 +21,7 @@ import {
 /**
  * Scene 01 — Hook Full Layar (0.00 -> 7.25s, 218 frames):
  * Tanpa kertas lucek & tanpa bingkai kartu!
- * Perbandingan 1× bata (sahabat lain) vs 2× bata (Ammar — menggunakan aset kanonis ammar.svg).
+ * Perbandingan 1× bata (sahabat lain) vs 2× bata (Ammar — model 3D).
  */
 export const Scene01Hook: React.FC = () => {
   const frame = useCurrentFrame();
@@ -32,27 +32,6 @@ export const Scene01Hook: React.FC = () => {
     extrapolateRight: "clamp",
   });
   const titleSpring = spring({ frame, fps, config: AP6_MOTION.springCalm });
-  const ammarEnter = spring({
-    frame: frame - 82,
-    fps,
-    config: AP6_MOTION.springCalm,
-  });
-
-  const walkCycle = frame * 0.16;
-  const runCycle = frame * 0.36;
-
-  const sahabatX = interpolate(frame, [0, 218], [95, 290], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const ammarX = interpolate(frame, [80, 218], [-80, 405], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: AP6_MOTION.easeOut,
-  });
-
-  const blinkSahabat = frame % 95 >= 88 && frame % 95 <= 92 ? 1 : 0;
-
   return (
     <AbsoluteFill
       style={{
@@ -62,25 +41,8 @@ export const Scene01Hook: React.FC = () => {
         opacity: fadeIn,
       }}
     >
-      {/* Lapisan horizon atas & bawah full-bleed */}
-      <div style={{ position: "absolute", top: 680, left: 0, right: 0 }}>
-        <DesertHorizon scrollX={frame * 1.4} height={260} />
-      </div>
-      <div style={{ position: "absolute", bottom: 330, left: 0, right: 0 }}>
-        <DesertHorizon scrollX={frame * 4.0} height={240} />
-      </div>
-      {/* Tanah bawah penuh sampai tepi */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: 332,
-          backgroundColor: "#D7BF94",
-        }}
-      />
-
+      <Hejaz place="upper"/>
+      <Hejaz place="lower"/>
       {/* Garis pembagi editorial tipis di antara 2 jalur */}
       <div
         style={{
@@ -125,7 +87,7 @@ export const Scene01Hook: React.FC = () => {
               textTransform: "uppercase",
             }}
           >
-            Kisah Sahabat · Seri 2D
+            Kisah Sahabat
           </div>
 
           <h1
@@ -194,28 +156,12 @@ export const Scene01Hook: React.FC = () => {
         )}
       </svg>
 
+      <Worker pose="walk" top={526} height={400} />
+      {/* ── Jalur 2 (Bawah): Ammar (model 3D) berlari membawa 2 bata ── */}
       <div
         style={{
           position: "absolute",
-          top: 560,
-          left: 0,
-          transform: `translateX(${sahabatX}px)`,
-        }}
-      >
-        <Companion2D
-          role="sahabat"
-          pose="walk-1brick"
-          cycleRad={walkCycle}
-          blink={blinkSahabat}
-          width={265}
-        />
-      </div>
-
-      {/* ── Jalur 2 (Bawah): Ammar (kanonis ammar.svg!) berlari membawa 2 bata ── */}
-      <div
-        style={{
-          position: "absolute",
-          top: 978,
+          top: 956,
           left: 78,
           padding: "12px 24px",
           borderRadius: 14,
@@ -263,81 +209,7 @@ export const Scene01Hook: React.FC = () => {
         )}
       </svg>
 
-      {/* Garis kecepatan lari */}
-      {frame >= 86 && (
-        <svg
-          width={260}
-          height={140}
-          viewBox="0 0 260 140"
-          style={{
-            position: "absolute",
-            top: 1265,
-            left: Math.max(0, ammarX - 180),
-            pointerEvents: "none",
-          }}
-        >
-          {[22, 62, 102].map((ly, idx) => {
-            const shift = (frame * 14 + idx * 35) % 80;
-            return (
-              <line
-                key={ly}
-                x1={10 + shift * 0.5}
-                y1={ly}
-                x2={135 + (idx % 2) * 35}
-                y2={ly}
-                stroke={AP6_COLORS.clay}
-                strokeWidth={4}
-                strokeLinecap="round"
-                opacity={0.48 - idx * 0.08}
-              />
-            );
-          })}
-        </svg>
-      )}
-
-      {/* Karakter kanonis Ammar bin Yasir + 2 bata di depan */}
-      <div
-        style={{
-          position: "absolute",
-          top: 1052,
-          left: 0,
-          opacity: interpolate(frame, [70, 92], [0.15, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          }),
-          transform: `translateX(${ammarX}px) translateY(${(1 - ammarEnter) * 16}px)`,
-        }}
-      >
-        <div style={{ position: "relative" }}>
-          <CanonicalCharacter
-            id="ammar"
-            height={480}
-            flipX={-1}
-            tiltDeg={7 + Math.sin(runCycle) * 2.5}
-            bobY={-Math.abs(Math.sin(runCycle)) * 16}
-            scaleY={1 + Math.sin(runCycle * 2) * 0.025}
-          />
-          {/* Dua bata tanah liat yang dibawa Ammar */}
-          <svg
-            width={118}
-            height={78}
-            viewBox="0 0 118 78"
-            style={{
-              position: "absolute",
-              right: -26,
-              top: 205 - Math.abs(Math.sin(runCycle)) * 12,
-              overflow: "visible",
-            }}
-          >
-            <g transform="rotate(-4 59 39)">
-              <rect x={8} y={36} width={96} height={32} rx={4} fill={AP6_COLORS.clay} stroke={AP6_COLORS.text} strokeWidth={3} />
-              <rect x={14} y={41} width={84} height={8} rx={2} fill="#CC8459" opacity={0.75} />
-              <rect x={12} y={4} width={96} height={32} rx={4} fill={AP6_COLORS.clay} stroke={AP6_COLORS.text} strokeWidth={3} />
-              <rect x={18} y={9} width={84} height={8} rx={2} fill="#CC8459" opacity={0.75} />
-            </g>
-          </svg>
-        </div>
-      </div>
+      <Worker pose="run" top={1061} height={462} />
     </AbsoluteFill>
   );
 };

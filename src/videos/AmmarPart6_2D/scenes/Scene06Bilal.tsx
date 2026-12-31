@@ -6,10 +6,6 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import {
-  ArticulatedCanonicalSVG,
-  FlexibleSpear,
-} from "../components/ArticulatedCanonicalSVG";
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP6_COLORS,
@@ -20,19 +16,429 @@ import {
   AP6_SCENES,
 } from "../theme";
 
-/**
- * Scene 06 — Bersama Bilal & Kaum Anshar Full Layar (63.30 -> 71.00s, 231 frames).
- *
- * Fitur sinematik sesuai permintaan:
- * - Bilal & Ammar membawa pedang Arab fleksibel & menerjang Umayyah bin Khalaf (tanpa gore)
- * - 4 Sudut Kamera Dinamis:
- *   1. Shot 1 (0–58f): Sudut Lebar / Belakang-Samping (mendekat)
- *   2. Shot 2 (58–108f): Sudut Atas / Top-Down Taktis (pengepungan Bilal, Ammar & Anshar)
- *   3. Shot 3 (108–162f): Front Close-Up Zoom (zoom-in tusukan pedang & kilatan benturan)
- *   4. Shot 4 (162–231f): Pull-Back Hero (Umayyah tumbang, Bilal & Ammar menurunkan pedang)
- * - Sorban bergerak tertiup angin (`turbanWaveDeg`)
- * - Pedang & tombak fleksibel melengkung mengikuti inersia (`weaponFlex`)
- */
+// Deterministic world-space mesh renderer. Coordinates in metres, Y up.
+// A depth buffer keeps limbs, blades and garments correctly occluded on CPU runners.
+type V = [number,number,number];
+const add=(a:V,b:V):V=>[a[0]+b[0],a[1]+b[1],a[2]+b[2]];
+const mul=(a:V,k:number):V=>[a[0]*k,a[1]*k,a[2]*k];
+const sub=(a:V,b:V)=>add(a,mul(b,-1));
+const mix=(a:V,b:V,t:number)=>add(a,mul(sub(b,a),t));
+const dot=(a:V,b:V)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a:V,b:V):V=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+const unit=(a:V)=>mul(a,1/Math.max(.00001,Math.hypot(...a)));
+const {sin,cos,PI,sqrt,min,max}=Math;
+const up:V=[0,1,0], side:V=[0,0,1];
+function joint(a:V,b:V,bend:V,len:number){
+  const d=sub(b,a),axis=unit(d);
+  const pole=unit(sub(bend,mul(axis,dot(axis,bend))));
+  return add(mix(a,b,.5),mul(pole,sqrt(max(0,len*len-dot(d,d)*.25))));
+}
+type Pose = "walk"|"run"|"build"|"listen";
+function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
+  const smooth=(a:number,b:number,t=f)=>{
+    const x=max(0,min(1,(t-a)/(b-a)));return x*x*(3-2*x);
+  };
+  const run=pose==="run", build=pose==="build", listen=pose==="listen";
+  const scale=h/2.16;
+  const overhead=f>=58&&f<108, action=f>=108&&f<162;
+  const out=smooth(162,227);
+  const yaw=f<58?-.32+.23*smooth(0,60):overhead?-.16+.33*smooth(58,108):action?.31-.4*smooth(108,160):-.13-.32*out;
+  const pitch=f<58?.135+.08*smooth(0,58):overhead?1.11+.21*smooth(58,108):action?.09+.18*smooth(121,162):.28+.16*out;
+  const target:V=[0,overhead?.56:action?1.03-.34*smooth(133,162):.86-.24*smooth(160,207),0];
+  const z:V=[sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)];
+  const x:V=[cos(yaw),0,-sin(yaw)],y=cross(z,x);
+  const dist=6.6;
+  const width=f<58?5.48-1.13*smooth(0,58):overhead?4.8-.82*smooth(58,108):action?4.13-.69*smooth(108,134)+.32*smooth(138,162):3.85+.94*out;
+  const focal=w*dist/width;
+  function project(point:V):V{
+    if(pose)return [scale*(point[0]-.19*point[2]),h*.943-scale*(point[1]-.127*point[2]),.5+.1*point[2]+.019*point[0]+.013*point[1]];
+    const d=sub(point,target),inv=1/(dist-dot(d,z));
+    return [w*.5+dot(d,x)*focal*inv,h*.493-dot(d,y)*focal*inv,inv];
+  }
+  const depth=new Float32Array(w*h);
+  const rgba=new Uint32Array(pixels.buffer,pixels.byteOffset,w*h);
+  function color(rgb:number,k=1){
+    return (255<<24)|(min(255,(rgb&255)*k)<<16)|(min(255,((rgb>>8)&255)*k)<<8)|min(255,(rgb>>16)*k);
+  }
+  const horizon=h*.493-focal*Math.tan(pitch);
+  if(!pose){
+  for(let i=0;i<h;i++){
+    const a=smooth(0,max(1,horizon),i),b=smooth(horizon,h,i);
+    const sky=(154+91*a)<<16|(194+23*a)<<8|(193-14*a);
+    if(i<horizon){
+      for(let u=0;u<w;u+=2){
+        const q=u/w+yaw*.86+f*.0004+.33*Math.floor((horizon-i)/(.24*w));
+        const band=(horizon-i)/w;
+        const cloud=sin(q*9+band*26)+.55*cos(q*29-band*35)+.24*sin(q*63);
+        const edge=.024*cloud+.007*sin(102*q);
+        const v=band%.24+.013*sin(q*7);
+        if(v>.068&&v<.084+edge)rgba[i*w+u]=rgba[i*w+u+1]=color(0xffedcf,.95+.035*cloud);
+        else rgba[i*w+u]=rgba[i*w+u+1]=color(sky);
+      }
+      continue;
+    }
+    rgba.fill(i<horizon?color(sky):color(0xeac492,1.05-.13*b),i*w,(i+1)*w);
+  }
+  // Layered sandstone ridges in the distance.
+  for(let i=0;i<w;i++){
+    const q=i/w+yaw*1.35;
+    for(let j=0;j<3;j++){
+      const top=horizon+w*(-.086+.026*j+.054*sin(q*8+j)+.021*cos(q*27+j)+.009*sin(q*63));
+      for(let r=max(0,Math.floor(top));r<min(h,horizon+w*(.007+.014*j));r++)
+        rgba[r*w+i]=color([0xc49985,0x986c5c,0xd5a377][j]);
+    }
+  }
+  }
+  function triangle(a:V,b:V,c:V,ink:number){
+    const bx=b[0]-a[0],by=b[1]-a[1],cx=c[0]-a[0],cy=c[1]-a[1],det=bx*cy-by*cx;
+    if(Math.abs(det)<.001)return;
+    const left=max(0,Math.ceil(min(a[0],b[0],c[0]))),right=min(w-1,Math.floor(max(a[0],b[0],c[0])));
+    const bottom=min(h-1,Math.floor(max(a[1],b[1],c[1])));
+    for(let r=max(0,Math.ceil(min(a[1],b[1],c[1])));r<=bottom;r++){
+      const dy=r-a[1];
+      for(let i=left;i<=right;i++){
+        const dx=i-a[0],u=(dx*cy-dy*cx)/det,v=(dy*bx-dx*by)/det;
+        if(u<-.00001||v<-.00001||u+v>1.00001)continue;
+        const d=a[2]+(b[2]-a[2])*u+(c[2]-a[2])*v,idx=r*w+i;
+        if(d>depth[idx]){depth[idx]=d;rgba[idx]=ink;}
+      }
+    }
+  }
+  const light=unit([-.6,1,.45]);
+  // The camera occupies the off-screen listener's eyeline. Only the actor
+  // pivots after releasing the clay blocks. The masonry stays in world space.
+  const turn=listen?1:build?smooth(112,146):0;
+  const axisX=listen?1.01:1.761;
+  const facing=Math.atan2(1,.19);
+  let actorYaw=turn*facing;
+  const pivot=axisX;
+  function rotateVertex(v:V):V {
+    const dx=v[0]-pivot;
+    return [pivot+dx*cos(actorYaw)-v[2]*sin(actorYaw),v[1],dx*sin(actorYaw)+v[2]*cos(actorYaw)];
+  }
+  let cast=false;
+  function face(a:V,b:V,c:V,base:number){
+    if(actorYaw){a=rotateVertex(a);b=rotateVertex(b);c=rotateVertex(c)}
+    const normal=unit(cross(sub(b,a),sub(c,a)));
+    const sun=dot(normal,light);
+    const shade=.79+.32*sun+.11*normal[1]+.09*(1-Math.abs(dot(normal,z)));
+    triangle(project(a),project(b),project(c),color(base,shade));
+    if(cast){
+      const ground=(p:V)=>project([p[0]+p[1]*.48,.002,p[2]-p[1]*.32]);
+      triangle(ground(a),ground(b),ground(c),color(0xbc916c));
+    }
+  }
+  // Lathed elliptical sections with optional longitudinal fabric pleats.
+  function shape(a:V,b:V,rings:number[][],base:number,ratio=1,n=12,fold=0,ref:V=side){
+    const axis=unit(sub(b,a)),u=unit(cross(axis,Math.abs(dot(axis,ref))>.995?up:ref)),v=cross(axis,u);
+    let prev:V[]=[];
+    for(const [t,r] of rings){
+      const mid=mix(a,b,t),pts:V[]=[];
+      for(let i=0;i<n;i++){
+        const theta=2*PI*i/n,rad=r*(1+(i%2)*fold);
+        pts.push(add(mid,add(mul(u,rad*cos(theta)),mul(v,ratio*rad*sin(theta)))));
+      }
+      if(prev.length)for(let i=0;i<n;i++){
+        const j=(i+1)%n;
+        face(prev[i],prev[j],pts[j],base);face(prev[i],pts[j],pts[i],base);
+      }
+      prev=pts;
+    }
+  }
+  const tube=(a:V,b:V,r:number,s:number,c:number,k=1,n=12,fold=0)=>shape(a,b,[[0,0],[0,r],[1,s],[1,0]],c,k,n,fold);
+  const oval=(p:V,r:number,ry:number,rz:number,c:number,axis:V=up,n=12)=>shape(add(p,mul(axis,-ry)),add(p,mul(axis,ry)),[[0,0],[.12,r*.65],[.31,r*.93],[.54,r],[.79,r*.83],[.94,r*.5],[1,0]],c,rz/r,n);
+  if(!pose)for(let i=1;i<270;i++){
+    const px=sin(i*i*71.394)*4.4,pz=cos(i*i*23.762)*3.35-.55;
+    const r=.006+.021*(.5+.5*sin(i*12));
+    const pos:V=[px,.001,pz];
+    if(project(pos)[1]<horizon+.14*w)continue;
+    triangle(project(add(pos,[-2*r,0,0])),project(add(pos,[r,0,-r])),project(add(pos,[r,0,r])),color(i%2?0xcda579:0xf4d7aa));
+  }
+  if(!pose){
+    // Cloth shelters in world space, behind the fighting area.
+    for(let i=-6;i<=6;i++){
+      const px=i*2.69+.41*sin(i*36),pz=-8-.62*cos(i*8);
+      const pt=(u:number,v:number,d=0):V=>[px+u,v,pz+d];
+      const a=pt(-1,0),b=pt(-.54,.85),c=pt(.08,0),d=pt(.42,.85,-.42),e=pt(1.05,0,-.42);
+      face(a,b,c,0x9b684d);face(b,c,d,0x775246);face(c,d,e,0x775246);
+      face(pt(-.79,0,.022),pt(-.54,.73,.022),pt(-.24,0,.022),0x493534);
+      tube(pt(-.54,0,.042),pt(-.54,.95,.042),.018,.014,0x50382e);
+    }
+  }
+  // Transparent, feathered contact shadows for the orthographic shots.
+  // The shadow is in the ground plane, even as the foot rises.
+  function shadeGround(cx:number,cy:number,rx:number,ry:number,alpha:number,skew=0){
+    if(!pose)return;
+    for(let row=max(0,Math.floor(cy-ry));row<=min(h-1,cy+ry);row++){
+      const dy=(row-cy)/ry;
+      for(let col=max(0,Math.floor(cx-rx));col<=min(w-1,cx+rx);col++){
+        const dx=(col-cx)/rx-dy*skew;
+        const a=max(0,1-dx*dx-dy*dy);
+        if(a<=0)continue;
+        const idx=row*w+col;
+        if(depth[idx]>0)continue;
+        const prev=rgba[idx]>>>24;
+        const opacity=prev+(255-prev)*a*a*alpha;
+        rgba[idx]=(Math.round(opacity)<<24)|0x18253e;
+      }
+    }
+  }
+  // Distinct palettes for Bilal, Ammar, Umayyah and surrounding companions.
+  const palettes=[
+    [0x663c2e,0xb37244,0x933c27,0x462822,0xe9ad61],
+    [0xb87950,0xffedcd,0x126363,0xfff4d9,0xd9a650],
+    [0x996044,0x65424a,0x422832,0x803e47,0xd5a052],
+    [0x996044,0xb69a76,0x426965,0xe0c39b,0xb69c68]
+  ];
+  function actor(id:number,sign:number,offset=0,extraZ=0){
+    const [skin,cloth,scarf,wrap,gold]=palettes[id],center=id===2,extra=id===3;
+    const t=f-(id===1?4:0);
+    const step=(a:number,b:number)=>smooth(a,b,t);
+    const strike=pose?0:step(109,133)-step(139,162);
+    const fall=center?smooth(136,177):0, buckle=center?smooth(132,161):0;
+    const sway=.012*sin(.12*t+id);
+    // Each swing has a world-space heel strike. The supporting foot stays fixed.
+    const steps=listen?0:build?4:run?9:10;
+    const period=build?16:run?14:21;
+    const stride=build?.283:run?.281:.302;
+    const startX=listen?1.01:build?.629:run?.69:.62;
+    const phase=max(0,min(steps,(f-(run?82:0))/period));
+    const bend=build?smooth(64,101)-smooth(118,158):0;
+    const release=build?smooth(103,128):0;
+    const nod=listen?smooth(145,220):build?smooth(150,211):0;
+    // Pivot one foot at a time. Solve the planted ankle back into hip space
+    // so that turning the torso cannot drag the supporting sandal.
+    const pivotPhase=(k:number)=>build?(k===1?smooth(112,128):smooth(130,146)):listen?1:0;
+    const foot=(k:number):V=>{
+      if(pose){
+        let px=startX-k*.092,lift=0;
+        for(let i=k===1?0:1;i<steps;i+=2){
+          const p=smooth(.045,.955,phase-i);
+          const targetX=startX+(i+1)*stride+(i===steps-1?.075:i===steps-2?stride-.09:stride*.48);
+          px+=(targetX-px)*p;
+          lift+=(run?.156:.087)*sin(PI*p)*(1+.18*cos(PI*p));
+        }
+        const u=pivotPhase(k);
+        if(build && f>=112){
+          const d=px-axisX,z=.115*k;
+          const dx=d*(1-u)+u*(-k*.129*sin(facing)-k*.024*cos(facing));
+          const dz=z*(1-u)+u*(k*.129*cos(facing)-k*.024*sin(facing));
+          return [axisX+dx*cos(actorYaw)+dz*sin(actorYaw),.085+.067*sin(PI*u),dz*cos(actorYaw)-dx*sin(actorYaw)];
+        }
+        if(listen)return [startX-k*.027,.085,.129*k];
+        return [px,.085+lift,.115*k];
+      }
+      if(extra)return [offset+sign*k*.13,.085,extraZ+k*.11];
+      if(center)return [k*.13-.25*buckle,.085,k*.128];
+      const start=k===1?4:30;
+      const gait=step(start,start+23),lunge=step(108,128),recover=step(168,193);
+      const travel=k===1?.804*gait+.316*lunge-.16*recover:.469*gait;
+      const lift=.103*sin(PI*gait)+(k===1?.102*sin(PI*lunge)+.08*sin(PI*recover):0);
+      return [sign*(-2.06-k*.085+travel),.085+lift,k*.14+(id===1?-.08:.04)];
+    };
+    const front=foot(1),rear=foot(-1);
+    const pelvis=mix(front,rear,.5);
+    const span=Math.abs(front[0]-rear[0])*.5;
+    pelvis[1]=.085+sqrt(max(.3,.866**2-span**2))-.018-.064*strike+sway+.057*(front[1]+rear[1]-.17);
+    if(center){
+      pelvis[0]=-.095*buckle-.075*fall;
+      pelvis[1]=.92-.51*buckle-.235*fall;
+    }else if(!extra)pelvis[0]+=sign*.053*strike;
+    if(pose){
+      const rest=smooth(steps-.85,steps,phase);
+      const swayY=.003*sin(f*.076)+.0015*sin(f*.108);
+      const transfer=build?.037*(sin(PI*smooth(107,129))-sin(PI*smooth(129,151))):0;
+      const wave=sin(PI*phase);
+      const settled=listen?1:build?smooth(148,170):rest;
+      pelvis[0]=startX+stride*phase+.025*bend+(run?.028:.012)*sin(2*PI*phase)*(1-rest);
+      pelvis[1]=.893+.038*settled+swayY+(run?.047:.026)*wave*wave-.143*bend-.013*Math.abs(transfer)/.037;
+      pelvis[2]=-(run?.031:.044)*wave-transfer+.009*settled*sin(.052*f);
+      for(const a of [front,rear]){
+        const dx=pelvis[0]-a[0],dz=pelvis[2]+(a===front?.095:-.095)-a[2];
+        pelvis[1]=min(pelvis[1],a[1]+sqrt(max(.3,.864*.864-dx*dx-dz*dz)));
+      }
+      const p=project(rotateVertex([pelvis[0],0,pelvis[2]]));
+      shadeGround(p[0]+scale*.13,p[1]-scale*.008,scale*.63,scale*.063,.29,.14);
+      shadeGround(p[0]+scale*.07,p[1],scale*.42,scale*.045,.23);
+      if(build){
+        const b=project([axisX+.9,0,0]);
+        shadeGround(b[0],b[1],scale*.64,scale*.052,.48);
+      }
+    }
+    const lean=pose?(listen?.04+.024*nod:build?.093+.46*bend-.068*nod:run?.167:.075)+.014*sin(.14*f):center?-.18*smooth(130,141)+1.72*fall:extra?.04:.07+.215*strike+.04*sin(t*.09);
+    const spine:V=[sign*sin(lean),cos(lean),0],ahead:V=[sign*cos(lean),-sin(lean),0];
+    const at=(dy:number,dx=0,dz=0)=>add(pelvis,add(mul(spine,dy),add(mul(ahead,dx),mul(side,dz))));
+    for(const k of [-1,1]){
+      const ankle=k===1?front:rear,hip=add(pelvis,[0,0,k*.095]);
+      if(center) ankle[0]-=.61*fall;
+      const knee=joint(hip,ankle,[sign,0,k*.11],.435);
+      if(center){knee[1]=max(.095,knee[1]);knee[0]=knee[0]*(1-fall)-.54*fall;knee[1]=knee[1]*(1-fall)+.105*fall;}
+      tube(hip,knee,.102,.082,cloth);
+      oval(knee,.084,.09,.084,cloth);
+      tube(knee,ankle,.076,.046,0x976441);
+      tube(knee,mix(knee,ankle,.64),.085,.064,cloth);
+      tube(mix(knee,ankle,.59),mix(knee,ankle,.66),.068,.069,scarf);
+      // Bevelled leather outsole, broad flat underside at world Y=0.
+      const lift=max(0,ankle[1]-.085);
+      const u=pivotPhase(k);
+      const yawOffset=facing*u-actorYaw+k*.075;
+      const swing=phase-Math.floor(phase);
+      const roll=pose&&!turn?lift*1.78*cos(PI*swing):0;
+      const solePoint=(dx:number,dy:number,dz:number):V=>{
+        const x=dx*cos(roll)+dy*sin(roll);
+        return add(ankle,[sign*(x*cos(yawOffset)-dz*sin(yawOffset)),dy*cos(roll)-dx*sin(roll),x*sin(yawOffset)+dz*cos(yawOffset)]);
+      };
+      const outline=[[-.078,-.036],[-.062,-.058],[.034,-.054],[.113,-.065],[.16,-.049],[.181,-.021],[.181,.027],[.153,.057],[.102,.065],[.018,.052],[-.06,.056],[-.078,.035]];
+      const lower=outline.map(([x,z])=>solePoint(x,-.085,z));
+      const upper=outline.map(([x,z])=>solePoint(x,-.058,z));
+      const ground=rotateVertex(solePoint(.049,0,0));
+      const floor=project([ground[0],0,ground[2]]);
+      const footprint=.22-.09*u;
+      shadeGround(floor[0],floor[1],scale*(footprint+.07+lift),scale*(.036+.017*u+lift*.12),.64*Math.exp(-lift*12));
+      shadeGround(floor[0],floor[1]+scale*.004,scale*footprint,scale*(.021+.014*u),.92*Math.exp(-lift*32));
+      for(let n=0;n<outline.length;n++){
+        const m=(n+1)%outline.length;
+        face(lower[n],upper[n],upper[m],0x48291e);
+        face(lower[n],upper[m],lower[m],0x48291e);
+        face(upper[n],solePoint(.04,-.058,0),upper[m],0x875133);
+        face(lower[n],lower[m],solePoint(.04,-.085,0),0x41281b);
+      }
+      tube(solePoint(-.025,-.017,0),solePoint(.132,-.028,0),.045,.026,skin,1.35,12,0,[0,1,0]);
+      tube(solePoint(.036,-.018,0),solePoint(.077,-.024,0),.047,.041,0x623721,1.36,14,0,[0,1,0]);
+      tube(solePoint(0,.002,0),solePoint(0,.029,0),.054,.052,0x59321e);
+      for(const side of [-1,1])tube(solePoint(-.016,.019,side*.043),solePoint(-.051,-.063,side*.051),.013,.012,0x532c19);
+      if(!pose)oval([ground[0],.001,ground[2]],.151,.001,.077,0x905b40);
+      // Robe panels follow the actual knee, leaving shins and sandals visible.
+      tube(mix(hip,knee,.99),hip,.137,.141,cloth,1.02,16,.055);
+    }
+    shape(at(-.23),at(.55),[[0,0],[0,.194],[.28,.166],[.48,.144],[.85,.18],[.96,.14],[1,0]],cloth,1.33,24,.05);
+    tube(at(.06),at(.135),.173,.164,0x523125,1.34);
+    tube(at(.087),at(.105),.175,.172,gold,1.35);
+    tube(at(.42),at(.63),.095,.092,skin);
+    // Layered shoulder mantle and wind-driven trailing cloth.
+    tube(at(.426),at(.533),.196,.147,scarf,1.37);
+    const wave=(run?.07:0)+.045*sin(.17*t+id)+strike*.11;
+    let tail=at(.5,-.13,-.065);
+    for(let j=1;j<=6;j++){
+      const next=at(.5-.113*j,-.192-(.025+wave*.34)*j+.025*sin(.2*t-j),-.065);
+      next[1]=max(.03,next[1]);
+      tube(tail,next,.039,.042,scarf,3.3,8);tail=next;
+    }
+    tube(at(.47,.084,.18),at(.30,.193,.055),.055,.054,scarf,1.34);
+    tube(at(.30,.193,.055),at(.135,.154,-.094),.054,.046,scarf,1.34);
+    const neck=at(.56);
+    // Hold the speaker at eye level, with a small acknowledging nod.
+    const look=listen?lean-.035-.095*sin(PI*nod)-.025*sin(f*.048):build?turn*(lean-.04)-.08*bend-.095*sin(PI*nod):0;
+    const headAt=(dy:number,dx=0,dz=0)=>add(neck,add(mul(spine,(dy-.56)*cos(look)+dx*sin(look)),add(mul(ahead,dx*cos(look)-(dy-.56)*sin(look)),mul(side,dz))));
+    if(build)actorYaw=facing*(smooth(112,146)+.075*sin(PI*smooth(112,146)));
+    const head=headAt(.689,.022);
+    oval(head,.147,.184,.139,skin,spine);
+    oval(headAt(.61,.075),.123,id===0?.161:.127,.129,0x33221f,spine);
+    oval(headAt(.681,.164),.029,.043,.026,skin,spine);
+    for(const k of [-1,1]){
+      oval(headAt(.693,.01,k*.135),.026,.038,.022,skin,spine);
+      const blink=turn*(sin(PI*smooth(94,101))+sin(PI*smooth(268,275)));
+      oval(headAt(.716,.157,k*.053),.012,.012-.010*blink,.014,0x291c19,spine);
+      tube(headAt(.745,.144,k*.079),headAt(.742,.16,k*.035),.008,.007,0x39241c);
+    }
+    oval(headAt(.826),.194,.115,.182,wrap,spine,18);
+    for(let j=0;j<3;j++){
+      const tilt=unit(add(spine,mul(ahead,j===1?.17:-.12)));
+      oval(headAt(.779+.036*j),.19-.008*j,.048,.183-.007*j,j===1&&id!==1?scarf:wrap,tilt,20);
+    }
+    tube(headAt(.795),headAt(.812),.191,.191,id===1?scarf:gold,.99,20);
+    actorYaw=0;
+    const stop=startX+steps*stride;
+    const rest:V=[stop+.72,.732,0];
+    const payload=mix(add(pelvis,[.454+.025*sin(phase*PI),.196,0]),rest,build?smooth(64,101):0);
+    // Solid chamfered clay blocks, bottom face rests on the palm plane.
+    function block(p:V,base:number){
+      const ring:V[]=[[-.187,0,-.116],[.187,0,-.116],[.2,0,-.102],[.2,0,.102],[.187,0,.116],[-.187,0,.116],[-.2,0,.102],[-.2,0,-.102]];
+      const lo=ring.map(v=>add(p,v)),hi=ring.map(v=>add(p,[.993*v[0],.116,.993*v[2]]));
+      for(let i=0;i<8;i++){
+        const j=(i+1)%8;
+        face(lo[i],hi[i],hi[j],base);face(lo[i],hi[j],lo[j],base);
+        face(hi[i],add(p,[0,.116,0]),hi[j],0xe19158);
+      }
+    }
+    if(build)for(let row=0;row<6;row++)for(let col=0;col<2;col++)
+      block(add(rest,[.405*col,(row-6)*.122,-.015]),row%2?0xbb6741:0xc67349);
+    if(pose&&!listen)for(let i=0;i<(id===1?2:1);i++)block(add(payload,[0,.122*i,0]),i?0xe7854c:0xb85b2f);
+    for(const k of [-1,1]){
+      actorYaw=turn*facing;
+      const shoulder=at(.429,0,k*.202);
+      let hand=at(-.068,.22,k*.245);
+      if(!center&&!extra){
+        const walk=(front[1]-rear[1])*1.4;
+        hand=k===1?at(.22+.19*strike,.33+.09*strike+walk*.32,.149-.19*strike)
+          :at(.07+.14*strike,.265-.51*strike-walk,-.27);
+      }
+      if(center){
+        hand=at(.01+.27*smooth(117,139)-.29*fall,.23-.18*buckle,k*.25);
+        hand[1]=max(.075,hand[1]);
+      }
+      if(extra&&k===1)hand=at(.24,.26,.22);
+      if(pose){
+        const relaxed=at(-.108,.138+.035*sin(.07*f+k),k*.244);
+        hand=listen?(k===1?mix(relaxed,at(.269,.187,.122),smooth(72,130)):relaxed)
+          :mix(add(payload,[k*.048,-.032,k*.131]),relaxed,release);
+        if(build)hand[2]+=k*.098*sin(PI*release);
+        if(k===1&&(listen||build))hand=mix(hand,at(.325,.203,-.047),listen?smooth(31,82):smooth(146,187));
+      }
+      const elbow=joint(shoulder,hand,[-sign,-1,k*.36],.302);
+      elbow[1]=max(.092,elbow[1]);
+      oval(shoulder,.105,.118,.105,cloth);
+      tube(shoulder,elbow,.111,.09,cloth);
+      oval(elbow,.088,.092,.09,cloth);
+      tube(elbow,hand,.073,.047,skin);
+      tube(elbow,mix(elbow,hand,.65),.095,.077,cloth);
+      tube(mix(elbow,hand,.59),mix(elbow,hand,.69),.081,.078,scarf);
+      oval(hand,.061,.071,.059,skin);
+      if(pose){
+        if(!listen&&release<1){
+          const finger=add(hand,[.065,.068*(1-release),-.005*k]);
+          tube(hand,finger,.032,.021,skin);
+          oval(finger,.022,.024,.022,skin);
+        }
+        continue;
+      }
+      if(k!==1||center)continue;
+      if(extra){
+        tube(add(hand,[0,-1,0]),add(hand,[.08,.97,0]),.014,.014,0x61432d);
+        tube(add(hand,[.08,.97,0]),add(hand,[.09,1.15,0]),.041,.001,0x677370);continue;
+      }
+      const angle=.84+.19*step(60,107)-1.02*strike-1.48*step(138,157)+.034*sin(t*.17);
+      const dir:V=[sign*cos(angle),sin(angle),-.065],guard:V=[-sign*sin(angle),cos(angle),0];
+      const tip=(d:number)=>add(hand,mul(dir,d));
+      tube(tip(-.135),tip(.096),.021,.019,0x513124);
+      oval(tip(-.13),.031,.032,.03,gold);
+      tube(add(tip(.095),mul(guard,-.095)),add(tip(.095),mul(guard,.095)),.018,.018,gold);
+      const length=.61;
+      shape(tip(.11),tip(length),[[0,0],[0,.033],[.81,.024],[1,0]],0xd6e4e3,.31,4,0,side);
+    }
+  }
+  if(pose){
+    actor(pose==="walk"?3:1,1);
+    return;
+  }
+  cast=true;
+  if(overhead)for(const k of [-1,1])for(const j of [-1,1])actor(3,k,-k*.59,j*1.62);
+  actor(0,1);actor(1,-1);actor(2,1);
+}
+
+export const Worker: React.FC<{pose:Pose;top:number;height:number;left?:number}> = ({pose,top,height,left=0})=>{
+  const f=useCurrentFrame();
+  const canvas=React.useRef<HTMLCanvasElement>(null);
+  React.useLayoutEffect(()=>{
+    const ctx=canvas.current?.getContext("2d");
+    if(!ctx)throw new Error("Worker canvas unavailable");
+    const image=ctx.createImageData(1620,height*1.5);
+    paint(image.data,1620,height*1.5,f,pose);
+    ctx.putImageData(image,0,0);
+  },[f,pose,height]);
+  return <canvas ref={canvas} width={1620} height={height*1.5}
+    style={{position:"absolute",top,left,width:1080,height,opacity:pose==="run"?Math.max(0,Math.min(1,(f-73)/9)):1}}/>;
+};
 export const Scene06Bilal: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -43,543 +449,21 @@ export const Scene06Bilal: React.FC = () => {
   });
   const headerSpring = spring({ frame, fps, config: AP6_MOTION.springCalm });
 
-  // Transisi 4 shot kamera
-  const isTopDown = frame >= 58 && frame < 108;
-  const topDownProgress = interpolate(frame, [58, 108], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
 
-  // Gerak kamera (zoom + pan) untuk sudut belakang/depan/tarik
-  const camZoom =
-    frame < 58
-      ? interpolate(frame, [0, 58], [1.0, 1.08], { easing: AP6_MOTION.easeInOut })
-      : frame < 108
-        ? 1.0
-        : frame < 162
-          ? interpolate(frame, [108, 128, 162], [1.08, 1.24, 1.28], {
-              easing: AP6_MOTION.easeOut,
-            })
-          : interpolate(frame, [162, 231], [1.24, 1.0], {
-              easing: AP6_MOTION.easeInOut,
-            });
+  const canvas = React.useRef<HTMLCanvasElement>(null);
+  React.useLayoutEffect(() => {
+    const ctx = canvas.current?.getContext("2d");
+    if (!ctx) throw new Error("Missing 2D canvas for Battle of Badr");
+    const image = ctx.createImageData(1080,1920);
+    paint(image.data,1080,1920,frame);
+    ctx.putImageData(image,0,0);
+  }, [frame]);
 
-  const camPanX =
-    frame < 58 ? interpolate(frame, [0, 58], [-12, 0], { easing: AP6_MOTION.easeInOut }) : 0;
-
-  const camPanY =
-    frame < 58
-      ? interpolate(frame, [0, 58], [22, 0])
-      : frame < 162
-        ? interpolate(frame, [108, 130], [0, -14], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          })
-        : interpolate(frame, [162, 231], [-14, 0]);
-
-  // Fase serangan / tusukan pedang (puncak tepat pada Shot 3: ~126–150f)
-  const lunge =
-    frame < 58
-      ? interpolate(frame, [0, 58], [0, 0.25], { easing: AP6_MOTION.easeOut })
-      : frame < 162
-        ? interpolate(frame, [108, 130, 152], [0.25, 1.0, 0.88], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-            easing: AP6_MOTION.easeOut,
-          })
-        : interpolate(frame, [162, 200], [0.88, 0.12], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          });
-
-  const impactBurst = interpolate(frame, [126, 135, 160], [0, 1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-  const shakeX = impactBurst > 0.05 ? Math.sin(frame * 3.4) * impactBurst * 8 : 0;
-  const shakeY = impactBurst > 0.05 ? Math.cos(frame * 2.9) * impactBurst * 4 : 0;
-
-  // Gerak jatuh Umayyah sesudah tusukan (mulai 132f)
-  const umayyahFall = interpolate(frame, [132, 182], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: AP6_MOTION.easeInOut,
-  });
-
-  // Gerak angin konstan + dorongan aksi pada sorban
-  const windBase = Math.sin(frame * 0.25) * 12 + Math.sin(frame * 0.12) * 5;
-  const bilalTurban = windBase - lunge * 16;
-  const ammarTurban = -windBase + lunge * 14;
-  const umayyahTurban = windBase + umayyahFall * 22;
-
-  // Kelenturan pedang & tombak saat ayunan cepat
-  const swordFlex =
-    frame >= 112 && frame <= 156
-      ? interpolate(frame, [112, 128, 140, 156], [-0.45, 0.9, -0.45, 0.08])
-      : Math.sin(frame * 0.16) * 0.14;
-  const swingArc = interpolate(frame, [114, 132, 150], [0, 1, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
-
-  // Sudut sendi bahu, siku & bilah pedang (Shot 3: tusuk horizontal lurus ke dada; Shot 4: angkat tenang diagonal ke atas menjauhi Umayyah)
-  const attackShoulder =
-    frame < 58
-      ? interpolate(frame, [0, 58], [-18, -32])
-      : frame < 162
-        ? interpolate(frame, [108, 130, 160], [-36, -86, -72], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-            easing: AP6_MOTION.easeOut,
-          })
-        : interpolate(frame, [162, 204], [-72, -18], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          });
-
-  const attackElbow =
-    frame < 162
-      ? interpolate(frame, [108, 130, 160], [-42, -6, -8], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        })
-      : interpolate(frame, [162, 204], [-8, -38], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        });
-
-  const attackSwordAngle =
-    frame < 58
-      ? interpolate(frame, [0, 58], [108, 120])
-      : frame < 162
-        ? interpolate(frame, [108, 130, 160], [122, 166, 164], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-            easing: AP6_MOTION.easeOut,
-          })
-        : interpolate(frame, [162, 204], [164, 96], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-          });
-
-  const torsoLean = lunge * 14;
-
-  // Jarak Bilal & Ammar dirancang agar ujung pedang tepat bertemu di dada Umayyah saat tusukan,
-  // lalu mundur sedikit di Shot 4 agar Umayyah yang tumbang terbaring rapi di tengah.
-  const bilalLeft =
-    frame < 58
-      ? 36 + lunge * 60
-      : frame < 162
-        ? 40 + lunge * 46
-        : interpolate(frame, [162, 202], [80, 44], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-            easing: AP6_MOTION.easeOut,
-          });
-  const ammarRight = bilalLeft;
-
-  const tagSpring = spring({
-    frame: frame - 168,
-    fps,
-    config: AP6_MOTION.springCalm,
-  });
-
-  const horizonY = 1235;
-
-  const shotBadge =
-    frame < 58
-      ? "Kamera Belakang · Pendekatan"
-      : isTopDown
-        ? "Kamera Atas · Pengepungan Anshar"
-        : frame < 162
-          ? "Zoom Depan · Serangan Serempak"
-          : "Kamera Tarik · Kemenangan";
-
+  const tagSpring = spring({frame: frame - 179, fps, config: AP6_MOTION.springCalm});
   return (
-    <AbsoluteFill
-      style={{
-        background:
-          "linear-gradient(180deg, #C7DCD5 0%, #E0ECE7 28%, #F4EBD7 64.2%, #D8C19B 64.4%, #C5AA81 100%)",
-        overflow: "hidden",
-        opacity: fadeIn,
-      }}
-    >
-      {/* ── DUNIA ADEGAN YANG DIKENDALIKAN KAMERA ── */}
-      {!isTopDown ? (
-        <AbsoluteFill
-          style={{
-            transformOrigin: "540px 980px",
-            transform: `translate(${camPanX + shakeX}px, ${camPanY + shakeY}px) scale(${camZoom})`,
-          }}
-        >
-          {/* Latar lengkung arsitektur & cahaya */}
-          <svg
-            width={1080}
-            height={1920}
-            viewBox="0 0 1080 1920"
-            style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-          >
-            <circle cx={540} cy={835} r={340} fill="#FAF0CF" opacity={0.62} />
-            <circle cx={540} cy={835} r={220} fill="#FCECC0" opacity={0.55} />
-
-            {/* Lengkung gerbang */}
-            <path
-              d={`M 54 ${horizonY} L 54 680 Q 54 345 540 345 Q 1026 345 1026 680 L 1026 ${horizonY}`}
-              fill="none"
-              stroke={AP6_COLORS.accent}
-              strokeWidth={4}
-              opacity={0.22}
-            />
-            <path
-              d={`M 88 ${horizonY} L 88 690 Q 88 380 540 380 Q 992 380 992 690 L 992 ${horizonY}`}
-              fill="none"
-              stroke={AP6_COLORS.highlight}
-              strokeWidth={2.5}
-              opacity={0.38}
-            />
-
-            {/* Tombak Anshar FLEKSIBEL mengapit kiri & kanan */}
-            {[
-              { x: 118, tilt: 10, phase: 0.2 },
-              { x: 205, tilt: 14, phase: 1.4 },
-              { x: 875, tilt: -14, phase: 0.8 },
-              { x: 962, tilt: -10, phase: 2.1 },
-            ].map((sp) => {
-              const spFlex = Math.sin(frame * 0.16 + sp.phase) * 0.45 + lunge * 0.35;
-              return (
-                <g
-                  key={sp.x}
-                  transform={`translate(${sp.x} ${horizonY - 6}) rotate(${sp.tilt})`}
-                  opacity={0.52}
-                >
-                  <FlexibleSpear
-                    flex={spFlex}
-                    length={440}
-                    flagColor={AP6_COLORS.accent}
-                  />
-                </g>
-              );
-            })}
-
-            {/* Lantai ubin batu full-width */}
-            <rect x={0} y={horizonY} width={1080} height={1920 - horizonY} fill="#D4BD96" />
-            <line x1={0} y1={horizonY} x2={1080} y2={horizonY} stroke={AP6_COLORS.text} strokeWidth={3} />
-            {[150, 345, 540, 735, 930].map((tx) => (
-              <line
-                key={tx}
-                x1={tx}
-                y1={horizonY}
-                x2={tx + (tx - 540) * 0.65}
-                y2={1920}
-                stroke={AP6_COLORS.robeBrown}
-                strokeWidth={2}
-                opacity={0.22}
-              />
-            ))}
-            {[1365, 1530, 1720].map((ty) => (
-              <line key={ty} x1={0} y1={ty} x2={1080} y2={ty} stroke={AP6_COLORS.robeBrown} strokeWidth={1.8} opacity={0.18} />
-            ))}
-
-            {/* Bayangan lantai saat Umayyah tumbang di tengah */}
-            {umayyahFall > 0.15 && (
-              <ellipse
-                cx={540}
-                cy={horizonY - 8}
-                rx={70 + umayyahFall * 135}
-                ry={10 + umayyahFall * 6}
-                fill="#4D3D2A"
-                opacity={umayyahFall * 0.24}
-              />
-            )}
-          </svg>
-
-          {/* ── Umayyah bin Khalaf di tengah-belakang (sasaran serangan, tanpa gore) ── */}
-          <div
-            style={{
-              position: "absolute",
-              left: "50%",
-              bottom: 690 - umayyahFall * 166,
-              transform: `translateX(-50%)`,
-              zIndex: 4,
-            }}
-          >
-            <ArticulatedCanonicalSVG
-              role="umayyah"
-              height={490}
-              flipX={1}
-              weapon="spear"
-              weaponFlex={Math.sin(frame * 0.2) * 0.35 - umayyahFall * 0.7}
-              frontShoulderDeg={-6 + umayyahFall * 46}
-              frontElbowDeg={-6 + umayyahFall * 28}
-              torsoLeanDeg={-impactBurst * 16 - umayyahFall * 12}
-              headTiltDeg={-impactBurst * 12}
-              turbanWaveDeg={umayyahTurban}
-              wholeOrigin="50% 50%"
-              wholeTiltDeg={umayyahFall * 90}
-              wholeScale={interpolate(umayyahFall, [0, 1], [1, 0.78])}
-              opacity={interpolate(umayyahFall, [0, 1], [1, 0.68])}
-              filter={umayyahFall > 0.4 ? "grayscale(0.38)" : undefined}
-            />
-          </div>
-
-          {/* ── Bilal bin Rabah (kiri, menerjang membawa pedang fleksibel) ── */}
-          <div
-            style={{
-              position: "absolute",
-              left: bilalLeft,
-              bottom: 685,
-              zIndex: 6,
-            }}
-          >
-            <ArticulatedCanonicalSVG
-              role="bilal"
-              height={525}
-              flipX={1}
-              weapon="sword"
-              swordAngleDeg={attackSwordAngle}
-              weaponFlex={swordFlex}
-              swingArc={swingArc}
-              frontShoulderDeg={attackShoulder}
-              frontElbowDeg={attackElbow}
-              backShoulderDeg={-12 + lunge * 24}
-              torsoLeanDeg={torsoLean}
-              headTiltDeg={lunge * 4}
-              turbanWaveDeg={bilalTurban}
-              bobY={-Math.abs(Math.sin(frame * 0.28)) * (lunge * 10)}
-            />
-          </div>
-
-          {/* ── Ammar bin Yasir (kanan, menerjang membawa pedang fleksibel) ── */}
-          <div
-            style={{
-              position: "absolute",
-              right: ammarRight,
-              bottom: 685,
-              zIndex: 6,
-            }}
-          >
-            <ArticulatedCanonicalSVG
-              role="ammar"
-              height={525}
-              flipX={1}
-              weapon="sword"
-              swordAngleDeg={attackSwordAngle}
-              weaponFlex={-swordFlex}
-              swingArc={swingArc}
-              frontShoulderDeg={attackShoulder}
-              frontElbowDeg={attackElbow}
-              backShoulderDeg={-12 + lunge * 24}
-              torsoLeanDeg={torsoLean}
-              headTiltDeg={lunge * 4}
-              turbanWaveDeg={ammarTurban}
-              bobY={-Math.abs(Math.sin(frame * 0.28 + 1.1)) * (lunge * 10)}
-            />
-          </div>
-
-          {/* Aksen kedalaman kamera belakang di tepi depan pada Shot 1 */}
-          {frame < 58 && (
-            <svg
-              width={1080}
-              height={1920}
-              viewBox="0 0 1080 1920"
-              style={{ position: "absolute", inset: 0, zIndex: 8, pointerEvents: "none", opacity: 0.26 }}
-            >
-              <g transform={`translate(-10 1560) rotate(12)`}>
-                <FlexibleSpear flex={Math.sin(frame * 0.18) * 0.4} length={460} />
-              </g>
-              <g transform={`translate(1090 1560) rotate(-12)`}>
-                <FlexibleSpear flex={-Math.sin(frame * 0.18 + 0.8) * 0.4} length={460} />
-              </g>
-            </svg>
-          )}
-
-          {/* Kilatan benturan pedang tepat di dada Umayyah (editorial, bersih, tanpa darah) */}
-          {impactBurst > 0.03 && (
-            <svg
-              width={460}
-              height={460}
-              viewBox="0 0 460 460"
-              style={{
-                position: "absolute",
-                left: "50%",
-                top: 914,
-                transform: "translate(-50%, -50%)",
-                zIndex: 9,
-                pointerEvents: "none",
-              }}
-            >
-              <circle
-                cx={230}
-                cy={230}
-                r={32 + (1 - impactBurst) * 128}
-                fill="none"
-                stroke="#FFFDF2"
-                strokeWidth={9 * impactBurst}
-                opacity={impactBurst * 0.95}
-              />
-              <circle
-                cx={230}
-                cy={230}
-                r={20 + (1 - impactBurst) * 58}
-                fill="#FFF8DA"
-                opacity={impactBurst * 0.78}
-              />
-              {[-70, -35, 0, 35, 70, 120, 160, 200, 240, 290].map((ang, i) => {
-                const rad = (ang * Math.PI) / 180;
-                const r1 = 22 + (1 - impactBurst) * 30;
-                const r2 = r1 + 64 * impactBurst;
-                return (
-                  <line
-                    key={i}
-                    x1={230 + Math.cos(rad) * r1}
-                    y1={230 + Math.sin(rad) * r1}
-                    x2={230 + Math.cos(rad) * r2}
-                    y2={230 + Math.sin(rad) * r2}
-                    stroke={i % 2 === 0 ? "#FFFFFF" : AP6_COLORS.highlight}
-                    strokeWidth={6}
-                    strokeLinecap="round"
-                    opacity={impactBurst}
-                  />
-                );
-              })}
-            </svg>
-          )}
-
-          {/* Kepulan debu kaki saat menerjang & Umayyah tumbang */}
-          {(lunge > 0.35 || umayyahFall > 0.1) && (
-            <svg
-              width={1080}
-              height={260}
-              viewBox="0 0 1080 260"
-              style={{
-                position: "absolute",
-                left: 0,
-                bottom: 615,
-                zIndex: 5,
-                pointerEvents: "none",
-              }}
-            >
-              {[320, 440, 540, 650, 760].map((dx, i) => (
-                <circle
-                  key={dx}
-                  cx={dx + Math.sin(frame * 0.2 + i) * 18}
-                  cy={165 - ((frame * 1.4 + i * 16) % 50)}
-                  r={24 + (i % 3) * 14 + umayyahFall * 22}
-                  fill="#EFE2C6"
-                  opacity={Math.max(0, 0.42 - umayyahFall * 0.18)}
-                />
-              ))}
-            </svg>
-          )}
-        </AbsoluteFill>
-      ) : (
-        /* ── SHOT 2: SUDUT ATAS / TOP-DOWN TAKTIS (Pengepungan Bilal, Ammar & Anshar) ── */
-        <AbsoluteFill
-          style={{
-            background: "radial-gradient(circle at 50% 52%, #EEDFB8 0%, #D7BF90 62%, #B99F72 100%)",
-          }}
-        >
-          <svg
-            width={1080}
-            height={1920}
-            viewBox="0 0 1080 1920"
-            style={{ position: "absolute", inset: 0 }}
-          >
-            {/* Lingkaran medan taktis */}
-            <circle cx={540} cy={960} r={420} fill="none" stroke={AP6_COLORS.text} strokeWidth={2.5} strokeDasharray="10 12" opacity={0.28} />
-            <circle cx={540} cy={960} r={280} fill="none" stroke={AP6_COLORS.accent} strokeWidth={2.5} opacity={0.28} />
-            <circle cx={540} cy={960} r={145} fill="none" stroke={AP6_COLORS.danger} strokeWidth={2.5} opacity={0.35} />
-
-            {/* Umayyah bin Khalaf di titik tengah dari tampak atas */}
-            <g transform="translate(540 960)">
-              <circle cx={0} cy={0} r={64} fill="#5c363a" stroke={AP6_COLORS.highlight} strokeWidth={5} />
-              <text
-                x={0}
-                y={6}
-                textAnchor="middle"
-                fill="#FFF9EC"
-                fontSize={17}
-                fontWeight={800}
-                letterSpacing="0.06em"
-                fontFamily="sans-serif"
-              >
-                UMAYYAH
-              </text>
-            </g>
-
-            {/* 5 Anshar dari sudut atas mengepung lingkaran luar dengan tombak lentur */}
-            {[-145, -105, -70, 75, 115].map((ang, i) => {
-              const rad = (ang * Math.PI) / 180;
-              const r = 365 - topDownProgress * 92;
-              const ax = 540 + Math.cos(rad) * r;
-              const ay = 960 + Math.sin(rad) * r;
-              const spearLen = 96;
-              const bend = Math.sin(frame * 0.25 + i * 1.1) * 10;
-              return (
-                <g key={i} transform={`translate(${ax} ${ay}) rotate(${ang + 180})`}>
-                  <path
-                    d={`M 0 0 Q ${spearLen * 0.5} ${bend} ${spearLen} ${bend * 0.4}`}
-                    fill="none"
-                    stroke={AP6_COLORS.text}
-                    strokeWidth={5}
-                    strokeLinecap="round"
-                  />
-                  <polygon
-                    points={`${spearLen + 18},${bend * 0.4} ${spearLen - 4},${bend * 0.4 - 8} ${spearLen - 4},${bend * 0.4 + 8}`}
-                    fill={AP6_COLORS.accent}
-                  />
-                  <circle cx={0} cy={0} r={28} fill={AP6_COLORS.accent} stroke="#FFF9EC" strokeWidth={3} />
-                </g>
-              );
-            })}
-
-            {/* Bilal (kiri) mendekat dari samping dengan panah tusukan */}
-            <g transform={`translate(${175 + topDownProgress * 205} 960)`}>
-              <path d="M 52 0 L 118 0" stroke={AP6_COLORS.clay} strokeWidth={8} strokeLinecap="round" />
-              <polygon points="136,0 112,-12 112,12" fill={AP6_COLORS.clay} />
-              <circle cx={0} cy={0} r={48} fill="#852e25" stroke="#FFF9EC" strokeWidth={5} />
-              <text
-                x={0}
-                y={6}
-                textAnchor="middle"
-                fill="#FFF9EC"
-                fontSize={17}
-                fontWeight={800}
-                letterSpacing="0.06em"
-                fontFamily="sans-serif"
-              >
-                BILAL
-              </text>
-            </g>
-
-            {/* Ammar (kanan) mendekat dari samping dengan panah tusukan */}
-            <g transform={`translate(${905 - topDownProgress * 205} 960)`}>
-              <path d="M -52 0 L -118 0" stroke={AP6_COLORS.accent} strokeWidth={8} strokeLinecap="round" />
-              <polygon points="-136,0 -112,-12 -112,12" fill={AP6_COLORS.accent} />
-              <circle cx={0} cy={0} r={48} fill="#17645c" stroke="#FFF9EC" strokeWidth={5} />
-              <text
-                x={0}
-                y={6}
-                textAnchor="middle"
-                fill="#FFF9EC"
-                fontSize={16}
-                fontWeight={800}
-                letterSpacing="0.06em"
-                fontFamily="sans-serif"
-              >
-                AMMAR
-              </text>
-            </g>
-
-            {/* Keterangan sudut atas */}
-            <text x={540} y={1360} textAnchor="middle" fill={AP6_COLORS.text} fontSize={30} fontWeight={700} fontFamily="sans-serif">
-              Pengepungan dari Kedua Sisi
-            </text>
-          </svg>
-        </AbsoluteFill>
-      )}
-
-      {/* ── LAYER LAYAR TETAP (Header, Label Kamera, Kartu Akhir) ── */}
+    <AbsoluteFill style={{overflow:"hidden",opacity:fadeIn}}>
+      <canvas ref={canvas} width={1080} height={1920} />
+      <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(255,249,232,.76),transparent 36%)"}}/>
       <FullScreenHeader
         sceneNumber={AP6_SCENES.bilal.number}
         sceneLabel={AP6_SCENES.bilal.label}
@@ -607,19 +491,6 @@ export const Scene06Bilal: React.FC = () => {
               }}
             >
               Persaudaraan di Medan Badar
-            </span>
-            <span
-              style={{
-                padding: "4px 14px",
-                borderRadius: 999,
-                backgroundColor: "rgba(30, 29, 27, 0.8)",
-                color: "#FFF9EC",
-                fontFamily: AP6_FONTS.sans,
-                fontSize: 18,
-                fontWeight: 600,
-              }}
-            >
-              {shotBadge}
             </span>
           </div>
 
@@ -671,7 +542,7 @@ export const Scene06Bilal: React.FC = () => {
                 color: AP6_COLORS.highlightText,
               }}
             >
-              Tuntasnya Dendam Lama
+              Perang Badar · 2 H
             </span>
             <span
               style={{
@@ -695,3 +566,4 @@ export const Scene06Bilal: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
