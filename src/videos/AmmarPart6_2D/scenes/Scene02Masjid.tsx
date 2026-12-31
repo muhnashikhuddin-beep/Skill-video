@@ -1,3 +1,4 @@
+import { Hejaz } from "./Hejaz";
 import React from "react";
 import {
   AbsoluteFill,
@@ -17,21 +18,7 @@ import {
   AP6_SCENES,
 } from "../theme";
 
-const DUST_PARTICLES = Array.from({ length: 22 }, (_, i) => ({
-  id: i,
-  baseX: 430 + (i % 6) * 32,
-  baseY: 790 + Math.floor(i / 6) * 20,
-  driftX: 38 + (i % 5) * 30,
-  driftY: -95 - (i % 4) * 44,
-  r: 4 + (i % 3) * 2.2,
-  delay: i * 3,
-}));
-
-/**
- * Scene 02 — Masjid Nabawi Full Layar (7.25 -> 17.50s, 307 frames).
- * Tanpa background kertas lucek, memakai model 3D.
- * Adab: tidak menggambarkan sosok Rasulullah ﷺ (diwakili sorot cahaya emas & debu terangkat).
- */
+// Rasulullah ﷺ remains off-camera to the right.
 export const Scene02Masjid: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -42,15 +29,6 @@ export const Scene02Masjid: React.FC = () => {
   });
   const headerSpring = spring({ frame, fps, config: AP6_MOTION.springCalm });
 
-  const dustLift = interpolate(frame, [115, 225], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: AP6_MOTION.easeInOut,
-  });
-  const beamGlow = interpolate(frame, [95, 165], [0.3, 0.78], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  });
   const badgeSpring = spring({
     frame: frame - 190,
     fps,
@@ -67,44 +45,15 @@ export const Scene02Masjid: React.FC = () => {
         opacity: fadeIn,
       }}
     >
-      {/* Arsitektur Masjid Nabawi full-screen 1080×1920 */}
-      <svg
-        width={1080}
-        height={1920}
-        viewBox="0 0 1080 1920"
-        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-      >
+      <Hejaz place="city"/>
+      <svg width={1080} height={1920} style={{position:"absolute",inset:0}}>
         <defs>
-          <linearGradient id="nabawi-beam-full" x1="1" y1="0" x2="0.1" y2="1">
-            <stop offset="0%" stopColor="#F8DE9A" stopOpacity={0.78} />
-            <stop offset="65%" stopColor="#F8DE9A" stopOpacity={0.22} />
-            <stop offset="100%" stopColor="#F8DE9A" stopOpacity={0} />
+          <linearGradient id="trunk">
+            <stop stopColor="#65432f"/><stop offset=".61" stopColor="#916444"/><stop offset="1" stopColor="#bc8d60"/>
           </linearGradient>
         </defs>
-
-        {/* Matahari lembut kanan atas */}
-        <circle cx={910} cy={380} r={108} fill="#F4DFB0" opacity={0.88} />
-        <circle cx={910} cy={380} r={72} fill="#EFD089" opacity={0.88} />
-
-        {/* Siluet pohon kurma Madinah */}
-        {[155, 360, 740].map((px, i) => (
-          <g key={i} transform={`translate(${px} 760)`} opacity={0.44}>
-            <path
-              d={`M -10 260 Q ${i % 2 === 0 ? -24 : 18} 90 0 0`}
-              fill="none"
-              stroke={AP6_COLORS.robeBrown}
-              strokeWidth={18}
-              strokeLinecap="round"
-            />
-            <path d="M 0 0 Q -74 -36 -112 18" fill="none" stroke={AP6_COLORS.accent} strokeWidth={12} strokeLinecap="round" />
-            <path d="M 0 0 Q -54 -78 -92 -52" fill="none" stroke={AP6_COLORS.accent} strokeWidth={10} strokeLinecap="round" />
-            <path d="M 0 0 Q 52 -76 96 -46" fill="none" stroke={AP6_COLORS.accent} strokeWidth={10} strokeLinecap="round" />
-            <path d="M 0 0 Q 80 -30 116 24" fill="none" stroke={AP6_COLORS.accent} strokeWidth={12} strokeLinecap="round" />
-          </g>
-        ))}
-
         {/* Dinding bata tanah Masjid Nabawi */}
-        <rect x={0} y={885} width={1080} height={395} fill="#DDC09B" stroke={AP6_COLORS.text} strokeWidth={3} />
+        <rect x={0} y={885} width={1080} height={395} fill="#DDC09B" stroke="#72452e" strokeWidth={2} />
         {[955, 1025, 1095, 1165, 1235].map((y, row) => (
           <g key={y} opacity={0.28}>
             <line x1={0} y1={y} x2={1080} y2={y} stroke={AP6_COLORS.clayDark} strokeWidth={2} />
@@ -123,9 +72,9 @@ export const Scene02Masjid: React.FC = () => {
         ))}
 
         {/* Tiang batang kurma (Jiz'u an-Nakhl) */}
-        {[145, 415, 675, 935].map((cx) => (
+        {[88, 344, 1001].map((cx) => (
           <g key={cx}>
-            <rect x={cx - 28} y={530} width={56} height={floorY - 530} fill="#8D6846" stroke={AP6_COLORS.text} strokeWidth={3} />
+            <rect x={cx - 28} y={530} width={56} height={floorY - 530} fill="url(#trunk)" stroke="#72452e" strokeWidth={2} />
             {[600, 700, 800, 900, 1000, 1100, 1200].map((ly) => (
               <path
                 key={ly}
@@ -140,47 +89,11 @@ export const Scene02Masjid: React.FC = () => {
         ))}
 
         {/* Atap pelepah kurma (Jarid) */}
-        <rect x={0} y={488} width={1080} height={46} fill={AP6_COLORS.robeBrown} stroke={AP6_COLORS.text} strokeWidth={3} />
+        <rect x={0} y={488} width={1080} height={46} fill={AP6_COLORS.robeBrown} stroke="#72452e" strokeWidth={2} />
         <line x1={0} y1={536} x2={1080} y2={536} stroke={AP6_COLORS.highlight} strokeWidth={4} opacity={0.7} />
 
-        {/* Lantai halaman pasir penuh sampai bawah layar */}
-        <rect x={0} y={floorY} width={1080} height={1920 - floorY} fill="#DCC294" />
-        <line x1={0} y1={floorY} x2={1080} y2={floorY} stroke={AP6_COLORS.text} strokeWidth={3} />
-
-        {/* Sorot cahaya emas penuh rahmat (tanpa menggambar sosok beliau ﷺ) */}
-        <polygon points="1080,220 710,220 260,1520 840,1520" fill="url(#nabawi-beam-full)" opacity={beamGlow} />
-
-        {/* Lengkungan lembut & debu terangkat dari sorban Ammar */}
-        {dustLift > 0.05 && dustLift < 0.95 && (
-          <path
-            d="M 650 755 Q 530 680 410 770"
-            fill="none"
-            stroke={AP6_COLORS.highlight}
-            strokeWidth={5.5}
-            strokeLinecap="round"
-            strokeDasharray="240"
-            strokeDashoffset={interpolate(dustLift, [0, 0.5, 1], [240, 0, -240])}
-            opacity={Math.sin(dustLift * Math.PI) * 0.85}
-          />
-        )}
-        {DUST_PARTICLES.map((p) => {
-          const lp = interpolate(frame, [118 + p.delay, 235 + p.delay], [0, 1], {
-            extrapolateLeft: "clamp",
-            extrapolateRight: "clamp",
-            easing: AP6_MOTION.easeOut,
-          });
-          if (lp <= 0 || lp >= 1) return null;
-          return (
-            <circle
-              key={p.id}
-              cx={p.baseX + p.driftX * lp}
-              cy={p.baseY + p.driftY * lp}
-              r={p.r * (1 - lp * 0.35)}
-              fill={lp > 0.4 ? "#F6D782" : AP6_COLORS.clay}
-              opacity={Math.sin(lp * Math.PI) * 0.9}
-            />
-          );
-        })}
+        {Array.from({length:38},(_,i)=><path key={i} d={`M${i*30-26} 493l22 -22 27 1 -19 21Z`} fill={i%2?"#76503a":"#a4774c"}/>)}
+        <path d="M0 1280H1080L790 1325H0Z" fill="#72452e" opacity=".16"/>
       </svg>
 
       {/* Header & judul atas */}
@@ -232,7 +145,7 @@ export const Scene02Masjid: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          top: 575,
+          top: 608,
           right: AP6_SAFE_ZONE.right,
           padding: "14px 26px",
           borderRadius: 14,

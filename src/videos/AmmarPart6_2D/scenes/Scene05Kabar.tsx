@@ -1,3 +1,4 @@
+import { Hejaz } from "./Hejaz";
 import React from "react";
 import {
   AbsoluteFill,
@@ -21,7 +22,7 @@ import {
 /**
  * Scene 05 — Kabar untuk Ammar Full Layar (50.80 -> 63.30s, 375 frames).
  * Tanpa background kertas lucek: suasana fajar perkemahan Badar penuh 1080×1920,
- * menggunakan aset kanonis ammar.svg.
+ * Ammar menghadap pembicara di luar bingkai sebelah kanan.
  * Adab: tidak menggambarkan sosok Rasulullah ﷺ.
  */
 export const Scene05Kabar: React.FC = () => {
@@ -38,11 +39,6 @@ export const Scene05Kabar: React.FC = () => {
     fps,
     config: AP6_MOTION.springCalm,
   });
-  const lookUpProgress = interpolate(frame, [150, 225], [0, 1], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: AP6_MOTION.easeInOut,
-  });
   const transSpring = spring({
     frame: frame - 252,
     fps,
@@ -58,78 +54,7 @@ export const Scene05Kabar: React.FC = () => {
         opacity: fadeIn,
       }}
     >
-      {/* Langit fajar, bulan sabit, tenda perkemahan Badar, & rumput gurun full-screen */}
-      <svg
-        width={1080}
-        height={1920}
-        viewBox="0 0 1080 1920"
-        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-      >
-        <path
-          d="M 185 520 A 42 42 0 1 0 227 574 A 34 34 0 1 1 185 520 Z"
-          fill="#F6E9C8"
-          opacity={0.78 - lookUpProgress * 0.25}
-        />
-        <circle cx={755} cy={700} r={290} fill="#F7DF9C" opacity={0.2 + lookUpProgress * 0.34} />
-        <circle cx={755} cy={700} r={170} fill="#F8E7B2" opacity={0.24 + lookUpProgress * 0.3} />
-
-        {/* Bukit jauh gelap */}
-        <path
-          d="M 0 1080 Q 220 940 490 1020 T 1080 960 L 1080 1920 L 0 1920 Z"
-          fill="#5C4E3D"
-          opacity={0.55}
-        />
-
-        {/* Tenda perkemahan Muslim di kejauhan */}
-        {[
-          { x: 640, y: 1050, s: 1.3 },
-          { x: 800, y: 1040, s: 1.55 },
-          { x: 965, y: 1062, s: 1.2 },
-        ].map((t, i) => (
-          <g key={i} transform={`translate(${t.x} ${t.y}) scale(${t.s})`} opacity={0.75}>
-            <polygon points="0,-46 -50,12 50,12" fill="#43362B" />
-            <polygon points="0,-46 -12,12 12,12" fill="#63513F" />
-            <line x1={0} y1={-56} x2={0} y2={-46} stroke="#C8A96B" strokeWidth={3} />
-          </g>
-        ))}
-
-        {/* Hamparan pasir bawah */}
-        <path
-          d="M 0 1180 Q 320 1110 660 1170 T 1080 1130 L 1080 1920 L 0 1920 Z"
-          fill="#DFC99D"
-        />
-
-        {/* Rumpun rumput gurun bergoyang */}
-        {[110, 560, 940].map((gx, idx) => {
-          const sway = Math.sin(frame * 0.06 + idx * 1.4) * 8;
-          return (
-            <g key={gx} transform={`translate(${gx} 1230)`} opacity={0.55}>
-              <path d={`M 0 0 Q ${-10 + sway} -28 ${-18 + sway} -46`} fill="none" stroke={AP6_COLORS.accent} strokeWidth={4} strokeLinecap="round" />
-              <path d={`M 0 0 Q ${5 + sway * 0.8} -34 ${3 + sway} -56`} fill="none" stroke={AP6_COLORS.accent} strokeWidth={4} strokeLinecap="round" />
-              <path d={`M 0 0 Q ${16 + sway * 0.6} -24 ${24 + sway} -38`} fill="none" stroke={AP6_COLORS.robeBrown} strokeWidth={3} strokeLinecap="round" />
-            </g>
-          );
-        })}
-
-        {/* Partikel cahaya hangat melayang naik */}
-        {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
-          const py = 1040 - ((frame * 1.1 + i * 62) % 420);
-          const px = 560 + i * 56 + Math.sin(frame * 0.05 + i) * 18;
-          return (
-            <circle key={i} cx={px} cy={py} r={3.5 + (i % 3)} fill="#FFF1C2" opacity={0.28 + lookUpProgress * 0.48} />
-          );
-        })}
-
-        {/* Simbol pelepah daun / kenangan Ibunda Sumayyah */}
-        {lookUpProgress > 0.1 && (
-          <g transform={`translate(755 ${760 - lookUpProgress * 75})`} opacity={lookUpProgress * 0.92}>
-            <path d="M 0 46 Q -8 -14 22 -56" fill="none" stroke={AP6_COLORS.accent} strokeWidth={5} strokeLinecap="round" />
-            <path d="M 1 14 Q -28 2 -38 -20 Q -14 -15 4 2" fill={AP6_COLORS.accent} />
-            <path d="M 10 -18 Q 40 -26 50 -46 Q 26 -42 9 -24" fill={AP6_COLORS.accent} />
-          </g>
-        )}
-      </svg>
-
+      <Hejaz place="camp"/>
       {/* Header & judul atas */}
       <FullScreenHeader
         sceneNumber={AP6_SCENES.kabar.number}
@@ -177,7 +102,7 @@ export const Scene05Kabar: React.FC = () => {
         </div>
       </FullScreenHeader>
 
-      <Worker pose="listen" top={562} height={620} left={24} />
+      <Worker pose="listen" top={452} height={724} left={201} />
       {/* Kartu Kutipan Arab RTL satu baris */}
       <div
         style={{

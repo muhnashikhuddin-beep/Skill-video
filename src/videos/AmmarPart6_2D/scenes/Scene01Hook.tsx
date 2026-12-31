@@ -1,3 +1,4 @@
+import { Hejaz } from "./Hejaz";
 import React from "react";
 import {
   AbsoluteFill,
@@ -7,7 +8,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { Worker } from "./Scene06Bilal";
-import { DesertHorizon } from "../components/EditorialProps";
+
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP6_COLORS,
@@ -40,25 +41,8 @@ export const Scene01Hook: React.FC = () => {
         opacity: fadeIn,
       }}
     >
-      {/* Lapisan horizon atas & bawah full-bleed */}
-      <div style={{ position: "absolute", top: 680, left: 0, right: 0 }}>
-        <DesertHorizon scrollX={frame * 0.25} height={260} />
-      </div>
-      <div style={{ position: "absolute", bottom: 330, left: 0, right: 0 }}>
-        <DesertHorizon scrollX={frame * 0.7} height={240} />
-      </div>
-      {/* Tanah bawah penuh sampai tepi */}
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          bottom: 0,
-          height: 332,
-          backgroundColor: "#D7BF94",
-        }}
-      />
-
+      <Hejaz place="upper"/>
+      <Hejaz place="lower"/>
       {/* Garis pembagi editorial tipis di antara 2 jalur */}
       <div
         style={{

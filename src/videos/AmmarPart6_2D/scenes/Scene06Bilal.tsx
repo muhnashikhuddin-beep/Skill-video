@@ -60,20 +60,32 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
   function color(rgb:number,k=1){
     return (255<<24)|(min(255,(rgb&255)*k)<<16)|(min(255,((rgb>>8)&255)*k)<<8)|min(255,(rgb>>16)*k);
   }
-  const horizon=project([0,0,0])[1]-focal*Math.tan(pitch);
+  const horizon=h*.493-focal*Math.tan(pitch);
   if(!pose){
   for(let i=0;i<h;i++){
     const a=smooth(0,max(1,horizon),i),b=smooth(horizon,h,i);
     const sky=(154+91*a)<<16|(194+23*a)<<8|(193-14*a);
+    if(i<horizon){
+      for(let u=0;u<w;u+=2){
+        const q=u/w+yaw*.86+f*.0004+.33*Math.floor((horizon-i)/(.24*w));
+        const band=(horizon-i)/w;
+        const cloud=sin(q*9+band*26)+.55*cos(q*29-band*35)+.24*sin(q*63);
+        const edge=.024*cloud+.007*sin(102*q);
+        const v=band%.24+.013*sin(q*7);
+        if(v>.068&&v<.084+edge)rgba[i*w+u]=rgba[i*w+u+1]=color(0xffedcf,.95+.035*cloud);
+        else rgba[i*w+u]=rgba[i*w+u+1]=color(sky);
+      }
+      continue;
+    }
     rgba.fill(i<horizon?color(sky):color(0xeac492,1.05-.13*b),i*w,(i+1)*w);
   }
   // Layered sandstone ridges in the distance.
   for(let i=0;i<w;i++){
     const q=i/w+yaw*1.35;
     for(let j=0;j<3;j++){
-      const top=horizon+w*(.037*j-.043+.054*sin(q*8+j)+.021*cos(q*27+j)+.009*sin(q*63));
-      for(let r=max(0,Math.floor(top));r<min(h,horizon+w*(.06+.025*j));r++)
-        rgba[r*w+i]=color([0xdeb38e,0xcf9874,0xe2b688][j]);
+      const top=horizon+w*(-.086+.026*j+.054*sin(q*8+j)+.021*cos(q*27+j)+.009*sin(q*63));
+      for(let r=max(0,Math.floor(top));r<min(h,horizon+w*(.007+.014*j));r++)
+        rgba[r*w+i]=color([0xc49985,0x986c5c,0xd5a377][j]);
     }
   }
   }
@@ -93,8 +105,20 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
     }
   }
   const light=unit([-.6,1,.45]);
+  // The camera occupies the off-screen listener's eyeline. Only the actor
+  // pivots after releasing the clay blocks. The masonry stays in world space.
+  const turn=listen?1:build?smooth(112,146):0;
+  const axisX=listen?1.01:1.761;
+  const facing=Math.atan2(1,.19);
+  let actorYaw=turn*facing;
+  const pivot=axisX;
+  function rotateVertex(v:V):V {
+    const dx=v[0]-pivot;
+    return [pivot+dx*cos(actorYaw)-v[2]*sin(actorYaw),v[1],dx*sin(actorYaw)+v[2]*cos(actorYaw)];
+  }
   let cast=false;
   function face(a:V,b:V,c:V,base:number){
+    if(actorYaw){a=rotateVertex(a);b=rotateVertex(b);c=rotateVertex(c)}
     const normal=unit(cross(sub(b,a),sub(c,a)));
     const sun=dot(normal,light);
     const shade=.79+.32*sun+.11*normal[1]+.09*(1-Math.abs(dot(normal,z)));
@@ -130,6 +154,35 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
     if(project(pos)[1]<horizon+.14*w)continue;
     triangle(project(add(pos,[-2*r,0,0])),project(add(pos,[r,0,-r])),project(add(pos,[r,0,r])),color(i%2?0xcda579:0xf4d7aa));
   }
+  if(!pose){
+    // Cloth shelters in world space, behind the fighting area.
+    for(let i=-6;i<=6;i++){
+      const px=i*2.69+.41*sin(i*36),pz=-8-.62*cos(i*8);
+      const pt=(u:number,v:number,d=0):V=>[px+u,v,pz+d];
+      const a=pt(-1,0),b=pt(-.54,.85),c=pt(.08,0),d=pt(.42,.85,-.42),e=pt(1.05,0,-.42);
+      face(a,b,c,0x9b684d);face(b,c,d,0x775246);face(c,d,e,0x775246);
+      face(pt(-.79,0,.022),pt(-.54,.73,.022),pt(-.24,0,.022),0x493534);
+      tube(pt(-.54,0,.042),pt(-.54,.95,.042),.018,.014,0x50382e);
+    }
+  }
+  // Transparent, feathered contact shadows for the orthographic shots.
+  // The shadow is in the ground plane, even as the foot rises.
+  function shadeGround(cx:number,cy:number,rx:number,ry:number,alpha:number,skew=0){
+    if(!pose)return;
+    for(let row=max(0,Math.floor(cy-ry));row<=min(h-1,cy+ry);row++){
+      const dy=(row-cy)/ry;
+      for(let col=max(0,Math.floor(cx-rx));col<=min(w-1,cx+rx);col++){
+        const dx=(col-cx)/rx-dy*skew;
+        const a=max(0,1-dx*dx-dy*dy);
+        if(a<=0)continue;
+        const idx=row*w+col;
+        if(depth[idx]>0)continue;
+        const prev=rgba[idx]>>>24;
+        const opacity=prev+(255-prev)*a*a*alpha;
+        rgba[idx]=(Math.round(opacity)<<24)|0x18253e;
+      }
+    }
+  }
   // Distinct palettes for Bilal, Ammar, Umayyah and surrounding companions.
   const palettes=[
     [0x663c2e,0xb37244,0x933c27,0x462822,0xe9ad61],
@@ -153,15 +206,27 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
     const bend=build?smooth(64,101)-smooth(118,158):0;
     const release=build?smooth(103,128):0;
     const nod=listen?smooth(145,220):build?smooth(150,211):0;
+    // Pivot one foot at a time. Solve the planted ankle back into hip space
+    // so that turning the torso cannot drag the supporting sandal.
+    const pivotPhase=(k:number)=>build?(k===1?smooth(112,128):smooth(130,146)):listen?1:0;
     const foot=(k:number):V=>{
       if(pose){
         let px=startX-k*.092,lift=0;
         for(let i=k===1?0:1;i<steps;i+=2){
-          const p=smooth(0,1,phase-i);
-          px+=(startX+(i+1)*stride+(i===steps-1?.075:i===steps-2?stride-.09:stride*.5)-px)*p;
-          lift+=(run?.196:.128)*sin(PI*p);
+          const p=smooth(.045,.955,phase-i);
+          const targetX=startX+(i+1)*stride+(i===steps-1?.075:i===steps-2?stride-.09:stride*.48);
+          px+=(targetX-px)*p;
+          lift+=(run?.156:.087)*sin(PI*p)*(1+.18*cos(PI*p));
         }
-        return [px,.085+lift+(run?.044*sin(PI*phase)**6:0),.115*k];
+        const u=pivotPhase(k);
+        if(build && f>=112){
+          const d=px-axisX,z=.115*k;
+          const dx=d*(1-u)+u*(-k*.129*sin(facing)-k*.024*cos(facing));
+          const dz=z*(1-u)+u*(k*.129*cos(facing)-k*.024*sin(facing));
+          return [axisX+dx*cos(actorYaw)+dz*sin(actorYaw),.085+.067*sin(PI*u),dz*cos(actorYaw)-dx*sin(actorYaw)];
+        }
+        if(listen)return [startX-k*.027,.085,.129*k];
+        return [px,.085+lift,.115*k];
       }
       if(extra)return [offset+sign*k*.13,.085,extraZ+k*.11];
       if(center)return [k*.13-.25*buckle,.085,k*.128];
@@ -180,12 +245,27 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
       pelvis[1]=.92-.51*buckle-.235*fall;
     }else if(!extra)pelvis[0]+=sign*.053*strike;
     if(pose){
-      const swayY=.009*sin(f*.071)+.008*sin(f*.134);
-      pelvis[0]=startX+stride*phase+.047*bend;
-      pelvis[1]=.892+swayY+(run?.06:.028)*sin(PI*phase)**2-.14*bend;
-      pelvis[2]=.027*sin(PI*phase);
+      const rest=smooth(steps-.85,steps,phase);
+      const swayY=.003*sin(f*.076)+.0015*sin(f*.108);
+      const transfer=build?.037*(sin(PI*smooth(107,129))-sin(PI*smooth(129,151))):0;
+      const wave=sin(PI*phase);
+      const settled=listen?1:build?smooth(148,170):rest;
+      pelvis[0]=startX+stride*phase+.025*bend+(run?.028:.012)*sin(2*PI*phase)*(1-rest);
+      pelvis[1]=.893+.038*settled+swayY+(run?.047:.026)*wave*wave-.143*bend-.013*Math.abs(transfer)/.037;
+      pelvis[2]=-(run?.031:.044)*wave-transfer+.009*settled*sin(.052*f);
+      for(const a of [front,rear]){
+        const dx=pelvis[0]-a[0],dz=pelvis[2]+(a===front?.095:-.095)-a[2];
+        pelvis[1]=min(pelvis[1],a[1]+sqrt(max(.3,.864*.864-dx*dx-dz*dz)));
+      }
+      const p=project(rotateVertex([pelvis[0],0,pelvis[2]]));
+      shadeGround(p[0]+scale*.13,p[1]-scale*.008,scale*.63,scale*.063,.29,.14);
+      shadeGround(p[0]+scale*.07,p[1],scale*.42,scale*.045,.23);
+      if(build){
+        const b=project([axisX+.9,0,0]);
+        shadeGround(b[0],b[1],scale*.64,scale*.052,.48);
+      }
     }
-    const lean=pose?(listen?.05-.105*nod:build?.093+.46*bend-.139*nod:run?.167:.075)+.014*sin(.14*f):center?-.18*smooth(130,141)+1.72*fall:extra?.04:.07+.215*strike+.04*sin(t*.09);
+    const lean=pose?(listen?.04+.024*nod:build?.093+.46*bend-.068*nod:run?.167:.075)+.014*sin(.14*f):center?-.18*smooth(130,141)+1.72*fall:extra?.04:.07+.215*strike+.04*sin(t*.09);
     const spine:V=[sign*sin(lean),cos(lean),0],ahead:V=[sign*cos(lean),-sin(lean),0];
     const at=(dy:number,dx=0,dz=0)=>add(pelvis,add(mul(spine,dy),add(mul(ahead,dx),mul(side,dz))));
     for(const k of [-1,1]){
@@ -198,13 +278,36 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
       tube(knee,ankle,.076,.046,0x976441);
       tube(knee,mix(knee,ankle,.64),.085,.064,cloth);
       tube(mix(knee,ankle,.59),mix(knee,ankle,.66),.068,.069,scarf);
-      const roll=pose?(ankle[1]-.085)*2.1*cos(PI*phase)*k:(ankle[1]-.085)*2.7*cos((t-(k===1?4:30))*PI/23);
-      const sole:V=[sign*sin(roll),cos(roll),0];
-      const shoe=add(ankle,[sign*.044,-.039,0]);
-      oval(shoe,.134,.047,.059,0x48291e,sole);
-      oval(add(shoe,[.015*sign,.028,0]),.091,.042,.059,0x845138,sole);
-      tube(add(shoe,[0,.022,0]),add(shoe,[0,.071,0]),.065,.052,0x512d20);
-      if(ankle[1]<.108)oval([shoe[0],.004,shoe[2]],.178,.003,.089,0xa47856);
+      // Bevelled leather outsole, broad flat underside at world Y=0.
+      const lift=max(0,ankle[1]-.085);
+      const u=pivotPhase(k);
+      const yawOffset=facing*u-actorYaw+k*.075;
+      const swing=phase-Math.floor(phase);
+      const roll=pose&&!turn?lift*1.78*cos(PI*swing):0;
+      const solePoint=(dx:number,dy:number,dz:number):V=>{
+        const x=dx*cos(roll)+dy*sin(roll);
+        return add(ankle,[sign*(x*cos(yawOffset)-dz*sin(yawOffset)),dy*cos(roll)-dx*sin(roll),x*sin(yawOffset)+dz*cos(yawOffset)]);
+      };
+      const outline=[[-.078,-.036],[-.062,-.058],[.034,-.054],[.113,-.065],[.16,-.049],[.181,-.021],[.181,.027],[.153,.057],[.102,.065],[.018,.052],[-.06,.056],[-.078,.035]];
+      const lower=outline.map(([x,z])=>solePoint(x,-.085,z));
+      const upper=outline.map(([x,z])=>solePoint(x,-.058,z));
+      const ground=rotateVertex(solePoint(.049,0,0));
+      const floor=project([ground[0],0,ground[2]]);
+      const footprint=.22-.09*u;
+      shadeGround(floor[0],floor[1],scale*(footprint+.07+lift),scale*(.036+.017*u+lift*.12),.64*Math.exp(-lift*12));
+      shadeGround(floor[0],floor[1]+scale*.004,scale*footprint,scale*(.021+.014*u),.92*Math.exp(-lift*32));
+      for(let n=0;n<outline.length;n++){
+        const m=(n+1)%outline.length;
+        face(lower[n],upper[n],upper[m],0x48291e);
+        face(lower[n],upper[m],lower[m],0x48291e);
+        face(upper[n],solePoint(.04,-.058,0),upper[m],0x875133);
+        face(lower[n],lower[m],solePoint(.04,-.085,0),0x41281b);
+      }
+      tube(solePoint(-.025,-.017,0),solePoint(.132,-.028,0),.045,.026,skin,1.35,12,0,[0,1,0]);
+      tube(solePoint(.036,-.018,0),solePoint(.077,-.024,0),.047,.041,0x623721,1.36,14,0,[0,1,0]);
+      tube(solePoint(0,.002,0),solePoint(0,.029,0),.054,.052,0x59321e);
+      for(const side of [-1,1])tube(solePoint(-.016,.019,side*.043),solePoint(-.051,-.063,side*.051),.013,.012,0x532c19);
+      if(!pose)oval([ground[0],.001,ground[2]],.151,.001,.077,0x905b40);
       // Robe panels follow the actual knee, leaving shins and sandals visible.
       tube(mix(hip,knee,.99),hip,.137,.141,cloth,1.02,16,.055);
     }
@@ -221,17 +324,21 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
       next[1]=max(.03,next[1]);
       tube(tail,next,.039,.042,scarf,3.3,8);tail=next;
     }
-    tube(at(.47,.084,.18),at(.135,.137,-.094),.055,.046,scarf,1.34);
+    tube(at(.47,.084,.18),at(.30,.193,.055),.055,.054,scarf,1.34);
+    tube(at(.30,.193,.055),at(.135,.154,-.094),.054,.046,scarf,1.34);
     const neck=at(.56);
-    const look=nod*.22-.08*bend;
+    // Hold the speaker at eye level, with a small acknowledging nod.
+    const look=listen?lean-.035-.095*sin(PI*nod)-.025*sin(f*.048):build?turn*(lean-.04)-.08*bend-.095*sin(PI*nod):0;
     const headAt=(dy:number,dx=0,dz=0)=>add(neck,add(mul(spine,(dy-.56)*cos(look)+dx*sin(look)),add(mul(ahead,dx*cos(look)-(dy-.56)*sin(look)),mul(side,dz))));
+    if(build)actorYaw=facing*(smooth(112,146)+.075*sin(PI*smooth(112,146)));
     const head=headAt(.689,.022);
     oval(head,.147,.184,.139,skin,spine);
     oval(headAt(.61,.075),.123,id===0?.161:.127,.129,0x33221f,spine);
     oval(headAt(.681,.164),.029,.043,.026,skin,spine);
     for(const k of [-1,1]){
       oval(headAt(.693,.01,k*.135),.026,.038,.022,skin,spine);
-      oval(headAt(.724,.155,k*.053),.016,.011,.016,0x291c19,spine);
+      const blink=turn*(sin(PI*smooth(94,101))+sin(PI*smooth(268,275)));
+      oval(headAt(.716,.157,k*.053),.012,.012-.010*blink,.014,0x291c19,spine);
       tube(headAt(.745,.144,k*.079),headAt(.742,.16,k*.035),.008,.007,0x39241c);
     }
     oval(headAt(.826),.194,.115,.182,wrap,spine,18);
@@ -240,6 +347,7 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
       oval(headAt(.779+.036*j),.19-.008*j,.048,.183-.007*j,j===1&&id!==1?scarf:wrap,tilt,20);
     }
     tube(headAt(.795),headAt(.812),.191,.191,id===1?scarf:gold,.99,20);
+    actorYaw=0;
     const stop=startX+steps*stride;
     const rest:V=[stop+.72,.732,0];
     const payload=mix(add(pelvis,[.454+.025*sin(phase*PI),.196,0]),rest,build?smooth(64,101):0);
@@ -257,6 +365,7 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
       block(add(rest,[.405*col,(row-6)*.122,-.015]),row%2?0xbb6741:0xc67349);
     if(pose&&!listen)for(let i=0;i<(id===1?2:1);i++)block(add(payload,[0,.122*i,0]),i?0xe7854c:0xb85b2f);
     for(const k of [-1,1]){
+      actorYaw=turn*facing;
       const shoulder=at(.429,0,k*.202);
       let hand=at(-.068,.22,k*.245);
       if(!center&&!extra){
@@ -274,6 +383,7 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
         hand=listen?(k===1?mix(relaxed,at(.269,.187,.122),smooth(72,130)):relaxed)
           :mix(add(payload,[k*.048,-.032,k*.131]),relaxed,release);
         if(build)hand[2]+=k*.098*sin(PI*release);
+        if(k===1&&(listen||build))hand=mix(hand,at(.325,.203,-.047),listen?smooth(31,82):smooth(146,187));
       }
       const elbow=joint(shoulder,hand,[-sign,-1,k*.36],.302);
       elbow[1]=max(.092,elbow[1]);

@@ -1,3 +1,4 @@
+import { Hejaz } from "./Hejaz";
 import React from "react";
 import {
   AbsoluteFill,
@@ -7,7 +8,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { CanonicalCharacter } from "../components/CanonicalCharacter";
-import { BannerProp, DesertHorizon } from "../components/EditorialProps";
+import { BannerProp } from "../components/EditorialProps";
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP6_COLORS,
@@ -66,19 +67,24 @@ const WarriorSilhouette: React.FC<{
   trim: string;
   cycle: number;
   stagger?: number;
-}> = ({ x, y, scale, facing, color, trim, cycle, stagger = 0 }) => {
+  fleeing?: boolean;
+}> = ({ x, y, scale, facing, color, trim, cycle, stagger = 0, fleeing = false }) => {
+  const tick=useCurrentFrame();
+  const moving=fleeing?1:1-interpolate(tick, [45,95,125,133,155,225],[0,1,1,0,0,1],{extrapolateLeft:"clamp",extrapolateRight:"clamp"});
   const stride = Math.sin(cycle);
-  const bob = -Math.abs(stride) * 5.5;
-  const lean = facing * (12 - stagger * 22);
-  const spearTilt = -24 + Math.sin(cycle * 0.9) * 5 + stagger * 34;
+  const bob = -2.8*stride*stride;
+  const lean = facing * (fleeing ? 25 : 12 - stagger * 22);
+  const spearTilt = (fleeing ? -58 : -24) + Math.sin(cycle * 0.9) * 5 + stagger * 34;
 
   return (
     <g transform={`translate(${x} ${y}) scale(${scale * facing} ${scale})`}>
       <ellipse cx={0} cy={2} rx={16} ry={4.5} fill={AP6_COLORS.text} opacity={0.18} />
       {[-1,1].map(k=>{
-        const lift=Math.max(0,k*Math.sin(cycle))*8;
-        const footX=k*11*Math.cos(cycle);
-        const footY=-2-lift;
+        const phase=((cycle/(Math.PI*2)+(k===1?0:.5))%1+1)%1;
+        const swing=Math.max(0,(phase-.5)*2);
+        const lift=(fleeing?10:6.5)*Math.sin(Math.PI*swing)**2*moving;
+        const footX=phase<.5?8-32*phase:-8+16*swing*swing*(3-2*swing);
+        const footY=-2.6-lift;
         const kneeX=footX*.5+3+lift*.6;
         const kneeY=(-22+bob+footY)*.5;
         return <path key={k} d={`M ${2*k} ${-22+bob} L ${kneeX} ${kneeY} L ${footX} ${footY} h 4`}
@@ -98,6 +104,79 @@ const WarriorSilhouette: React.FC<{
       </g>
     </g>
   );
+};
+
+// The figures illustrate a broken formation, not a casualty count.
+const rout = [
+  [125, -10,  0], [104, 1, 0], [147, -116, 4.9], [116, 3, 0], [142, 9, 0],
+  [164, -34, 0], [139,-152,4.4], [154, -3, 0], [177, 6, 4.7], [169, -54, 5.6],
+  [151,-175,4.7], [182,-87,4.2], [191,-32,4.1], [163,42,5.4], [199,13,4.6],
+];
+const ease=(n:number)=>{
+  const p=Math.max(0,Math.min(1,n));
+  return p*p*(3-2*p);
+};
+
+const BrokenRank:React.FC<{w:WarriorSpec;index:number;advance:number}>=({w,index,advance})=>{
+  const frame=useCurrentFrame();
+  const [delay,drift,speed]=rout[index];
+  const t=frame-delay;
+  const scale=w.scale*1.24;
+  const red=AP6_COLORS.danger, sand=AP6_COLORS.sand;
+  const start=w.baseX+advance;
+  const ground=1020+(w.baseY-880)*1.23;
+  const recoil=ease(t/12);
+  const turn=ease((t-5)/11);
+  const elapsed=Math.max(0,t-14);
+  const travel=speed*(elapsed<10?elapsed*elapsed/20:elapsed-5);
+  const x=start+recoil*(17+index%4*5)+travel;
+  const y=ground+drift*ease(t/(speed?94:25));
+  const gait=(-advance+travel)/scale*Math.PI/16+w.phase;
+  if(t<=0 || speed>0){
+    const dir=turn<.5?-1:1;
+    const shrink=1+drift*ease(t/94)*.0013;
+    return <g transform={`translate(${x} ${y}) scale(${scale*shrink})`}>
+      {speed>0&&elapsed>0&&[0,1,2].map(j=>{
+        const u=((elapsed+j*7)%21)/21;
+        return <ellipse key={j} cx={-9-54*u} cy={-1-u*9} rx={5+u*19} ry={3+u*8}
+          opacity={.46*Math.sin(Math.PI*u)*ease(elapsed/10)} fill="#ffe4ae"/>;
+      })}
+      <g transform={`scale(${1-.65*Math.sin(Math.PI*turn)} 1)`}>
+        <WarriorSilhouette x={0} y={0} scale={1} facing={dir} color={red} trim={sand}
+          cycle={gait} stagger={recoil*(1-turn)} fleeing={dir===1}/>
+      </g>
+    </g>;
+  }
+
+  // Knees give way before the shoulder hits the sand. The spear drops separately.
+  const drop=ease((t-3)/21), impact=Math.max(0,t-24);
+  const bounce=2.8*Math.sin(Math.PI*Math.min(1,impact/7));
+  const hipY=-22+13*ease(t/16)-bounce;
+  const hipX=drop*12;
+  const tilt= -12+102*drop+Math.sin(t*.26)*5*(1-drop);
+  const weapon=ease((t-6)/17);
+  const shield=ease((t-7)/19);
+  return <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    <ellipse cx={23*drop} cy={1} rx={16+32*drop} ry={4.7} fill="#633b2b" opacity=".31"/>
+    {[-1,1].map(k=><path key={k} d={`M${hipX} ${hipY} L${-6-1.4*k} ${-12-8*ease(t/10)+drop*(6+k*4)} L${-k*7*(1-drop)-drop*(20+k*3)} -2.6 h-4`}
+      stroke={red} strokeWidth="5.2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>)}
+    <g transform={`translate(${hipX} ${hipY}) rotate(${tilt})`}>
+      <path d="M6 -26Q25 -19 24 2L4 0Z" fill={red} opacity=".78"/>
+      <path d="M-10 -27Q0 -35 10 -27L12 4H-11Z" fill={red}/>
+      <rect x="-10" y="-11" width="20" height="4" fill={sand}/>
+      <circle cx="-1" cy="-40" r="8.5" fill={red}/>
+      <path d="M-9 -42Q-1 -49 7 -42" stroke={sand} strokeWidth="3" fill="none"/>
+      <path d={`M-2 -23L-9 -14L${-16+13*drop} -14`} stroke={red} strokeWidth="5" strokeLinecap="round" fill="none"/>
+    </g>
+    <g transform={`translate(${-9+weapon*28} ${-42+weapon*40}) rotate(${24*(1-weapon)+weapon*3})`}>
+      <path d="M-38 0H24" stroke="#4d362a" strokeWidth="2.6"/>
+      <path d="M-44 0L-34 -4V4Z" fill={sand}/>
+    </g>
+    <ellipse cx={-15+shield*(17+index%3*5)} cy={-36+shield*32} rx={8+shield*4} ry={12-shield*8}
+      stroke="#513228" strokeWidth="1.8" fill={sand}/>
+    {impact>0&&impact<22&&[-1,1].map(k=><ellipse key={k} cx={30+k*impact*1.65} cy={-impact*.65}
+      rx={14+impact} ry={6+.4*impact} fill="#ffdb9c" opacity={.65*Math.sin(impact*Math.PI/22)}/>)}
+  </g>;
 };
 
 /**
@@ -120,7 +199,7 @@ export const Scene04Badar: React.FC = () => {
     extrapolateRight: "clamp",
     easing: AP6_MOTION.easeOut,
   });
-  const clashBurst = interpolate(frame, [118, 155, 200], [0, 1, 0], {
+  const clashBurst = interpolate(frame, [87, 105, 130], [0, 1, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
@@ -129,7 +208,7 @@ export const Scene04Badar: React.FC = () => {
     fps,
     config: AP6_MOTION.springCalm,
   });
-  const fallProgress = interpolate(frame, [205, 286], [0, 1], {
+  const fallProgress = interpolate(frame, [158, 208], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: AP6_MOTION.easeInOut,
@@ -145,8 +224,8 @@ export const Scene04Badar: React.FC = () => {
     config: AP6_MOTION.springCalm,
   });
 
-  const muslimShiftX = chargeProgress * 120 + victoryGlow * 32;
-  const quraisyShiftX = -chargeProgress * 118 + quraisyRecoil * 82;
+  const muslimShiftX = chargeProgress * 148 + victoryGlow * 32 + 31*ease((frame-155)/76);
+  const quraisyShiftX = -chargeProgress * 139 + quraisyRecoil * 82;
   const shakeX = clashBurst > 0.1 ? Math.sin(frame * 2.8) * clashBurst * 5 : 0;
 
   return (
@@ -159,21 +238,7 @@ export const Scene04Badar: React.FC = () => {
         transform: `translateX(${shakeX}px)`,
       }}
     >
-      {/* Horizon bukit pasir full-bleed */}
-      <div style={{ position: "absolute", top: 690, left: 0, right: 0 }}>
-        <DesertHorizon scrollX={frame * 0.55} height={310} />
-      </div>
-      <div
-        style={{
-          position: "absolute",
-          left: 0,
-          right: 0,
-          top: 995,
-          bottom: 0,
-          backgroundColor: "#D8C194",
-        }}
-      />
-
+      <Hejaz place="badar"/>
       {/* Header & timeline */}
       <FullScreenHeader
         sceneNumber={AP6_SCENES.badar.number}
@@ -303,78 +368,33 @@ export const Scene04Badar: React.FC = () => {
         viewBox="0 0 1080 1920"
         style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
       >
-        <circle cx={210} cy={740} r={220} fill="#F7E3AC" opacity={0.2 + victoryGlow * 0.48} />
-
-        {[690, 770, 850].map((y, idx) => {
-          const xOff = (frame * (3 + idx * 0.8)) % 1080;
-          return (
-            <line
-              key={y}
-              x1={xOff - 100}
-              y1={y}
-              x2={xOff + 95}
-              y2={y}
-              stroke={AP6_COLORS.sandDark}
-              strokeWidth={3}
-              strokeLinecap="round"
-              opacity={0.42}
-            />
-          );
+        {Array.from({length:24},(_,i)=>{
+          const t=(frame/68+i*.137)%1;
+          const x=i%2?120+muslimShiftX+(i%7)*32-t*110:620+quraisyShiftX+(i%9)*33+t*110;
+          return <ellipse key={i} cx={x} cy={1050+(i%6)*23-t*59} rx={32+t*71} ry={10+t*24}
+            fill="#ffe5ba" opacity={.36*Math.sin(Math.PI*t)}/>;
         })}
-
-        {/* Debu kaki pasukan Muslim & Quraisy */}
-        {[120, 200, 260].map((dx, i) => (
-          <circle
-            key={`md-${i}`}
-            cx={dx + muslimShiftX - 48 - ((frame * 2 + i * 21) % 52)}
-            cy={1000 - (i % 2) * 32 - ((frame + i * 11) % 28)}
-            r={16 + ((frame + i * 9) % 22)}
-            fill={AP6_COLORS.dust}
-            opacity={0.4}
-          />
-        ))}
-        {[720, 800, 875, 930, 835].map((dx, i) => (
-          <circle
-            key={`qd-${i}`}
-            cx={dx + quraisyShiftX + 38 + ((frame * 2.2 + i * 19) % 56)}
-            cy={1025 - (i % 3) * 34 - ((frame + i * 13) % 30)}
-            r={20 + ((frame + i * 11) % 28)}
-            fill={AP6_COLORS.sandDark}
-            opacity={0.4}
-          />
-        ))}
-
         {/* 5 Prajurit Muslim */}
         {MUSLIM_WARRIORS.map((w) => (
           <WarriorSilhouette
             key={w.id}
             x={w.baseX + muslimShiftX}
-            y={w.baseY}
-            scale={w.scale}
+            y={1020+(w.baseY-880)*1.23}
+            scale={w.scale*1.24}
             facing={1}
             color={AP6_COLORS.accent}
             trim={AP6_COLORS.highlight}
-            cycle={frame * 0.28 + w.phase}
+            cycle={muslimShiftX/(w.scale*1.24)*Math.PI/16+w.phase}
           />
         ))}
 
         {/* 15 Prajurit Quraisy (3× lipat!) */}
-        {QURAISY_WARRIORS.map((w) => (
-          <WarriorSilhouette
-            key={w.id}
-            x={w.baseX + quraisyShiftX}
-            y={w.baseY}
-            scale={w.scale}
-            facing={-1}
-            color={AP6_COLORS.danger}
-            trim={AP6_COLORS.sand}
-            cycle={frame * 0.3 + w.phase}
-            stagger={quraisyRecoil * 0.85}
-          />
+        {QURAISY_WARRIORS.map((w,index) => (
+          <BrokenRank key={w.id} w={w} index={index} advance={-chargeProgress*139}/>
         ))}
 
         {clashBurst > 0.04 && (
-          <g transform="translate(490 920)" opacity={clashBurst * 0.92}>
+          <g transform="translate(471 1033)" opacity={clashBurst * 0.92}>
             <circle cx={0} cy={0} r={34 + (1 - clashBurst) * 85} fill="none" stroke={AP6_COLORS.highlight} strokeWidth={6} />
             {[-60, -25, 15, 55, 120, 160, 200, 240].map((ang, i) => {
               const rad = (ang * Math.PI) / 180;
@@ -398,18 +418,18 @@ export const Scene04Badar: React.FC = () => {
       </svg>
 
       {/* Panji Muslim (kiri) */}
-      <div style={{ position: "absolute", left: 26 + muslimShiftX * 0.6, top: 735 }}>
+      <div style={{ position: "absolute", left: 26 + muslimShiftX * 0.6, top: 872 }}>
         <BannerProp color={AP6_COLORS.accent} accentColor={AP6_COLORS.highlight} tiltDeg={8} wavePhase={frame * 0.2} label="BADAR" height={240} />
       </div>
 
       {/* Panji Quraisy (kanan, tumbang saat Abu Jahal jatuh) */}
-      <div style={{ position: "absolute", left: 720 + quraisyShiftX * 0.55, top: 730 }}>
+      <div style={{ position: "absolute", left: 825 + quraisyShiftX * 0.45, top: 867 }}>
         <BannerProp
           color={AP6_COLORS.danger}
           accentColor={AP6_COLORS.sand}
-          tiltDeg={interpolate(fallProgress, [0, 1], [-8, -80])}
+          tiltDeg={interpolate(fallProgress, [0, 1], [-8, 85])}
           wavePhase={frame * 0.22 * (1 - fallProgress * 0.85)}
-          label="QURAISY"
+          label={fallProgress<.52?"QURAISY":undefined}
           height={240}
         />
       </div>
