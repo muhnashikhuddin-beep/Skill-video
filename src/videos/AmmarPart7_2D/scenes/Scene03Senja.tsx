@@ -7,7 +7,8 @@ import {
   useVideoConfig,
 } from "remotion";
 import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
-import { Shiffin3D } from "../components/Shiffin3D";
+import { CharacterRig } from "../components/CharacterRig";
+import { CHARACTER_PRESETS } from "../components/characterPresets";
 import {
   EmissiveBloomOrb,
   EuphratesReflectionBand,
@@ -27,9 +28,10 @@ import {
 
 /**
  * Scene 03 — Saat Senja Turun & Semangkuk Susu (19.77 -> 29.97s, 306 frames).
- * 2 karakter 3D berhadapan di atas latar perkemahan Hijaz senja:
- * Sahabat berjalan masuk membawa mangkuk susu 3D kayu, lalu menyerahkannya langsung
- * ke tangan Ammar (tanpa mangkuk melayang!), dengan VisualFX sinematik.
+ * Komposisi Open Two-Shot (`front_three_quarter`) sesuai RIG_SPEC.md:
+ * Sahabat (`young_male`, serong kanan +20°) berjalan membawa mangkuk susu 3D lalu
+ * menyerahkannya ke Ammar (`ammar_elderly`, serong kiri -15°) sehingga wajah Ammar
+ * tetap tampak penuh ke penonton saat tersenyum menerima mangkuk.
  */
 export const Scene03Senja: React.FC = () => {
   const frame = useCurrentFrame();
@@ -46,6 +48,13 @@ export const Scene03Senja: React.FC = () => {
     extrapolateRight: "clamp",
     easing: AP7_MOTION.easeInOut,
   });
+
+  const companionLeft = interpolate(frame, [0, 92], [-290, -135], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: AP7_MOTION.easeOut,
+  });
+  const handoffDone = frame >= 126;
 
   return (
     <AbsoluteFill style={{ overflow: "hidden", opacity: fadeIn }}>
@@ -90,14 +99,35 @@ export const Scene03Senja: React.FC = () => {
         <VolumetricLightShafts id="s03-rays" tone="amber" originX={540} originY={190} intensity={0.18} />
         <EmissiveBloomOrb x={540} y={910} radius={110} color="#FFE09A" intensity={0.42} />
 
-        {/* Sahabat (kiri) menyerahkan mangkuk susu 3D langsung ke tangan Ammar (kanan) */}
-        <Shiffin3D
-          mode="receive"
-          width={1080}
-          height={740}
-          top={560}
-          left={0}
-          facing={-1}
+        {/* Open Two-Shot: Sahabat (kiri-depan) menyerahkan mangkuk susu 3D ke Ammar (kanan) */}
+        <CharacterRig
+          preset={CHARACTER_PRESETS.young_male}
+          mode={frame < 92 ? "walk" : "receive_bowl"}
+          poseRole="companion_offer"
+          propOverride="bowl"
+          showProp={!handoffDone}
+          facing="front_three_quarter"
+          yawSign={1}
+          windStrength={1.0}
+          width={760}
+          height={720}
+          top={605}
+          left={companionLeft}
+        />
+
+        <CharacterRig
+          preset={CHARACTER_PRESETS.ammar_elderly}
+          mode="receive_bowl"
+          poseRole="ammar_receive"
+          propOverride="bowl"
+          showProp={handoffDone}
+          facing="front_three_quarter"
+          yawSign={-1}
+          windStrength={1.1}
+          width={780}
+          height={730}
+          top={590}
+          left={285}
         />
 
         <FlowWindWisps tone="gold" count={22} opacity={0.45} areaTop={520} areaHeight={760} />

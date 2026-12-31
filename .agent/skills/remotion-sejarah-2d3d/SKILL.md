@@ -88,3 +88,9 @@ Sertakan efek-efek berikut pada adegan sinematik full-screen (tetap deterministi
 4. Sediakan npm script `render:<slug>` di `package.json` dan workflow **manual** `.github/workflows/render-<slug>.yml` (`on: workflow_dispatch`) dengan spesifikasi output:
    - H.264, `yuv420p`, `1080×1920`, `30 fps`, AAC `192k`, `-movflags +faststart`, diverifikasi `ffprobe`.
 5. Commit & push ke `main`, lalu jalankan render via `gh workflow run render-<slug>.yml --ref main` bila diminta pengguna.
+
+## 8. Registri Karakter (Wajib Cek Sebelum Membuat Scene)
+- Sebelum membuat adegan, WAJIB baca `src/videos/AmmarPart7_2D/components/characterPresets.ts` (atau lokasi file preset saat ini).
+- Jika tokoh sudah pernah dibuat, WAJIB pakai ulang preset yang ada agar wajah, usia, dan warna busana konsisten antar-episode.
+- Jika tokoh belum ada, tambahkan preset baru ke `characterPresets.ts` (dilarang hardcode di file scene) dan catat ringkasannya di `CHARACTER_LIST.md` (Nama, ID preset, ciri visual, episode pertama).
+

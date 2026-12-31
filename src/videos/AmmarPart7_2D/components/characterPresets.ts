@@ -146,6 +146,52 @@ export const CHARACTER_PRESETS = {
     sleeveStyle: "armored",
     defaultProp: "sword",
   },
+
+  /** Pengiring Ammar di Medan Shiffin (pasukan Ali bin Abi Thalib) */
+  shiffin_ally: {
+    id: "shiffin_ally",
+    gender: "male",
+    ageGroup: "adult",
+    scale: 1.05,
+    shoulderScale: 1.04,
+    spinePitch: 3,
+    strideStrength: 1.0,
+    skinTone: "#9C6443",
+    headwear: "turban",
+    headwearColor: "#CBB086",
+    headwearAccentColor: "#3D5C48",
+    beardStyle: "full_black",
+    outfit: "soldier_light",
+    robeColor: "#3D5C48",
+    armorColor: "#394240",
+    leatherColor: "#5C3D28",
+    shawlColor: "#62432E",
+    sleeveStyle: "armored",
+    defaultProp: "spear",
+  },
+
+  /** Komandan pasukan lawan di Shiffin (tunik arang & sorban marun gelap) */
+  shiffin_commander: {
+    id: "shiffin_commander",
+    gender: "male",
+    ageGroup: "adult",
+    scale: 1.04,
+    shoulderScale: 1.08,
+    spinePitch: 2,
+    strideStrength: 1.0,
+    skinTone: "#7D4C34",
+    headwear: "turban_tail",
+    headwearColor: "#5C2028",
+    headwearAccentColor: "#C99C53",
+    beardStyle: "full_black",
+    outfit: "armor_chainmail",
+    robeColor: "#383436",
+    armorColor: "#2E333B",
+    leatherColor: "#4D2C1E",
+    shawlColor: "#662229",
+    sleeveStyle: "armored",
+    defaultProp: "sword",
+  },
 } satisfies Record<string, CharacterConfig>;
 
 export type CharacterPresetId = keyof typeof CHARACTER_PRESETS;

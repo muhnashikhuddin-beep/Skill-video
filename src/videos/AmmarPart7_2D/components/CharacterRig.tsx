@@ -1,6 +1,10 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { CHARACTER_PRESETS, CharacterConfig } from "./characterPresets";
+import {
+  CHARACTER_PRESETS,
+  CharacterConfig,
+  CharacterProp,
+} from "./characterPresets";
 
 /**
  * CharacterRig.tsx — Sistem Rigging & Animasi Universal Karakter (Prioritas Hadap Depan)
@@ -16,7 +20,7 @@ import { CHARACTER_PRESETS, CharacterConfig } from "./characterPresets";
  *   alis tebal berkarakter, hidung tegas, garis senyum/wibawa, & jenggot penuh.
  * - Kostum Perang Shiffin (`armor_chainmail`): jubah krem/pasir, pelindung dada & bahu
  *   kulit cokelat dengan tekstur zirah gelap prosedural, serta selendang merah bata 6 segmen.
- * - Tangan menggenggam gagang tombak dengan jari & ibu jari melingkari batang kayu,
+ * - Tangan menggenggam gagang tombak/pedang dengan jari & ibu jari melingkari gagang,
  *   hierarki sendi bersarang penuh, walk/weight-shift cycle, phase delay kain 5 frame,
  *   dan micro-tremor tangan lansia (`Math.sin(frame * 0.9) * 1.4°`).
  */
@@ -47,6 +51,10 @@ export interface CharacterRigProps {
   left?: number;
   frameOverride?: number;
   scaleMul?: number;
+  propOverride?: CharacterProp;
+  showProp?: boolean;
+  hasShield?: boolean;
+  poseRole?: "ammar_receive" | "companion_offer";
 }
 
 type V = [number, number, number];
@@ -195,9 +203,25 @@ function renderCharacterRig(
     facing: CharacterRigFacing;
     yawSign: 1 | -1;
     scaleMul: number;
+    propOverride?: CharacterProp;
+    showProp: boolean;
+    hasShield: boolean;
+    poseRole?: "ammar_receive" | "companion_offer";
   }
 ) {
-  const { preset, mode, handTremor, windStrength, facing, yawSign, scaleMul } = opts;
+  const {
+    preset,
+    mode,
+    handTremor,
+    windStrength,
+    facing,
+    yawSign,
+    scaleMul,
+    propOverride,
+    showProp,
+    hasShield,
+    poseRole,
+  } = opts;
 
   const rgba = new Uint32Array(pixels.buffer, pixels.byteOffset, w * h);
   rgba.fill(0);
@@ -1350,41 +1374,67 @@ function renderCharacterRig(
   }
 
   // ── 7. Lengan L/R Bersarang (Pelindung Bahu Kulit Cokelat + Zirah + Jari Menggenggam) ──
+  const receiveOfferT = interpolate(frame, [95, 130], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const receiveSettleT = interpolate(frame, [145, 195], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
+  const battleStrike = isBattle
+    ? sin(frame * 0.14) * deg(28)
+    : 0;
+
   const buildAndDrawArm = (sideSign: -1 | 1) => {
-    const isSpearHand = sideSign === -1; // Tangan kanan (-X) memegang tombak
+    const isSpearHand = sideSign === -1; // Tangan kanan (-X) memegang senjata
     const oppPhase = wPhase + (sideSign === 1 ? PI : 0);
 
-    // Dalam basis +Z depan: rotX negatif mengangkat lengan ke depan (+Z), rotZ keluar menyamping
     const shoulderLift = sin(oppPhase) * deg(isWalk ? 6 : 3.5);
     let upperPitchX = isIdleSpear
       ? isSpearHand
         ? -deg(36) - tremorRad * 0.45
         : deg(12)
       : isReceive
-        ? -deg(42)
-        : isBattle
-          ? isSpearHand
-            ? -deg(56)
-            : deg(16)
-          : -sin(oppPhase) * deg(20);
+        ? poseRole === "companion_offer"
+          ? interpolate(receiveSettleT, [0, 1], [-deg(44) - receiveOfferT * deg(14), -deg(12)])
+          : interpolate(receiveOfferT, [0, 1], [-deg(14), -deg(38)])
+        : isWalk && (propOverride ?? preset.defaultProp) === "bowl" && showProp
+          ? -deg(36)
+          : isBattle
+            ? isSpearHand
+              ? -deg(54) - battleStrike
+              : -deg(28)
+            : -sin(oppPhase) * deg(20);
 
-    const upperSplayZ = isSpearHand ? -deg(12) : deg(10);
+    const upperSplayZ =
+      isReceive || (isWalk && (propOverride ?? preset.defaultProp) === "bowl" && showProp)
+        ? sideSign * deg(6)
+        : isSpearHand
+          ? -deg(12)
+          : deg(10);
 
     let elbowBendX = isIdleSpear
       ? isSpearHand
         ? -deg(58) - tremorRad * 0.85
         : -deg(26)
       : isReceive
-        ? -deg(48)
-        : isBattle
-          ? -deg(38)
-          : -deg(22) - max(0, sin(oppPhase)) * deg(26);
+        ? poseRole === "companion_offer"
+          ? interpolate(receiveSettleT, [0, 1], [-deg(52), -deg(18)])
+          : interpolate(receiveOfferT, [0, 1], [-deg(22), -deg(56)])
+        : isWalk && (propOverride ?? preset.defaultProp) === "bowl" && showProp
+          ? -deg(48)
+          : isBattle
+            ? isSpearHand
+              ? -deg(42) - battleStrike * 0.4
+              : -deg(52)
+            : -deg(22) - max(0, sin(oppPhase)) * deg(26);
 
     const shoulder = childBone(
       SpineUpG,
       [sideSign * 0.228 * shScale, 0.11, 0.01],
       upperPitchX,
-      0,
+      isReceive ? -sideSign * deg(12) : 0,
       upperSplayZ + sideSign * shoulderLift
     );
     const elbow = childBone(shoulder, [0, -0.285, 0], elbowBendX, 0, 0);
@@ -1403,7 +1453,6 @@ function renderCharacterRig(
       0
     );
 
-    // Pelindung bahu kulit cokelat (pauldron) atau lengan jubah
     if (preset.sleeveStyle === "armored") {
       smoothEllipsoid(
         add(shoulder.o, [sideSign * 0.012, 0.02, 0]),
@@ -1416,7 +1465,6 @@ function renderCharacterRig(
         11,
         { shininess: 24, specStrength: 0.16, pattern: "leather" }
       );
-      // Lapisan kedua pauldron + trim kuningan
       smoothEllipsoid(
         bonePt(shoulder, [sideSign * 0.01, -0.05, 0]),
         0.096,
@@ -1428,7 +1476,6 @@ function renderCharacterRig(
         9,
         { shininess: 22, specStrength: 0.14, pattern: "leather" }
       );
-      // Lengan atas zirah gelap
       smoothCapsule(shoulder.o, elbow.o, 0.088, 0.074, armorCol, 24, 1.0, {
         shininess: 30,
         specStrength: 0.22,
@@ -1441,7 +1488,6 @@ function renderCharacterRig(
 
     smoothEllipsoid(elbow.o, 0.076, 0.078, 0.076, robeInner, m3Identity(), 18, 9);
 
-    // Lengan bawah: pelindung kulit cokelat (bracer) + trim emas / kain jubah
     const cuffEnd = mix(elbow.o, wrist.o, 0.78);
     if (preset.sleeveStyle === "armored") {
       smoothCapsule(elbow.o, cuffEnd, 0.078, 0.066, leatherCol, 22, 1.0, {
@@ -1464,21 +1510,39 @@ function renderCharacterRig(
     }
 
     smoothCapsule(cuffEnd, wrist.o, 0.052, 0.042, skinCol, 18, 1.0);
-    smoothEllipsoid(wrist.o, 0.042, 0.042, 0.040, skinCol, m3Identity(), 16, 8);
+    smoothEllipsoid(wrist.o, 0.040, 0.040, 0.038, skinCol, m3Identity(), 16, 8);
 
     const handCenter = add(hand.o, [isSpearHand ? tremorShift : 0, 0, 0]);
-    smoothEllipsoid(handCenter, 0.050, 0.056, 0.048, skinCol, hand.m, 18, 9);
+    smoothEllipsoid(handCenter, 0.041, 0.046, 0.037, skinCol, hand.m, 18, 9);
 
     return { shoulder, elbow, wrist, hand, handCenter };
   };
 
-  const armR = buildAndDrawArm(-1); // Kanan karakter (-X, memegang tombak)
+  const armR = buildAndDrawArm(-1); // Kanan karakter (-X)
   const armL = buildAndDrawArm(1);  // Kiri karakter (+X)
 
-  // ── 8. PropSocket — Tombak dengan Jari Benar-Benar Menggenggam Gagang ──
-  const prop = preset.defaultProp ?? "spear";
-  if ((isIdleSpear || isWalk || isBattle) && prop === "spear") {
-    const grip = add(armR.handCenter, [-0.008, 0, 0.022]);
+  // ── 8. PropSocket — Tombak / Pedang / Perisai / Mangkuk Susu ──
+  const prop = propOverride ?? preset.defaultProp ?? "spear";
+
+  const drawFingersWrap = (gripPt: V, axisDir: V) => {
+    const fFwd = unit(cross([1, 0, 0], axisDir));
+    const fLat = unit(cross(axisDir, fFwd));
+    for (let fIdx = 0; fIdx < 4; fIdx++) {
+      const yOff = (fIdx - 1.5) * 0.020;
+      const base = add(gripPt, mul(axisDir, yOff));
+      const knuckle = add(base, add(mul(fLat, 0.026), mul(fFwd, 0.004)));
+      const mid = add(base, add(mul(fLat, 0.004), mul(fFwd, 0.028)));
+      const tip = add(base, add(mul(fLat, -0.022), mul(fFwd, 0.016)));
+      smoothCapsule(knuckle, mid, 0.011, 0.010, skinCol, 12);
+      smoothCapsule(mid, tip, 0.010, 0.0085, skinWarm, 12);
+    }
+    const thumbBase = add(gripPt, add(mul(axisDir, 0.040), mul(fLat, -0.024)));
+    const thumbTip = add(gripPt, add(mul(axisDir, 0.016), add(mul(fLat, 0.012), mul(fFwd, 0.026))));
+    smoothCapsule(thumbBase, thumbTip, 0.0125, 0.010, skinCol, 12);
+  };
+
+  if (showProp && (isIdleSpear || isWalk || isBattle) && prop === "spear") {
+    const grip = add(armR.handCenter, [-0.004, 0, 0.024]);
     const spearTiltX = (isBattle ? deg(42) : deg(8)) + tremorRad * 0.85;
     const spearTiltZ = deg(-5) + tremorRad * 0.4;
     const sDir = unit([sin(spearTiltZ), cos(spearTiltX), sin(spearTiltX)]);
@@ -1488,34 +1552,16 @@ function renderCharacterRig(
     const neckPos = add(grip, mul(sDir, 0.72));
     const tipPos = add(grip, mul(sDir, 1.01));
 
-    // Bayangan pangkal tombak di tanah
     const bs = project([buttPos[0], 0, buttPos[2]]);
     drawGroundShadow(bs[0], bs[1], charScale * 0.085, charScale * 0.022, 0.42);
 
-    // Batang kayu tombak melewati tengah genggaman
-    smoothCapsule(buttPos, neckPos, 0.0185, 0.0165, woodCol, 18, 1.0, {
+    smoothCapsule(buttPos, neckPos, 0.018, 0.016, woodCol, 18, 1.0, {
       shininess: 18,
       specStrength: 0.09,
     });
 
-    // 4 Jari & 1 Ibu Jari Melingkari Sisi Depan Gagang Tombak (+Z wrap)
-    const fFwd = unit(cross([1, 0, 0], sDir)); // ~ +Z
-    const fLat = unit(cross(sDir, fFwd));      // ~ -X/+X
-    for (let fIdx = 0; fIdx < 4; fIdx++) {
-      const yOff = (fIdx - 1.5) * 0.022;
-      const base = add(grip, mul(sDir, yOff));
-      const knuckle = add(base, add(mul(fLat, 0.028), mul(fFwd, 0.006)));
-      const mid = add(base, add(mul(fLat, 0.006), mul(fFwd, 0.030)));
-      const tip = add(base, add(mul(fLat, -0.025), mul(fFwd, 0.020)));
-      smoothCapsule(knuckle, mid, 0.0125, 0.0115, skinCol, 12);
-      smoothCapsule(mid, tip, 0.0115, 0.0095, skinWarm, 12);
-    }
-    // Ibu jari mengunci di bagian atas genggaman
-    const thumbBase = add(grip, add(mul(sDir, 0.042), mul(fLat, -0.024)));
-    const thumbTip = add(grip, add(mul(sDir, 0.018), add(mul(fLat, 0.012), mul(fFwd, 0.028))));
-    smoothCapsule(thumbBase, thumbTip, 0.014, 0.011, skinCol, 12);
+    drawFingersWrap(grip, sDir);
 
-    // Cincin kuningan (ferrule)
     smoothCapsule(
       add(grip, mul(sDir, 0.675)),
       add(grip, mul(sDir, 0.73)),
@@ -1527,7 +1573,6 @@ function renderCharacterRig(
       { shininess: 48, specStrength: 0.45 }
     );
 
-    // Mata tombak baja 4 sisi tajam
     const bladeSide = unit(cross(sDir, [0, 0, 1]));
     const bladeFwd = unit(cross(bladeSide, sDir));
     const bWidest = add(grip, mul(sDir, 0.80));
@@ -1554,7 +1599,6 @@ function renderCharacterRig(
     drawTriSmooth(bB, nBL, tipPos, nBL, bL, nBL, steelDark, steelMat);
     drawTriSmooth(bB, nBR, bR, nBR, tipPos, nBR, steelCol, steelMat);
 
-    // Panji merah bata berkibar lembut dengan phase delay
     const pBaseTop = add(grip, mul(sDir, 0.67));
     const pBaseBot = add(grip, mul(sDir, 0.51));
     const pMid = add(mix(pBaseTop, pBaseBot, 0.5), [
@@ -1570,8 +1614,45 @@ function renderCharacterRig(
     const penN = unit([0.1, 0.25, 1]);
     drawTriSmooth(pBaseTop, penN, pMid, penN, pBaseBot, penN, shawlCol);
     drawTriSmooth(pMid, penN, pTip, penN, pBaseBot, penN, shawlDark);
-  } else if (isReceive) {
-    const bowlCenter = mix(armL.handCenter, armR.handCenter, 0.5);
+  } else if (showProp && (isIdleSpear || isWalk || isBattle) && prop === "sword") {
+    const grip = add(armR.handCenter, [0, 0, 0.022]);
+    const swDir = unit([
+      sin(deg(18) + battleStrike * 0.35),
+      cos(deg(46) - battleStrike * 0.4),
+      sin(deg(46) - battleStrike * 0.4),
+    ]);
+    const swSide = unit(cross(swDir, [0, 0, 1]));
+    const pommel = add(grip, mul(swDir, -0.10));
+    const guardPos = add(grip, mul(swDir, 0.095));
+    const bladeMid = add(grip, mul(swDir, 0.40));
+    const bladeTip = add(grip, mul(swDir, 0.68));
+
+    smoothCapsule(pommel, guardPos, 0.018, 0.017, leatherCol, 14);
+    smoothEllipsoid(pommel, 0.028, 0.028, 0.028, goldCol, m3Identity(), 12, 6);
+    smoothCapsule(
+      add(guardPos, mul(swSide, -0.095)),
+      add(guardPos, mul(swSide, 0.095)),
+      0.016,
+      0.016,
+      goldCol,
+      14,
+      1.0,
+      { shininess: 48, specStrength: 0.44 }
+    );
+    drawFingersWrap(grip, swDir);
+
+    smoothCapsule(guardPos, bladeMid, 0.030, 0.026, steelCol, 14, 0.35, {
+      shininess: 60,
+      specStrength: 0.56,
+      rimStrength: 0.28,
+    });
+    smoothCapsule(bladeMid, bladeTip, 0.026, 0.004, steelCol, 14, 0.32, {
+      shininess: 60,
+      specStrength: 0.56,
+      rimStrength: 0.28,
+    });
+  } else if (showProp && (isReceive || isWalk) && prop === "bowl") {
+    const bowlCenter = add(mix(armL.handCenter, armR.handCenter, 0.5), [0, 0.018, 0.03]);
     smoothLathe(
       bowlCenter,
       m3Identity(),
@@ -1600,6 +1681,27 @@ function renderCharacterRig(
       { ambientLift: 0.72, specStrength: 0.22 }
     );
   }
+
+  // Perisai bundar di tangan kiri bila hasShield aktif
+  if (hasShield || prop === "shield") {
+    const shPos = add(armL.handCenter, [0.04, 0.02, 0.065]);
+    smoothEllipsoid(shPos, 0.22, 0.24, 0.042, 0x52392c, SpineUpG.m, 22, 10, {
+      shininess: 22,
+      specStrength: 0.14,
+      pattern: "leather",
+    });
+    smoothEllipsoid(
+      add(shPos, [0, 0, 0.035]),
+      0.072,
+      0.072,
+      0.026,
+      goldCol,
+      SpineUpG.m,
+      16,
+      8,
+      { shininess: 48, specStrength: 0.45 }
+    );
+  }
 }
 
 export const CharacterRig: React.FC<CharacterRigProps> = ({
@@ -1616,6 +1718,10 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   left = 0,
   frameOverride,
   scaleMul = 1.0,
+  propOverride,
+  showProp = true,
+  hasShield = false,
+  poseRole,
 }) => {
   const currentFrame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -1638,6 +1744,10 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
       facing,
       yawSign,
       scaleMul,
+      propOverride,
+      showProp,
+      hasShield,
+      poseRole,
     });
     ctx.putImageData(img, 0, 0);
   }, [
@@ -1653,6 +1763,10 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
     facing,
     yawSign,
     scaleMul,
+    propOverride,
+    showProp,
+    hasShield,
+    poseRole,
   ]);
 
   return (

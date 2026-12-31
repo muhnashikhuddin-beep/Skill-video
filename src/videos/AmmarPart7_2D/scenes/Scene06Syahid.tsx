@@ -7,7 +7,8 @@ import {
   useVideoConfig,
 } from "remotion";
 import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
-import { Shiffin3D } from "../components/Shiffin3D";
+import { CharacterRig } from "../components/CharacterRig";
+import { CHARACTER_PRESETS } from "../components/characterPresets";
 import {
   EmissiveBloomOrb,
   EuphratesReflectionBand,
@@ -27,9 +28,9 @@ import {
 
 /**
  * Scene 06 — Gugur Syahid & Pertemuan Keluarga Yasir (65.27 -> 73.20s, 238 frames).
- * - Shot 1 (0–92f): Dunia 3D penuh `Shiffin3D mode="charge3d"` (kamera low-angle
- *   tracking -> overhead zoom, langkah menapak, pedang 3D, selendang berkibar, tanpa gore)
- *   + volumetric light, flow wisps & emissive clash bloom, memudar lembut ke cahaya emas.
+ * - Shot 1 (0–92f): Medan Shiffin (`Hejaz place="badar"`) dengan 4 prajurit `CharacterRig`
+ *   berbeda (Ammar sepuh + pengiring vs prajurit & komandan lawan) menghadap serong depan,
+ *   kamera zoom dinamis & kilatan benturan emas tanpa gore.
  * - Shot 2 (92–238f): Latar malam Hijaz (`Hejaz place="night"`) dengan 3 bintang reuni
  *   keluarga syuhada (Yasir, Sumayyah & Ammar) + refleksi planar di Sungai Eufrat.
  */
@@ -55,6 +56,11 @@ export const Scene06Syahid: React.FC = () => {
     fps,
     config: AP7_MOTION.springCalm,
   });
+  const battleCamZoom = interpolate(frame, [0, 50, 92], [1.0, 1.08, 1.16], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: AP7_MOTION.easeInOut,
+  });
   const camZoom2 = interpolate(frame, [92, 238], [1.08, 1.0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -69,23 +75,85 @@ export const Scene06Syahid: React.FC = () => {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });
+  const chargeShift = interpolate(frame, [0, 56], [0, 58], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: AP7_MOTION.easeInOut,
+  });
 
   return (
     <AbsoluteFill style={{ overflow: "hidden", opacity: fadeIn }}>
       {!isReunionPhase ? (
-        <AbsoluteFill>
-          {/* Dunia 3D penuh ala Part 6 R10 — Ammar vs barisan pasukan lawan */}
-          <Shiffin3D
-            mode="charge3d"
-            width={1080}
-            height={1920}
-            facing={-1}
-          />
+        <AbsoluteFill
+          style={{
+            transformOrigin: "540px 960px",
+            transform: `scale(${battleCamZoom})`,
+          }}
+        >
+          <Hejaz place="badar" />
           <AbsoluteFill
             style={{
               background:
-                "linear-gradient(180deg, rgba(16,24,34,0.68) 0%, transparent 34%, transparent 72%, rgba(24,18,14,0.38) 100%)",
+                "linear-gradient(180deg, rgba(16,24,34,0.70) 0%, rgba(44,32,24,0.16) 44%, rgba(24,18,14,0.42) 100%)",
             }}
+          />
+
+          {/* Pengiring Ammar (kanan belakang) */}
+          <CharacterRig
+            preset={CHARACTER_PRESETS.shiffin_ally}
+            mode="battle_topdown"
+            propOverride="spear"
+            facing="front_three_quarter"
+            yawSign={-1}
+            windStrength={1.25}
+            width={620}
+            height={580}
+            top={560}
+            left={515 - chargeShift * 0.45}
+          />
+
+          {/* Prajurit lawan 1 (kiri belakang) */}
+          <CharacterRig
+            preset={CHARACTER_PRESETS.shiffin_soldier}
+            mode="battle_topdown"
+            propOverride="sword"
+            hasShield
+            facing="front_three_quarter"
+            yawSign={1}
+            windStrength={1.2}
+            width={620}
+            height={580}
+            top={585}
+            left={-65 + chargeShift * 0.55}
+          />
+
+          {/* Komandan lawan (kiri depan) */}
+          <CharacterRig
+            preset={CHARACTER_PRESETS.shiffin_commander}
+            mode="battle_topdown"
+            propOverride="sword"
+            hasShield
+            facing="front_three_quarter"
+            yawSign={1}
+            windStrength={1.3}
+            width={680}
+            height={640}
+            top={640}
+            left={-15 + chargeShift * 0.65}
+          />
+
+          {/* Ammar bin Yasir (kanan depan, maju gagah dengan pedang Shiffin!) */}
+          <CharacterRig
+            preset={CHARACTER_PRESETS.ammar_elderly}
+            mode="battle_topdown"
+            propOverride="sword"
+            facing="front_three_quarter"
+            yawSign={-1}
+            windStrength={1.35}
+            width={700}
+            height={660}
+            top={630}
+            left={395 - chargeShift * 0.65}
           />
 
           <VolumetricLightShafts id="s06-rays" tone="sunset" originX={220} originY={180} intensity={0.2} />

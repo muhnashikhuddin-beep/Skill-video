@@ -7,7 +7,8 @@ import {
   useVideoConfig,
 } from "remotion";
 import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
-import { Shiffin3D } from "../components/Shiffin3D";
+import { CharacterRig } from "../components/CharacterRig";
+import { CHARACTER_PRESETS } from "../components/characterPresets";
 import {
   EuphratesReflectionBand,
   FlowWindWisps,
@@ -26,8 +27,9 @@ import {
 
 /**
  * Scene 01 — Hook: Seteguk Susu di Medan Shiffin (0.00 -> 8.00s, 240 frames).
- * Memakai latar Hijaz/gurun perkemahan Part 6 R10 + karakter 3D Ammar identik
- * dengan fractal trees, volumetric light, flow wisps, planar reflection & bloom.
+ * Memakai latar Hijaz/gurun perkemahan + CharacterRig universal Ammar (>90 thn)
+ * menghadap serong depan (`front_three_quarter`), berjalan gagah dengan tombak,
+ * pohon fraktal, volumetric light, flow wisps & refleksi Eufrat.
  */
 export const Scene01Hook: React.FC = () => {
   const frame = useCurrentFrame();
@@ -50,7 +52,7 @@ export const Scene01Hook: React.FC = () => {
 
   return (
     <AbsoluteFill style={{ overflow: "hidden", opacity: fadeIn }}>
-      {/* Dunia perkemahan Hijaz + 3D Ammar dengan kamera zoom lembut */}
+      {/* Dunia perkemahan Hijaz + CharacterRig Ammar dengan kamera zoom lembut */}
       <AbsoluteFill
         style={{
           transformOrigin: "540px 980px",
@@ -91,14 +93,17 @@ export const Scene01Hook: React.FC = () => {
         {/* Volumetric light shafts diagonal (god rays senja) */}
         <VolumetricLightShafts id="s01-rays" tone="sunset" originX={180} originY={180} intensity={0.22} />
 
-        {/* Karakter 3D Ammar identik Part 6 R10 (kaki menapak Y=0) */}
-        <Shiffin3D
-          mode="stand"
+        {/* Karakter 3D Ammar Shiffin berjalan maju menghadap kamera (front_three_quarter) */}
+        <CharacterRig
+          preset={CHARACTER_PRESETS.ammar_elderly}
+          mode="walk"
+          windStrength={1.2}
+          facing="front_three_quarter"
+          yawSign={-1}
           width={1080}
-          height={680}
-          top={620}
+          height={700}
+          top={605}
           left={0}
-          facing={-1}
         />
 
         {/* Aliran partikel angin flow-map */}
