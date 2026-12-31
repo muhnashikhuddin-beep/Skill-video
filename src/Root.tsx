@@ -136,6 +136,8 @@ import { SejarahMasehiVideo } from "./videos/SejarahMasehi";
 import { SM_AUDIO_FILE, SM_CANVAS } from "./videos/SejarahMasehi/constants";
 import { AmmarPart6_2D } from "./videos/AmmarPart6_2D/AmmarPart6_2D";
 import { AP6_CANVAS } from "./videos/AmmarPart6_2D/theme";
+import { AmmarPart7_2D } from "./videos/AmmarPart7_2D/AmmarPart7_2D";
+import { AP7_CANVAS } from "./videos/AmmarPart7_2D/theme";
 
 const iltifatTiming = iltifatTimingJson as IltifatTiming;
 
@@ -570,6 +572,14 @@ export const RemotionRoot: React.FC = () => {
         fps={AP6_CANVAS.fps}
         width={AP6_CANVAS.width}
         height={AP6_CANVAS.height}
+      />
+      <Composition
+        id={AP7_CANVAS.id}
+        component={AmmarPart7_2D}
+        durationInFrames={AP7_CANVAS.totalFrames}
+        fps={AP7_CANVAS.fps}
+        width={AP7_CANVAS.width}
+        height={AP7_CANVAS.height}
       />
     </>
   );

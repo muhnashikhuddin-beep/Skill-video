@@ -44,6 +44,7 @@
     "render:ammar-part1": "python3 .agent/skills/seri-ammar/ammar.py part1 public/audio/amar-1.wav && remotion render src/Root.tsx AmmarPart1 out/ammar_bin_yasir_part1.mp4 --codec=h264 --crf=20",
     "render:ammar-part5": "remotion render src/Root.tsx AmmarPart5 out/ammar_bin_yasir_part5.mp4 --codec=h264 --crf=20 --pixel-format=yuv420p --audio-codec=aac",
     "render:ammar-part6-2d": "remotion render src/Root.tsx AmmarPart6-2D out/ammar_bin_yasir_part6_2d.mp4 --codec=h264 --crf=20 --pixel-format=yuv420p --audio-codec=aac",
+    "render:ammar-part7-2d": "remotion render src/Root.tsx AmmarPart7-2D out/ammar_bin_yasir_part7_2d.mp4 --codec=h264 --crf=20 --pixel-format=yuv420p --audio-codec=aac",
     "render:rukun-wudhu": "remotion render src/index.ts RukunWudhu out/rukun_wudhu_fathul_qorib.mp4 --codec=h264 --crf=20",
     "render:hushun": "remotion render src/Root.tsx HushunHamidiyyah out/video.mp4 --codec=h264 --crf=20",
     "render:mukjizat-part1": "remotion render src/Root.tsx MukjizatPanganAirPart1 out/mukjizat_pangan_air_part1.mp4 --codec=h264 --crf=20",
