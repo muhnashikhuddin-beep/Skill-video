@@ -60,15 +60,20 @@ export const Scene06Syahid: React.FC = () => {
 
   const badge = !isReunionPhase
     ? frame < 46
-      ? "Kamera 3D · Maju ke Medan"
-      : "Kamera Atas · Syahid di Shiffin"
+      ? "Kamera 3D · Berhadapan di Shiffin"
+      : "Kamera Atas · Benturan Medan"
     : "Langit Malam · Keluarga Syuhada";
+
+  const clashBurst = interpolate(frame, [52, 60, 74], [0, 1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+  });
 
   return (
     <AbsoluteFill style={{ overflow: "hidden", opacity: fadeIn }}>
       {!isReunionPhase ? (
         <AbsoluteFill>
-          {/* Dunia 3D penuh ala Part 6 R10 */}
+          {/* Dunia 3D penuh ala Part 6 R10 — Ammar vs barisan pasukan lawan */}
           <Shiffin3D
             mode="charge3d"
             width={1080}
@@ -81,6 +86,40 @@ export const Scene06Syahid: React.FC = () => {
                 "linear-gradient(180deg, rgba(16,24,34,0.68) 0%, transparent 34%, transparent 72%, rgba(24,18,14,0.38) 100%)",
             }}
           />
+
+          {/* Kilatan benturan pedang-tombak bersih (tanpa gore) */}
+          {clashBurst > 0.03 && (
+            <svg
+              width={360}
+              height={360}
+              viewBox="0 0 360 360"
+              style={{
+                position: "absolute",
+                left: "48%",
+                top: "48%",
+                transform: "translate(-50%, -50%)",
+                zIndex: 10,
+                pointerEvents: "none",
+              }}
+            >
+              <circle
+                cx={180}
+                cy={180}
+                r={26 + (1 - clashBurst) * 110}
+                fill="none"
+                stroke="#FFFDF2"
+                strokeWidth={8 * clashBurst}
+                opacity={clashBurst * 0.9}
+              />
+              <circle
+                cx={180}
+                cy={180}
+                r={18 + (1 - clashBurst) * 44}
+                fill="#FFEFA8"
+                opacity={clashBurst * 0.62}
+              />
+            </svg>
+          )}
 
           {/* Transisi cahaya emas bersih (tanpa gore) */}
           {goldenFade > 0.02 && (

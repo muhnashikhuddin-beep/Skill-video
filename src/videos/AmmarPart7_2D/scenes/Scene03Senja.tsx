@@ -6,7 +6,6 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { MilkBowl } from "../../AmmarPart6_2D/components/EditorialProps";
 import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
 import { Shiffin3D } from "../components/Shiffin3D";
 import { FullScreenHeader } from "../FullScreenHeader";
@@ -20,8 +19,9 @@ import {
 
 /**
  * Scene 03 — Saat Senja Turun & Semangkuk Susu (19.77 -> 29.97s, 306 frames).
- * Latar perkemahan Hijaz senja (`Hejaz place="camp"`) + 3D Ammar mode `receive`
- * yang menunduk lembut, berkedip, dan mengulurkan kedua tangan menyambut susu.
+ * 2 karakter 3D berhadapan di atas latar perkemahan Hijaz senja:
+ * Sahabat berjalan masuk membawa mangkuk susu 3D kayu, lalu menyerahkannya langsung
+ * ke tangan Ammar (tanpa mangkuk melayang!).
  */
 export const Scene03Senja: React.FC = () => {
   const frame = useCurrentFrame();
@@ -33,75 +33,40 @@ export const Scene03Senja: React.FC = () => {
   });
   const headerSpring = spring({ frame, fps, config: AP7_MOTION.springCalm });
 
-  const offerProgress = interpolate(frame, [130, 215], [0, 1], {
+  const camZoom = interpolate(frame, [0, 140, 260, 306], [1.0, 1.02, 1.08, 1.08], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: AP7_MOTION.easeOut,
+    easing: AP7_MOTION.easeInOut,
   });
-  const bowlX = interpolate(offerProgress, [0, 1], [65, 290]);
-  const bowlY = interpolate(offerProgress, [0, 1], [1035, 925]);
 
   return (
     <AbsoluteFill style={{ overflow: "hidden", opacity: fadeIn }}>
-      <Hejaz place="camp" />
-
-      {/* Nuansa senja amber lebih dalam saat matahari turun */}
       <AbsoluteFill
         style={{
-          background:
-            "linear-gradient(180deg, rgba(22,26,44,0.62) 0%, rgba(164,90,62,0.22) 50%, rgba(242,190,118,0.22) 66%, rgba(36,24,18,0.42) 100%)",
+          transformOrigin: "540px 980px",
+          transform: `scale(${camZoom})`,
         }}
-      />
+      >
+        <Hejaz place="camp" />
 
-      {/* Karakter 3D Ammar menunduk lembut & mengulurkan tangan menerima susu */}
-      <Shiffin3D
-        mode="receive"
-        width={1080}
-        height={700}
-        top={600}
-        left={125}
-        facing={-1}
-      />
-
-      {/* Mangkuk susu bercahaya disodorkan dari kiri ke hadapan tangan 3D Ammar */}
-      {offerProgress > 0.02 && (
-        <div
+        {/* Nuansa senja amber lebih dalam saat matahari turun */}
+        <AbsoluteFill
           style={{
-            position: "absolute",
-            left: bowlX,
-            top: bowlY,
-            opacity: interpolate(offerProgress, [0, 0.25], [0, 1], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-            }),
-            transform: `scale(${0.86 + offerProgress * 0.14})`,
-            zIndex: 8,
+            background:
+              "linear-gradient(180deg, rgba(22,26,44,0.62) 0%, rgba(164,90,62,0.22) 50%, rgba(242,190,118,0.18) 66%, rgba(36,24,18,0.42) 100%)",
           }}
-        >
-          <MilkBowl
-            size={230}
-            ripplePhase={(frame / fps) * 0.6}
-            glowOpacity={0.62 + offerProgress * 0.32}
-          />
-          <div
-            style={{
-              marginTop: 8,
-              textAlign: "center",
-              padding: "6px 16px",
-              borderRadius: 999,
-              backgroundColor: "rgba(30, 29, 27, 0.78)",
-              border: `1.5px solid ${AP7_COLORS.highlight}`,
-              color: "#F8E3AA",
-              fontFamily: AP7_FONTS.sans,
-              fontSize: 20,
-              fontWeight: 700,
-              letterSpacing: "0.06em",
-            }}
-          >
-            Seteguk Susu
-          </div>
-        </div>
-      )}
+        />
+
+        {/* Sahabat (kiri) menyerahkan mangkuk susu 3D langsung ke tangan Ammar (kanan) */}
+        <Shiffin3D
+          mode="receive"
+          width={1080}
+          height={740}
+          top={560}
+          left={0}
+          facing={-1}
+        />
+      </AbsoluteFill>
 
       <FullScreenHeader
         sceneNumber={AP7_SCENES.senja.number}
