@@ -8,6 +8,13 @@ import {
   useVideoConfig,
 } from "remotion";
 import { Worker } from "./Scene06Bilal";
+import {
+  EmissiveBloomOrb,
+  FlowWindWisps,
+  FractalBranchTree,
+  ProceduralGrainOverlay,
+  VolumetricLightShafts,
+} from "../../AmmarPart7_2D/components/VisualFX";
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP6_ARABIC_STYLE,
@@ -102,6 +109,19 @@ export const Scene05Kabar: React.FC = () => {
         </div>
       </FullScreenHeader>
 
+      <svg
+        width={1080}
+        height={1920}
+        viewBox="0 0 1080 1920"
+        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+      >
+        <FractalBranchTree x={84} y={1080} scale={1.12} seed={6} opacity={0.76} />
+        <FractalBranchTree x={1000} y={1100} scale={1.0} seed={15} opacity={0.7} />
+      </svg>
+      <EmissiveBloomOrb x={980} y={780} radius={130} color="#FFE49E" intensity={0.48} />
+      <VolumetricLightShafts id="p6-s05-rays" tone="amber" originX={960} originY={180} intensity={0.2} />
+      <FlowWindWisps tone="gold" count={22} opacity={0.46} areaTop={460} areaHeight={860} />
+      <ProceduralGrainOverlay opacity={0.045} />
       <Worker pose="listen" top={452} height={724} left={201} />
       {/* Kartu Kutipan Arab RTL satu baris */}
       <div

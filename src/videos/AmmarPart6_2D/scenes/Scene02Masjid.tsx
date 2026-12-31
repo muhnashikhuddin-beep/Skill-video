@@ -8,6 +8,12 @@ import {
   useVideoConfig,
 } from "remotion";
 import { Worker } from "./Scene06Bilal";
+import {
+  EmissiveBloomOrb,
+  FlowWindWisps,
+  ProceduralGrainOverlay,
+  VolumetricLightShafts,
+} from "../../AmmarPart7_2D/components/VisualFX";
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP6_COLORS,
@@ -170,6 +176,11 @@ export const Scene02Masjid: React.FC = () => {
           bersabda
         </span>
       </div>
+      {/* Sinar cahaya lembut dari arah kanan (mewakili keberadaan Rasulullah ﷺ tanpa penggambaran) */}
+      <EmissiveBloomOrb x={980} y={880} radius={130} color="#FFE49E" intensity={0.45 * badgeSpring + 0.15} />
+      <VolumetricLightShafts id="p6-s02-rays" tone="amber" originX={960} originY={200} intensity={0.18} />
+      <FlowWindWisps tone="gold" count={22} opacity={0.44} areaTop={480} areaHeight={820} />
+      <ProceduralGrainOverlay opacity={0.04} />
     </AbsoluteFill>
   );
 };

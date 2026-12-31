@@ -9,6 +9,12 @@ import {
 } from "remotion";
 import { CanonicalCharacter } from "../components/CanonicalCharacter";
 import { BannerProp } from "../components/EditorialProps";
+import {
+  FlowWindWisps,
+  FractalBranchTree,
+  ProceduralGrainOverlay,
+  VolumetricLightShafts,
+} from "../../AmmarPart7_2D/components/VisualFX";
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP6_COLORS,
@@ -510,6 +516,18 @@ export const Scene04Badar: React.FC = () => {
           <path d="M 17 17 L 35 35 M 35 17 L 17 35" stroke="#FFFDF8" strokeWidth={4.5} strokeLinecap="round" />
         </svg>
       </div>
+      <svg
+        width={1080}
+        height={1920}
+        viewBox="0 0 1080 1920"
+        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+      >
+        <FractalBranchTree x={68} y={880} scale={0.85} seed={12} opacity={0.62} />
+        <FractalBranchTree x={1012} y={880} scale={0.85} seed={21} opacity={0.62} />
+      </svg>
+      <VolumetricLightShafts id="p6-s04-rays" tone="sunset" originX={220} originY={180} intensity={0.18} />
+      <FlowWindWisps tone="gold" count={24} opacity={0.48} areaTop={520} areaHeight={760} />
+      <ProceduralGrainOverlay opacity={0.045} />
     </AbsoluteFill>
   );
 };

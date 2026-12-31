@@ -8,6 +8,13 @@ import {
   useVideoConfig,
 } from "remotion";
 import { MilkBowl } from "../components/EditorialProps";
+import {
+  EmissiveBloomOrb,
+  EuphratesReflectionBand,
+  FlowWindWisps,
+  ProceduralGrainOverlay,
+  VolumetricLightShafts,
+} from "../../AmmarPart7_2D/components/VisualFX";
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP6_ARABIC_STYLE,
@@ -69,6 +76,18 @@ export const Scene07Waktu: React.FC = () => {
       }}
     >
       <Hejaz place="night"/>
+      <EuphratesReflectionBand
+        id="p6-s07-eufrat"
+        topY={1375}
+        height={530}
+        tone="night"
+        orbX={540}
+        orbColor="#F7D36C"
+      />
+      <VolumetricLightShafts id="p6-s07-rays" tone="moonlight" originX={540} originY={180} intensity={0.18} />
+      <EmissiveBloomOrb x={540} y={960} radius={165} color="#FFE49E" intensity={0.55 * bowlSpring} />
+      <FlowWindWisps tone="silver" count={22} opacity={0.44} areaTop={360} areaHeight={980} />
+      <ProceduralGrainOverlay opacity={0.04} />
       <FullScreenHeader
         sceneNumber={AP6_SCENES.waktu.number}
         sceneLabel={AP6_SCENES.waktu.label}

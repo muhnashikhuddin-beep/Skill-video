@@ -8,6 +8,12 @@ import {
 } from "remotion";
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
+  EmissiveBloomOrb,
+  FlowWindWisps,
+  ProceduralGrainOverlay,
+  VolumetricLightShafts,
+} from "../../AmmarPart7_2D/components/VisualFX";
+import {
   AP6_COLORS,
   AP6_FONT_SIZES,
   AP6_FONTS,
@@ -464,6 +470,21 @@ export const Scene06Bilal: React.FC = () => {
     <AbsoluteFill style={{overflow:"hidden",opacity:fadeIn}}>
       <canvas ref={canvas} width={1080} height={1920} />
       <AbsoluteFill style={{background:"linear-gradient(180deg,rgba(255,249,232,.76),transparent 36%)"}}/>
+      <VolumetricLightShafts id="p6-s06-rays" tone="amber" originX={220} originY={160} intensity={0.18} />
+      {frame >= 122 && frame <= 152 && (
+        <EmissiveBloomOrb
+          x={540}
+          y={940}
+          radius={115}
+          color="#FFEFA8"
+          intensity={interpolate(frame, [122, 132, 152], [0, 0.85, 0], {
+            extrapolateLeft: "clamp",
+            extrapolateRight: "clamp",
+          })}
+        />
+      )}
+      <FlowWindWisps tone="gold" count={24} opacity={0.44} areaTop={460} areaHeight={860} />
+      <ProceduralGrainOverlay opacity={0.045} />
       <FullScreenHeader
         sceneNumber={AP6_SCENES.bilal.number}
         sceneLabel={AP6_SCENES.bilal.label}

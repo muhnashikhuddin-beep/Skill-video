@@ -3,16 +3,19 @@ import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import {
   AP6_COLORS,
   AP6_END_CARD_START_SEC,
-  AP6_FONT_SIZES,
   AP6_FONTS,
   AP6_SAFE_ZONE,
+  AP6_SCENES,
 } from "./theme";
 import { AP6_TRANSCRIPT } from "./transcript";
 
 /**
- * Subtitle progresif PER KATA tanpa teks transparan/bayangan kata mendatang.
- * Hanya kata yang sudah & sedang diucapkan yang ditampilkan (opacity solid 100%).
- * Diberi jarak kanan yang aman agar tidak bertabrakan dengan watermark [MN] @nashih.muh.
+ * Subtitle progresif PER KATA bersih tanpa kotak/latar belakang putih
+ * (mengikuti standar skill remotion-sejarah-2d3d / Part 7).
+ * - Pada adegan gelap/malam/badar/pasir hangat: teks #FFF9EC + kata aktif #F7D36C
+ *   dengan bayangan gelap tegas agar mudah terbaca di HP.
+ * - Pada adegan kertas terang (Scene 03 Nubuat): teks #1E1D1B + kata aktif #2C5E4F.
+ * Memberi jarak kanan aman agar tidak bertabrakan dengan watermark [MN] @nashih.muh.
  */
 export const Subtitle: React.FC = () => {
   const frame = useCurrentFrame();
@@ -46,67 +49,73 @@ export const Subtitle: React.FC = () => {
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
 
+  const isLightPaper =
+    frame >= AP6_SCENES.nubuat.from && frame < AP6_SCENES.badar.from;
+
   return (
     <div
       style={{
         position: "absolute",
         left: AP6_SAFE_ZONE.left,
-        right: AP6_SAFE_ZONE.right + 225, // ruang aman untuk [MN] @nashih.muh
-        bottom: AP6_SAFE_ZONE.bottom + 8,
+        right: AP6_SAFE_ZONE.right + 230,
+        bottom: AP6_SAFE_ZONE.bottom + 14,
         opacity: fadeOut,
         zIndex: 24,
         pointerEvents: "none",
       }}
     >
-      <div
+      <p
         style={{
-          borderTop: `2.5px solid ${AP6_COLORS.highlight}`,
-          padding: "12px 16px",
-          backgroundColor: "rgba(253, 252, 249, 0.94)",
-          borderRadius: "0 0 12px 12px",
+          margin: 0,
+          fontFamily: AP6_FONTS.sans,
+          fontSize: 40,
+          fontWeight: 700,
+          lineHeight: 1.32,
+          letterSpacing: "-0.01em",
+          color: isLightPaper ? AP6_COLORS.text : "#FFF9EC",
+          textShadow: isLightPaper
+            ? "none"
+            : "0 2px 10px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.92)",
         }}
       >
-        <p
-          style={{
-            margin: 0,
-            fontFamily: AP6_FONTS.sans,
-            fontSize: AP6_FONT_SIZES.subtitle,
-            fontWeight: 600,
-            lineHeight: 1.36,
-            color: AP6_COLORS.text,
-            letterSpacing: "-0.01em",
-          }}
-        >
-          {visibleWords.map((token, idx) => {
-            const isActive =
-              currentSec >= token.startSec && currentSec < token.endSec;
+        {visibleWords.map((token, idx) => {
+          const isActive =
+            currentSec >= token.startSec && currentSec < token.endSec;
 
-            const color =
-              isActive || token.highlight ? AP6_COLORS.accent : AP6_COLORS.text;
+          const color = isLightPaper
+            ? isActive || token.highlight
+              ? AP6_COLORS.accent
+              : AP6_COLORS.text
+            : isActive
+              ? "#F7D36C"
+              : token.highlight
+                ? "#FBE39E"
+                : "#FFF9EC";
 
-            return (
-              <React.Fragment key={`${activeSegment.id}-${idx}`}>
-                <span
-                  style={{
-                    color,
-                    fontWeight: isActive || token.highlight ? 800 : 600,
-                    textDecoration: isActive ? "underline" : "none",
-                    textDecorationColor: AP6_COLORS.highlight,
-                    textDecorationThickness: isActive ? 3 : 0,
-                    textUnderlineOffset: 7,
-                    fontFamily:
-                      token.word === "ﷺ" ? AP6_FONTS.arabic : AP6_FONTS.sans,
-                    fontSize: token.word === "ﷺ" ? "1.32em" : undefined,
-                  }}
-                >
-                  {token.word}
-                </span>
-                {idx < visibleWords.length - 1 ? " " : ""}
-              </React.Fragment>
-            );
-          })}
-        </p>
-      </div>
+          return (
+            <React.Fragment key={`${activeSegment.id}-${idx}`}>
+              <span
+                style={{
+                  color,
+                  fontWeight: isActive || token.highlight ? 800 : 700,
+                  textDecoration: isActive ? "underline" : "none",
+                  textDecorationColor: isLightPaper
+                    ? AP6_COLORS.highlight
+                    : "#F7D36C",
+                  textDecorationThickness: isActive ? 4 : 0,
+                  textUnderlineOffset: 8,
+                  fontFamily:
+                    token.word === "ﷺ" ? AP6_FONTS.arabic : AP6_FONTS.sans,
+                  fontSize: token.word === "ﷺ" ? "1.28em" : undefined,
+                }}
+              >
+                {token.word}
+              </span>
+              {idx < visibleWords.length - 1 ? " " : ""}
+            </React.Fragment>
+          );
+        })}
+      </p>
     </div>
   );
 };

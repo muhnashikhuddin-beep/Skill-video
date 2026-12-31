@@ -8,6 +8,12 @@ import {
   useVideoConfig,
 } from "remotion";
 import { Worker } from "./Scene06Bilal";
+import {
+  FlowWindWisps,
+  FractalBranchTree,
+  ProceduralGrainOverlay,
+  VolumetricLightShafts,
+} from "../../AmmarPart7_2D/components/VisualFX";
 
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
@@ -210,6 +216,18 @@ export const Scene01Hook: React.FC = () => {
       </svg>
 
       <Worker pose="run" top={1061} height={462} />
+      <svg
+        width={1080}
+        height={1920}
+        viewBox="0 0 1080 1920"
+        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+      >
+        <FractalBranchTree x={68} y={810} scale={0.72} seed={3} opacity={0.62} />
+        <FractalBranchTree x={74} y={1395} scale={0.92} seed={8} opacity={0.7} />
+      </svg>
+      <VolumetricLightShafts id="p6-s01-rays" tone="amber" originX={860} originY={120} intensity={0.14} />
+      <FlowWindWisps tone="gold" count={20} opacity={0.42} areaTop={460} areaHeight={980} />
+      <ProceduralGrainOverlay opacity={0.04} />
     </AbsoluteFill>
   );
 };

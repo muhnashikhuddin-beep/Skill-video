@@ -1,12 +1,17 @@
 import React from "react";
-import { Img, staticFile } from "remotion";
-import { AP6_COLORS, AP6_FONTS, AP6_SAFE_ZONE } from "./theme";
+import { Img, staticFile, useCurrentFrame } from "remotion";
+import { AP6_COLORS, AP6_FONTS, AP6_SAFE_ZONE, AP6_SCENES } from "./theme";
 
 /**
- * Watermark monogram MN + tulisan @nashih.muh tepat di sampingnya,
- * berada di pojok kanan bawah di atas safe zone bawah.
+ * Watermark monogram MN + tulisan @nashih.muh tepat di sampingnya.
+ * Otomatis beralih ke tinta terang di atas latar gelap/pasir (adegan non-kertas).
  */
 export const Watermark: React.FC = () => {
+  const frame = useCurrentFrame();
+  const isLightPaper =
+    (frame >= AP6_SCENES.nubuat.from && frame < AP6_SCENES.badar.from) ||
+    frame >= AP6_SCENES.endCard.from;
+
   return (
     <div
       style={{
@@ -16,13 +21,15 @@ export const Watermark: React.FC = () => {
         display: "flex",
         alignItems: "center",
         gap: 10,
-        opacity: 0.72,
+        opacity: isLightPaper ? 0.72 : 0.86,
         zIndex: 30,
         pointerEvents: "none",
       }}
     >
       <Img
-        src={staticFile("images/watermark-mn-dark.png")}
+        src={staticFile(
+          isLightPaper ? "images/watermark-mn-dark.png" : "images/watermark-mn-light.png"
+        )}
         alt="MN"
         style={{
           width: 44,
@@ -36,8 +43,10 @@ export const Watermark: React.FC = () => {
           fontSize: 22,
           fontWeight: 600,
           letterSpacing: "0.01em",
-          color: AP6_COLORS.text,
-          textShadow: "0 1px 6px rgba(247, 244, 238, 0.85)",
+          color: isLightPaper ? AP6_COLORS.text : "#FFF9EC",
+          textShadow: isLightPaper
+            ? "0 1px 6px rgba(247, 244, 238, 0.85)"
+            : "0 1px 6px rgba(0, 0, 0, 0.65)",
           whiteSpace: "nowrap",
         }}
       >
