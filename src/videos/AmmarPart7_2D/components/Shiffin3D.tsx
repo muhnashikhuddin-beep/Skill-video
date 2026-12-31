@@ -47,48 +47,123 @@ interface ActorPalette {
   wrap: number;
   gold: number;
   beard: number;
+  trim: number;
+  heightScale?: number;
+  widthScale?: number;
+  headgear?: "turban" | "helmet" | "keffiyeh";
+  beardStyle?: "full" | "short" | "grey" | "long";
+  hasLongTail?: boolean;
 }
 
-const PALETTES: Record<"ammar" | "companion" | "enemy" | "enemyDark" | "ally", ActorPalette> = {
+const PALETTES: Record<
+  "ammar" | "companion" | "enemy1" | "enemy2" | "enemy3" | "enemy4" | "ally",
+  ActorPalette
+> = {
+  // Ammar bin Yasir — identik dengan Part 6 R10 (jubah krem cerah, selendang tosca, sorban putih)
   ammar: {
     skin: 0xb87950,
     cloth: 0xffedcd,
     scarf: 0x126363,
     wrap: 0xfff4d9,
     gold: 0xd9a650,
-    beard: 0x33221f,
+    beard: 0x3a2f2a,
+    trim: 0x126363,
+    heightScale: 1.0,
+    widthScale: 1.0,
+    headgear: "turban",
+    beardStyle: "full",
+    hasLongTail: true,
   },
+  // Sahabat pembawa susu — lebih muda, lebih pendek, kulit sawo matang lebih gelap,
+  // jubah terakota-cokelat hangat, sorban/keffiyeh biru tua-indigo, janggut pendek rapi (sangat berbeda!)
   companion: {
-    skin: 0xa06743,
-    cloth: 0xc8ae88,
-    scarf: 0x3b645a,
-    wrap: 0xead8ba,
-    gold: 0xbd9756,
-    beard: 0x39251e,
+    skin: 0x804f35,
+    cloth: 0x995233,
+    scarf: 0x5c301c,
+    wrap: 0x2c3c4a,
+    gold: 0xc9a45f,
+    beard: 0x221713,
+    trim: 0xc9a45f,
+    heightScale: 0.9,
+    widthScale: 0.96,
+    headgear: "keffiyeh",
+    beardStyle: "short",
+    hasLongTail: false,
   },
-  enemy: {
-    skin: 0x996044,
-    cloth: 0x674645,
-    scarf: 0x452a2f,
-    wrap: 0x5c363a,
-    gold: 0xc99c53,
-    beard: 0x2a1c19,
-  },
-  enemyDark: {
-    skin: 0x8a563b,
-    cloth: 0x4d4144,
-    scarf: 0x6b2f2d,
-    wrap: 0x3c2c2e,
-    gold: 0xb38e52,
-    beard: 0x241918,
-  },
+  // Pengiring Ammar (kanan belakang) — tinggi tegap, jubah hijau zaitun, sorban cokelat pasir, janggut beruban
   ally: {
-    skin: 0xa86e48,
-    cloth: 0xb69a76,
-    scarf: 0x3d6760,
-    wrap: 0xe0c39b,
-    gold: 0xb69c68,
-    beard: 0x33221f,
+    skin: 0x9c6443,
+    cloth: 0x3d5c48,
+    scarf: 0x62432e,
+    wrap: 0xcbb086,
+    gold: 0xc79e54,
+    beard: 0x625a52,
+    trim: 0xc79e54,
+    heightScale: 1.07,
+    widthScale: 1.04,
+    headgear: "turban",
+    beardStyle: "grey",
+    hasLongTail: true,
+  },
+  // Lawan 1 (depan bertombak) — gempal, helm besi runcing + ikat merah marun, tunik ungu-besi gelap
+  enemy1: {
+    skin: 0x9b6446,
+    cloth: 0x4e3b42,
+    scarf: 0x7c2d2d,
+    wrap: 0x697078,
+    gold: 0xc99c53,
+    beard: 0x2b1d19,
+    trim: 0x7c2d2d,
+    heightScale: 0.97,
+    widthScale: 1.1,
+    headgear: "helmet",
+    beardStyle: "short",
+    hasLongTail: false,
+  },
+  // Lawan 2 (pedang & perisai) — tinggi, tunik arang gelap, sorban merah hati tua, janggut panjang gelap
+  enemy2: {
+    skin: 0x7d4c34,
+    cloth: 0x383436,
+    scarf: 0x662229,
+    wrap: 0x5c2028,
+    gold: 0xb8904f,
+    beard: 0x1e1614,
+    trim: 0x963a3e,
+    heightScale: 1.05,
+    widthScale: 1.02,
+    headgear: "turban",
+    beardStyle: "long",
+    hasLongTail: true,
+  },
+  // Lawan 3 (pembawa panji marun) — sedang, helm perunggu-besi gelap, tunik cokelat abu
+  enemy3: {
+    skin: 0xa6704f,
+    cloth: 0x5c4b3c,
+    scarf: 0x6a282c,
+    wrap: 0x5a5f66,
+    gold: 0xc29e5e,
+    beard: 0x3b2f28,
+    trim: 0x6a282c,
+    heightScale: 0.95,
+    widthScale: 1.0,
+    headgear: "helmet",
+    beardStyle: "full",
+    hasLongTail: false,
+  },
+  // Lawan 4 (tombak kiri depan) — jangkung ramping, keffiyeh cokelat tua, tunik merah bata kusam
+  enemy4: {
+    skin: 0x8d593d,
+    cloth: 0x6e3a38,
+    scarf: 0x3f2626,
+    wrap: 0x45352c,
+    gold: 0xbd9556,
+    beard: 0x261b18,
+    trim: 0xb38a4d,
+    heightScale: 1.04,
+    widthScale: 0.94,
+    headgear: "keffiyeh",
+    beardStyle: "short",
+    hasLongTail: false,
   },
 };
 
@@ -544,23 +619,26 @@ function paintShiffin(
       shadeGround(p[0], p[1], scale * 0.36, scale * 0.038, 0.28);
     }
 
+    const hs = palette.heightScale ?? 1;
+    const ws = palette.widthScale ?? 1;
+
     const lean =
       leanBias + 0.012 * sin(f * 0.09 + phaseOffset) + 0.16 * strikeAmount;
     const spine: V = [dir * sin(lean), cos(lean), 0];
     const ahead: V = [dir * cos(lean), -sin(lean), 0];
     const at = (dy: number, dx = 0, dz = 0): V =>
-      add(pelvis, add(mul(spine, dy), add(mul(ahead, dx), mul(side, dz))));
+      add(pelvis, add(mul(spine, dy * hs), add(mul(ahead, dx * ws), mul(side, dz * ws))));
 
     // Kaki & sandal kulit beveled (menapak Y=0)
     for (const k of [-1, 1]) {
       const ankle = k === 1 ? front : rear;
-      const hip = add(pelvis, [0, 0, k * 0.095]);
+      const hip = add(pelvis, [0, 0, k * 0.095 * ws]);
       const knee = joint(hip, ankle, [dir, 0, k * 0.11], 0.435);
-      tube(hip, knee, 0.102, 0.082, palette.cloth);
-      oval(knee, 0.084, 0.09, 0.084, palette.cloth);
+      tube(hip, knee, 0.102 * ws, 0.082 * ws, palette.cloth);
+      oval(knee, 0.084 * ws, 0.09, 0.084 * ws, palette.cloth);
       tube(knee, ankle, 0.076, 0.046, 0x976441);
-      tube(knee, mix(knee, ankle, 0.64), 0.085, 0.064, palette.cloth);
-      tube(mix(knee, ankle, 0.59), mix(knee, ankle, 0.66), 0.068, 0.069, palette.scarf);
+      tube(knee, mix(knee, ankle, 0.64), 0.085 * ws, 0.064 * ws, palette.cloth);
+      tube(mix(knee, ankle, 0.59), mix(knee, ankle, 0.66), 0.068 * ws, 0.069 * ws, palette.trim);
 
       const lift = max(0, ankle[1] - 0.085);
       const yawOffset = k * 0.065;
@@ -604,41 +682,54 @@ function paintShiffin(
       tube(solePoint(-0.025, -0.017, 0), solePoint(0.132, -0.028, 0), 0.045, 0.026, palette.skin, 1.35, 12);
       tube(solePoint(0.036, -0.018, 0), solePoint(0.077, -0.024, 0), 0.047, 0.041, 0x623721, 1.36, 14);
       tube(solePoint(0, 0.002, 0), solePoint(0, 0.029, 0), 0.054, 0.052, 0x59321e);
-      tube(mix(hip, knee, 0.99), hip, 0.137, 0.141, palette.cloth, 1.02, 16, 0.055);
+      tube(mix(hip, knee, 0.99), hip, 0.137 * ws, 0.141 * ws, palette.cloth, 1.02, 16, 0.055);
     }
 
     // Jubah, sabuk emas & leher
     shape(
       at(-0.23),
       at(0.55),
-      [[0, 0], [0, 0.194], [0.28, 0.166], [0.48, 0.144], [0.85, 0.18], [0.96, 0.14], [1, 0]],
+      [
+        [0, 0],
+        [0, 0.194 * ws],
+        [0.28, 0.166 * ws],
+        [0.48, 0.144 * ws],
+        [0.85, 0.18 * ws],
+        [0.96, 0.14 * ws],
+        [1, 0],
+      ],
       palette.cloth,
       1.33,
       24,
       0.05
     );
-    tube(at(0.06), at(0.135), 0.173, 0.164, 0x523125, 1.34);
-    tube(at(0.087), at(0.105), 0.175, 0.172, palette.gold, 1.35);
+    tube(at(0.06), at(0.135), 0.173 * ws, 0.164 * ws, 0x523125, 1.34);
+    tube(at(0.087), at(0.105), 0.175 * ws, 0.172 * ws, palette.gold, 1.35);
     tube(at(0.42), at(0.63), 0.095, 0.092, palette.skin);
 
-    // Selendang bahu & ekor kain berkibar (phase lag angin)
-    tube(at(0.426), at(0.533), 0.196, 0.147, palette.scarf, 1.37);
-    const wave = waveStrength + 0.042 * sin(0.2 * f + phaseOffset);
-    let tail = at(0.5, -0.13, -0.065);
-    for (let j = 1; j <= 6; j++) {
-      const next = at(
-        0.5 - 0.113 * j,
-        -0.192 - (0.03 + wave * 0.4) * j + 0.025 * sin(0.22 * f - j * 0.8 + phaseOffset),
-        -0.065
-      );
-      next[1] = max(0.03, next[1]);
-      tube(tail, next, 0.039, 0.042, palette.scarf, 3.3, 8);
-      tail = next;
+    // Selendang bahu (ekor panjang berkibar hanya untuk tokoh tertentu agar siluet berbeda)
+    tube(at(0.426), at(0.533), 0.196 * ws, 0.147 * ws, palette.scarf, 1.37);
+    if (palette.hasLongTail !== false) {
+      const wave = waveStrength + 0.042 * sin(0.2 * f + phaseOffset);
+      let tail = at(0.5, -0.13, -0.065);
+      for (let j = 1; j <= 6; j++) {
+        const next = at(
+          0.5 - 0.113 * j,
+          -0.192 - (0.03 + wave * 0.4) * j + 0.025 * sin(0.22 * f - j * 0.8 + phaseOffset),
+          -0.065
+        );
+        next[1] = max(0.03, next[1]);
+        tube(tail, next, 0.039, 0.042, palette.scarf, 3.3, 8);
+        tail = next;
+      }
+      tube(at(0.47, 0.084, 0.18), at(0.3, 0.193, 0.055), 0.055, 0.054, palette.scarf, 1.34);
+      tube(at(0.3, 0.193, 0.055), at(0.135, 0.154, -0.094), 0.054, 0.046, palette.scarf, 1.34);
+    } else {
+      // Selempang dada pendek / rompi bahu untuk tokoh yang berbeda siluet
+      tube(at(0.46, 0.08, 0.16), at(0.26, 0.16, -0.04), 0.042, 0.038, palette.trim, 1.3);
     }
-    tube(at(0.47, 0.084, 0.18), at(0.3, 0.193, 0.055), 0.055, 0.054, palette.scarf, 1.34);
-    tube(at(0.3, 0.193, 0.055), at(0.135, 0.154, -0.094), 0.054, 0.046, palette.scarf, 1.34);
 
-    // Kepala, janggut, mata berkedip & sorban berlapis
+    // Kepala, janggut khas, mata berkedip & penutup kepala berbeda
     const neck = at(0.56);
     const look = -0.02 - 0.08 * sin(PI * nodAmount);
     const headAt = (dy: number, dx = 0, dz = 0): V =>
@@ -650,7 +741,17 @@ function paintShiffin(
         )
       );
     oval(headAt(0.689, 0.022), 0.147, 0.184, 0.139, palette.skin, spine);
-    oval(headAt(0.61, 0.075), 0.123, 0.127, 0.129, palette.beard, spine);
+    // Bentuk janggut berbeda-beda per tokoh
+    if (palette.beardStyle === "short") {
+      oval(headAt(0.59, 0.095), 0.085, 0.078, 0.105, palette.beard, spine);
+    } else if (palette.beardStyle === "long") {
+      oval(headAt(0.565, 0.08), 0.125, 0.17, 0.122, palette.beard, spine);
+    } else if (palette.beardStyle === "grey") {
+      oval(headAt(0.6, 0.078), 0.118, 0.115, 0.124, palette.beard, spine);
+      oval(headAt(0.57, 0.11), 0.082, 0.072, 0.088, 0x9b9288, spine);
+    } else {
+      oval(headAt(0.61, 0.075), 0.123, 0.127, 0.129, palette.beard, spine);
+    }
     oval(headAt(0.681, 0.164), 0.029, 0.043, 0.026, palette.skin, spine);
 
     const blink =
@@ -668,20 +769,62 @@ function paintShiffin(
       );
       tube(headAt(0.745, 0.144, k * 0.079), headAt(0.742, 0.16, k * 0.035), 0.008, 0.007, 0x39241c);
     }
-    oval(headAt(0.826), 0.194, 0.115, 0.182, palette.wrap, spine, 18);
-    for (let j = 0; j < 3; j++) {
-      const tilt = unit(add(spine, mul(ahead, j === 1 ? 0.17 : -0.12)));
-      oval(
-        headAt(0.779 + 0.036 * j),
-        0.19 - 0.008 * j,
-        0.048,
-        0.183 - 0.007 * j,
-        j === 1 && palette !== PALETTES.ammar ? palette.scarf : palette.wrap,
-        tilt,
-        20
+
+    // 3 model penutup kepala berbeda: sorban, helm besi, & keffiyeh berikat tali (igal)
+    const headgear = palette.headgear ?? "turban";
+    if (headgear === "helmet") {
+      // Helm besi runcing perang dengan pelilit merah/emas di dahi
+      shape(
+        headAt(0.75),
+        headAt(0.98),
+        [
+          [0, 0.175],
+          [0.25, 0.168],
+          [0.58, 0.13],
+          [0.86, 0.055],
+          [1, 0.012],
+        ],
+        palette.wrap,
+        0.95,
+        16
       );
+      tube(headAt(0.76), headAt(0.805), 0.179, 0.176, palette.trim, 0.96, 18);
+      tube(headAt(0.96), headAt(1.03), 0.016, 0.003, palette.gold, 1, 10);
+    } else if (headgear === "keffiyeh") {
+      // Kain kepala menjuntai rapi di belakang leher + tali kepala (igal) gelap/emas
+      oval(headAt(0.805), 0.168, 0.088, 0.158, palette.wrap, spine, 16);
+      tube(headAt(0.785), headAt(0.822), 0.172, 0.17, palette.trim, 0.96, 18);
+      // Kain belakang keffiyeh yang menutup tengkuk
+      shape(
+        headAt(0.77, -0.07),
+        headAt(0.49, -0.14),
+        [
+          [0, 0.125],
+          [0.45, 0.142],
+          [0.9, 0.158],
+          [1, 0],
+        ],
+        palette.wrap,
+        0.48,
+        12
+      );
+    } else {
+      // Sorban berlapis klasik (Ammar, Ally, Enemy 2)
+      oval(headAt(0.826), 0.194, 0.115, 0.182, palette.wrap, spine, 18);
+      for (let j = 0; j < 3; j++) {
+        const tilt = unit(add(spine, mul(ahead, j === 1 ? 0.17 : -0.12)));
+        oval(
+          headAt(0.779 + 0.036 * j),
+          0.19 - 0.008 * j,
+          0.048,
+          0.183 - 0.007 * j,
+          j === 1 && palette !== PALETTES.ammar ? palette.scarf : palette.wrap,
+          tilt,
+          20
+        );
+      }
+      tube(headAt(0.795), headAt(0.812), 0.191, 0.191, palette === PALETTES.ammar ? palette.scarf : palette.gold, 0.99, 20);
     }
-    tube(headAt(0.795), headAt(0.812), 0.191, 0.191, palette === PALETTES.ammar ? palette.scarf : palette.gold, 0.99, 20);
 
     const tremorX = tremorAmp > 0 ? 0.018 * tremorAmp * sin(f * 0.95) : 0;
     const tremorY = tremorAmp > 0 ? 0.012 * tremorAmp * cos(f * 1.15) : 0;
@@ -853,8 +996,8 @@ function paintShiffin(
     const compBodyX = companionStartX + compPhase * compStride;
 
     // Posisi mangkuk susu 3D: dari tangan sahabat -> tengah serah terima -> dekat dada Ammar
-    const carryBowl: V = [compBodyX + 0.34, 1.07 + 0.02 * sin(compPhase * PI), 0.03];
-    const offeredBowl: V = [-0.04, 1.13, 0.02];
+    const carryBowl: V = [compBodyX + 0.34, 1.01 + 0.02 * sin(compPhase * PI), 0.03];
+    const offeredBowl: V = [-0.04, 1.09, 0.02];
     const ammarBowl: V = [ammarX - 0.35, 1.11 + 0.015 * sin(f * 0.08), 0.02];
     const bowlPos =
       f < 178 ? mix(carryBowl, offeredBowl, offerT) : mix(offeredBowl, ammarBowl, handoffT);
@@ -862,8 +1005,8 @@ function paintShiffin(
     // Tangan sahabat memegang mangkuk saat berjalan & menyerahkan, lalu turun tenang
     const compHoldL: V = add(bowlPos, [-0.06, -0.055, -0.145]);
     const compHoldR: V = add(bowlPos, [-0.06, -0.055, 0.145]);
-    const compRestL: V = [compBodyX - 0.04, 0.96, -0.22];
-    const compRestR: V = [compBodyX - 0.04, 0.96, 0.22];
+    const compRestL: V = [compBodyX - 0.04, 0.9, -0.22];
+    const compRestR: V = [compBodyX - 0.04, 0.9, 0.22];
     const compArmL = mix(compHoldL, compRestL, settleT);
     const compArmR = mix(compHoldR, compRestR, settleT);
 
@@ -913,9 +1056,9 @@ function paintShiffin(
   // ── Mode 4: Charge3D (Scene 06 Perang Shiffin — Ammar vs barisan pasukan lawan!) ──
   const strike = smooth(44, 68) - smooth(72, 90);
 
-  // Pasukan lawan di sisi kiri (menghadap kanan, mendekat & bertahan)
+  // Pasukan lawan di sisi kiri — tiap prajurit berbeda tinggi, janggut, penutup kepala & pakaian
   drawActor({
-    palette: PALETTES.enemy,
+    palette: PALETTES.enemy1,
     posX: -1.78,
     posZ: 0.08,
     dir: 1,
@@ -930,7 +1073,7 @@ function paintShiffin(
   });
 
   drawActor({
-    palette: PALETTES.enemyDark,
+    palette: PALETTES.enemy2,
     posX: -1.78,
     posZ: -0.68,
     dir: 1,
@@ -944,9 +1087,9 @@ function paintShiffin(
     phaseOffset: 0.8,
   });
 
-  // Barisan belakang pasukan lawan (memberi kesan skala perang Shiffin)
+  // Barisan belakang pasukan lawan (helm besi & keffiyeh berbeda)
   drawActor({
-    palette: PALETTES.enemyDark,
+    palette: PALETTES.enemy3,
     posX: -2.42,
     posZ: -1.25,
     dir: 1,
@@ -956,7 +1099,7 @@ function paintShiffin(
     phaseOffset: 3.1,
   });
   drawActor({
-    palette: PALETTES.enemy,
+    palette: PALETTES.enemy4,
     posX: -2.25,
     posZ: 0.96,
     dir: 1,

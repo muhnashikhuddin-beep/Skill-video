@@ -3,14 +3,17 @@ import { interpolate, useCurrentFrame, useVideoConfig } from "remotion";
 import {
   AP7_COLORS,
   AP7_END_CARD_START_SEC,
-  AP7_FONT_SIZES,
   AP7_FONTS,
   AP7_SAFE_ZONE,
+  AP7_SCENES,
 } from "./theme";
 import { AP7_TRANSCRIPT } from "./transcript";
 
 /**
- * Subtitle progresif PER KATA solid (tanpa kata transparan/bayangan mendatang).
+ * Subtitle progresif PER KATA bersih tanpa kotak/latar belakang putih.
+ * - Pada adegan gelap/senja (01, 02, 03, 06, 07): teks krem terang + kata aktif kuning emas (#F7D36C)
+ *   dengan bayangan gelap halus agar tajam terbaca di HP.
+ * - Pada adegan kertas terang (04, 05): teks gelap arang + kata aktif hijau sage.
  * Memberi ruang kanan aman untuk watermark [MN] @nashih.muh.
  */
 export const Subtitle: React.FC = () => {
@@ -45,67 +48,73 @@ export const Subtitle: React.FC = () => {
     { extrapolateLeft: "clamp", extrapolateRight: "clamp" }
   );
 
+  const isLightPaper =
+    frame >= AP7_SCENES.hadisSusu.from && frame < AP7_SCENES.syahid.from;
+
   return (
     <div
       style={{
         position: "absolute",
         left: AP7_SAFE_ZONE.left,
-        right: AP7_SAFE_ZONE.right + 225,
-        bottom: AP7_SAFE_ZONE.bottom + 8,
+        right: AP7_SAFE_ZONE.right + 230,
+        bottom: AP7_SAFE_ZONE.bottom + 14,
         opacity: fadeOut,
         zIndex: 24,
         pointerEvents: "none",
       }}
     >
-      <div
+      <p
         style={{
-          borderTop: `2.5px solid ${AP7_COLORS.highlight}`,
-          padding: "12px 16px",
-          backgroundColor: "rgba(253, 252, 249, 0.94)",
-          borderRadius: "0 0 12px 12px",
+          margin: 0,
+          fontFamily: AP7_FONTS.sans,
+          fontSize: 40,
+          fontWeight: 700,
+          lineHeight: 1.32,
+          letterSpacing: "-0.01em",
+          color: isLightPaper ? AP7_COLORS.text : "#FFF9EC",
+          textShadow: isLightPaper
+            ? "none"
+            : "0 2px 10px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.92)",
         }}
       >
-        <p
-          style={{
-            margin: 0,
-            fontFamily: AP7_FONTS.sans,
-            fontSize: AP7_FONT_SIZES.subtitle,
-            fontWeight: 600,
-            lineHeight: 1.36,
-            color: AP7_COLORS.text,
-            letterSpacing: "-0.01em",
-          }}
-        >
-          {visibleWords.map((token, idx) => {
-            const isActive =
-              currentSec >= token.startSec && currentSec < token.endSec;
+        {visibleWords.map((token, idx) => {
+          const isActive =
+            currentSec >= token.startSec && currentSec < token.endSec;
 
-            const color =
-              isActive || token.highlight ? AP7_COLORS.accent : AP7_COLORS.text;
+          const color = isLightPaper
+            ? isActive || token.highlight
+              ? AP7_COLORS.accent
+              : AP7_COLORS.text
+            : isActive
+              ? "#F7D36C"
+              : token.highlight
+                ? "#FBE39E"
+                : "#FFF9EC";
 
-            return (
-              <React.Fragment key={`${activeSegment.id}-${idx}`}>
-                <span
-                  style={{
-                    color,
-                    fontWeight: isActive || token.highlight ? 800 : 600,
-                    textDecoration: isActive ? "underline" : "none",
-                    textDecorationColor: AP7_COLORS.highlight,
-                    textDecorationThickness: isActive ? 3 : 0,
-                    textUnderlineOffset: 7,
-                    fontFamily:
-                      token.word === "ﷺ" ? AP7_FONTS.arabic : AP7_FONTS.sans,
-                    fontSize: token.word === "ﷺ" ? "1.32em" : undefined,
-                  }}
-                >
-                  {token.word}
-                </span>
-                {idx < visibleWords.length - 1 ? " " : ""}
-              </React.Fragment>
-            );
-          })}
-        </p>
-      </div>
+          return (
+            <React.Fragment key={`${activeSegment.id}-${idx}`}>
+              <span
+                style={{
+                  color,
+                  fontWeight: isActive || token.highlight ? 800 : 700,
+                  textDecoration: isActive ? "underline" : "none",
+                  textDecorationColor: isLightPaper
+                    ? AP7_COLORS.highlight
+                    : "#F7D36C",
+                  textDecorationThickness: isActive ? 4 : 0,
+                  textUnderlineOffset: 8,
+                  fontFamily:
+                    token.word === "ﷺ" ? AP7_FONTS.arabic : AP7_FONTS.sans,
+                  fontSize: token.word === "ﷺ" ? "1.28em" : undefined,
+                }}
+              >
+                {token.word}
+              </span>
+              {idx < visibleWords.length - 1 ? " " : ""}
+            </React.Fragment>
+          );
+        })}
+      </p>
     </div>
   );
 };
