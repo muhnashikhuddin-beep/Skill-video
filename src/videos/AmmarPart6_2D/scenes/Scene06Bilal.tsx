@@ -138,7 +138,6 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number){
     const strike=step(109,133)-step(139,162);
     const fall=center?smooth(136,177):0, buckle=center?smooth(132,161):0;
     const sway=.012*sin(.12*t+id);
-    const forward:V=[sign,0,0];
     const foot=(k:number):V=>{
       if(extra)return [offset+sign*k*.13,.085,extraZ+k*.11];
       if(center)return [k*.13-.25*buckle,.085,k*.128];
