@@ -134,6 +134,8 @@ import { Demo2D } from "./videos/Demo2D/Demo2D";
 import { DEMO2D_CANVAS } from "./videos/Demo2D/theme";
 import { SejarahMasehiVideo } from "./videos/SejarahMasehi";
 import { SM_AUDIO_FILE, SM_CANVAS } from "./videos/SejarahMasehi/constants";
+import { AmmarPart6_2D } from "./videos/AmmarPart6_2D/AmmarPart6_2D";
+import { AP6_CANVAS } from "./videos/AmmarPart6_2D/theme";
 
 const iltifatTiming = iltifatTimingJson as IltifatTiming;
 
@@ -560,6 +562,14 @@ export const RemotionRoot: React.FC = () => {
         width={SM_CANVAS.width}
         height={SM_CANVAS.height}
         calculateMetadata={calculateSejarahMasehiMetadata}
+      />
+      <Composition
+        id={AP6_CANVAS.id}
+        component={AmmarPart6_2D}
+        durationInFrames={AP6_CANVAS.totalFrames}
+        fps={AP6_CANVAS.fps}
+        width={AP6_CANVAS.width}
+        height={AP6_CANVAS.height}
       />
     </>
   );

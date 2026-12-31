@@ -1,0 +1,112 @@
+name: Render AmmarPart6-2D Remotion
+
+on:
+  workflow_dispatch:
+    inputs:
+      output_name:
+        description: 'Nama file output MP4 (tanpa ekstensi .mp4)'
+        required: true
+        type: string
+        default: 'ammar_bin_yasir_part6_2d'
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OUTPUT_NAME: ${{ github.event.inputs.output_name || 'ammar_bin_yasir_part6_2d' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install system dependencies (ffmpeg & Chromium libs)
+        timeout-minutes: 5
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          APT_OPTS="-o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=2 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
+          sudo -E apt-get $APT_OPTS update -qq
+          sudo -E apt-get $APT_OPTS install -y -qq --no-install-recommends \
+            ffmpeg \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxkbcommon0 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxfixes3 \
+            libxrandr2 \
+            libgbm1 \
+            libasound2t64 || \
+          sudo -E apt-get $APT_OPTS install -y -qq --no-install-recommends \
+            ffmpeg \
+            libnss3 \
+            libatk1.0-0 \
+            libatk-bridge2.0-0 \
+            libcups2 \
+            libdrm2 \
+            libxkbcommon0 \
+            libxcomposite1 \
+            libxdamage1 \
+            libxfixes3 \
+            libxrandr2 \
+            libgbm1 \
+            libasound2
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+      - name: Install browser untuk Remotion
+        run: npx remotion browser ensure
+
+      - name: Render AmmarPart6_2D ke MP4
+        run: |
+          case "$OUTPUT_NAME" in
+            ""|*/*|*..*)
+              echo "Invalid output_name: $OUTPUT_NAME" >&2
+              exit 1
+              ;;
+          esac
+          mkdir -p out
+          npx remotion render src/Root.tsx AmmarPart6-2D "out/${OUTPUT_NAME}_raw.mp4" \
+            --codec=h264 --crf=20 --pixel-format=yuv420p --audio-codec=aac --audio-bitrate=192k
+          ffmpeg -y -v error -i "out/${OUTPUT_NAME}_raw.mp4" -c copy -movflags +faststart "out/${OUTPUT_NAME}.mp4"
+          rm -f "out/${OUTPUT_NAME}_raw.mp4"
+
+      - name: Verify MP4 output specifications
+        run: |
+          ffprobe -v error -show_streams -of json "out/${OUTPUT_NAME}.mp4" > out/streams.json
+          python3 - <<'PY'
+          import json
+          from fractions import Fraction
+          streams = {s["codec_type"]: s for s in json.load(open("out/streams.json"))["streams"]}
+          v = streams["video"]
+          assert (v["width"], v["height"], v["codec_name"], v["pix_fmt"]) == (1080, 1920, "h264", "yuv420p"), v
+          assert Fraction(v["avg_frame_rate"]) == 30, v["avg_frame_rate"]
+          assert "audio" in streams and streams["audio"]["codec_name"] == "aac", streams.get("audio")
+          print("OK:", v["width"], v["height"], v["avg_frame_rate"], v["duration"])
+          PY
+
+      - name: Upload artifact MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: ammar-part6-2d-mp4
+          path: out/${{ env.OUTPUT_NAME }}.mp4
+          if-no-files-found: error
+          retention-days: 7
