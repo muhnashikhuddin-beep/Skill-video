@@ -1,4 +1,3 @@
-import React from "react";
 import {useCurrentFrame} from "remotion";
 
 const series=(n:number)=>Array.from({length:n},(_,i)=>i);

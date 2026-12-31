@@ -303,8 +303,8 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
         face(upper[n],solePoint(.04,-.058,0),upper[m],0x875133);
         face(lower[n],lower[m],solePoint(.04,-.085,0),0x41281b);
       }
-      tube(solePoint(-.025,-.017,0),solePoint(.132,-.028,0),.045,.026,skin,1.35,12,0,[0,1,0]);
-      tube(solePoint(.036,-.018,0),solePoint(.077,-.024,0),.047,.041,0x623721,1.36,14,0,[0,1,0]);
+      tube(solePoint(-.025,-.017,0),solePoint(.132,-.028,0),.045,.026,skin,1.35,12);
+      tube(solePoint(.036,-.018,0),solePoint(.077,-.024,0),.047,.041,0x623721,1.36,14);
       tube(solePoint(0,.002,0),solePoint(0,.029,0),.054,.052,0x59321e);
       for(const side of [-1,1])tube(solePoint(-.016,.019,side*.043),solePoint(-.051,-.063,side*.051),.013,.012,0x532c19);
       if(!pose)oval([ground[0],.001,ground[2]],.151,.001,.077,0x905b40);
@@ -566,4 +566,3 @@ export const Scene06Bilal: React.FC = () => {
     </AbsoluteFill>
   );
 };
-
