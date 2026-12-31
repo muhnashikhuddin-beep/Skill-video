@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="1000" viewBox="-130 -20 260 500">
+  <g transform="scale(1 1)" id="UmayyahBinKhalaf">
+    <!-- Jubah bangsawan Quraisy belakang (ungu cokelat tua) -->
+    <path fill="#3e2629" d="M-34 114Q-78 124 -86 204Q-96 292 -112 372Q-68 390 -12 348L24 132Z"/>
+    <path fill="#5c363a" d="M-54 152Q-68 265 -104 356Q-66 324 -50 256Z"/>
+    <!-- Kaki & sandal kulit mewah -->
+    <g id="kaki">
+      <path fill="#5f4437" d="M-40 274L44 274L-6 426L-44 428Z"/>
+      <g transform="translate(-25 460)">
+        <path fill="#7c4732" d="M-12 -39L11 -39L13 -16Q17 -10 33 -8Q40 -7 38 -2L-15 -2Z"/>
+        <path fill="#2a1917" d="M-16 -6Q12 -2 39 -6Q42 -1 36 0H-15ZM-13 -21L13 -19L13 -14L-13 -16ZM13 -4L18 -12L26 -10L22 -4Z"/>
+        <path fill="#d4a253" d="M-10 -20L13 -19V-18Z"/>
+      </g>
+      <path fill="#8b6654" d="M-38 274L46 274L42 426L8 428Z"/>
+      <g transform="translate(24 460)">
+        <path fill="#a36243" d="M-12 -39L11 -39L13 -16Q17 -10 33 -8Q40 -7 38 -2L-15 -2Z"/>
+        <path fill="#2a1917" d="M-16 -6Q12 -2 39 -6Q42 -1 36 0H-15ZM-13 -21L13 -19L13 -14L-13 -16ZM13 -4L18 -12L26 -10L22 -4Z"/>
+        <path fill="#d4a253" d="M-10 -20L13 -19V-18Z"/>
+      </g>
+    </g>
+    <!-- Gamis lebar bangsawan Quraisy (okre-tembaga dengan garis emas) -->
+    <g id="jubah">
+      <path fill="#7c563a" d="M-64 205Q-78 302 -96 392Q-12 422 92 388Q64 278 62 203Z"/>
+      <path fill="#5d3f2a" d="M-64 206L10 215L-34 372L-6 316L-16 402Q-66 401 -96 392Q-72 290 -64 206Z"/>
+      <path fill="#422c1d" d="M-44 242L-86 392L-66 396Z"/>
+      <path fill="#a3754e" d="M54 226L92 388L72 394L40 288L46 394L26 400Z"/>
+      <!-- Hiasan garis sulaman bangsawan -->
+      <path fill="#d6a856" d="M-93 374Q-12 402 89 372L91 382Q-12 412 -95 384Z" opacity="0.9"/>
+      <path fill="#5c363a" d="M-10 220L10 220L18 398L-4 402Z" opacity="0.5"/>
+    </g>
+    <!-- Badan lebih tegap/besar (ciri saudagar kaya Quraisy) -->
+    <g transform="translate(0 218) rotate(-0.5) translate(0 -218)" id="badan">
+      <!-- Lengan belakang -->
+      <g transform="translate(38 136) rotate(-6)" id="lengan-belakang">
+        <path fill="#5d3f2a" d="M-28 11Q-32 -22 -1 -24Q25 -25 26 10L22 81Q-3 92 -28 80Z"/>
+        <path fill="#422c1d" d="M-28 1Q-18 50 8 66L-16 61L10 81L-28 82Z"/>
+        <path fill="#a3754e" d="M-5 -23Q31 -26 25 28L21 58Q17 -15 -5 -23"/>
+        <g transform="translate(0 77) rotate(-14)">
+          <path fill="#5d3f2a" d="M-22 -13Q0 -24 19 -10L17 61L-19 61Z"/>
+          <path fill="#422c1d" d="M-22 -8L-5 51L16 55L16 64L-21 65Z"/>
+          <path fill="#5c363a" d="M-21 51H18V60H-21Z"/>
+          <g transform="translate(0 63)">
+            <path fill="#8b5539" d="M-11 0L12 0L13 15L17 29Q15 36 11 28L7 22L6 42Q-2 47 -10 37L-14 18Z"/>
+            <path fill="#b87852" d="M7 1L11 1L12 16L16 29L13 28L6 17Z"/>
+          </g>
+        </g>
+      </g>
+      <!-- Leher lebar -->
+      <path fill="#8b5539" d="M-24 64L-28 116L27 129L22 76Z"/>
+      <!-- Dada & bahu lebih lebar -->
+      <path fill="#7c563a" d="M-26 96Q-84 102 -64 172L-64 226L64 226Q60 192 68 164Q73 122 24 102L14 126Z"/>
+      <path fill="#a3754e" d="M24 112Q78 136 62 186L56 210L34 208L46 177Z"/>
+      <path fill="#5d3f2a" d="M-46 130L32 206L-58 180Z"/>
+      <!-- Selendang mewah ungu marun & tepi emas -->
+      <path fill="#5c363a" d="M-38 90Q-12 120 34 110L64 130Q36 150 6 144L-62 126Z"/>
+      <path fill="#7d4a50" d="M-36 92Q-6 115 34 107L56 125Q-10 120 -52 99Z"/>
+      <path fill="#d6a856" d="M-26 98Q2 112 36 109L43 116Z"/>
+      <!-- Sabuk lebar berornamen emas -->
+      <path fill="#38221e" d="M-66 198Q0 220 66 197V229Q0 242 -67 226Z"/>
+      <path fill="#d6a856" d="M-64 206Q0 225 64 204V212Q0 232 -64 214Z"/>
+      <path fill="#e8c373" d="M24 209L48 205L47 224L23 227ZM29 213L42 211V219L29 221Z"/>
+      <!-- Kepala Umayyah bin Khalaf (berwibawa angkuh, janggut tebal kelabu-hitam) -->
+      <g transform="translate(0 94) rotate(1) translate(0 -94)" id="kepala">
+        <path fill="#b87852" d="M-32 24Q-9 3 36 22L42 48L49 62L42 66L40 84Q32 98 8 92L-24 72Z"/>
+        <path fill="#d99a70" d="M12 31L35 29L42 48L49 62L38 61L34 51L17 52L27 60L37 63L22 72L8 62Z"/>
+        <!-- Rambut & janggut lebat -->
+        <path fill="#2c2422" d="M-34 32L10 30L2 44L1 63L-20 75L-34 65Z"/>
+        <path fill="#2c2422" d="M-14 52L2 56Q10 82 28 73L41 68L45 74L34 74L42 81Q43 102 22 114L-4 102Q-17 88 -16 68Z"/>
+        <!-- Uban halus bangsawan senior -->
+        <path fill="#6d645d" d="M-4 82Q8 95 26 92Q18 104 4 101Z" opacity="0.65"/>
+        <path fill="#8b5539" d="M-4 54Q-16 42 -17 56Q-15 70 -4 67Z"/>
+        <path fill="#5d3322" d="M-13 57Q-11 50 -6 58Q-10 57 -8 63Z"/>
+        <!-- Alis tebal tegas -->
+        <path fill="#2c2422" d="M12 43Q22 38 36 45L35 49Q22 44 12 47Z"/>
+        <g transform="translate(26 51)">
+          <path fill="#f5e8ce" d="M-8 0Q-2 -4 6 0Q1 4 -8 0"/>
+          <ellipse fill="#201919" cx="3" cy="0" rx="2.7" ry="2.7"/>
+        </g>
+        <path fill="#2c2422" d="M15 51Q22 46 33 51Q22 49 15 51"/>
+        <!-- Sorban bangsawan besar berlilit emas & marun -->
+        <path fill="#5c363a" d="M-38 50Q-68 38 -52 6Q-38 -18 12 -14Q54 -14 50 28L-6 40Z"/>
+        <path fill="#7d4a50" d="M-55 26Q-50 -8 -6 -10Q28 5 46 12L48 25Q-18 -2 -55 26Z"/>
+        <path fill="#9d646b" d="M-46 11Q-28 -7 2 -10L38 4Q-10 -2 -46 11Z"/>
+        <path fill="#d6a856" d="M-46 39Q-22 27 50 16V25Q-10 32 -40 46Z"/>
+        <path fill="#3e2629" d="M-32 46Q-50 86 -46 114L-20 96L-15 38Z"/>
+      </g>
+      <!-- Lengan depan -->
+      <g transform="translate(-32 136) rotate(4)" id="lengan-depan">
+        <path fill="#7c563a" d="M-28 11Q-32 -22 -1 -24Q25 -25 26 10L22 81Q-3 92 -28 80Z"/>
+        <path fill="#5d3f2a" d="M-28 1Q-18 50 8 66L-16 61L10 81L-28 82Z"/>
+        <path fill="#a3754e" d="M-5 -23Q31 -26 25 28L21 58Q17 -15 -5 -23"/>
+        <g transform="translate(0 77) rotate(-18)">
+          <path fill="#7c563a" d="M-22 -13Q0 -24 19 -10L17 61L-19 61Z"/>
+          <path fill="#5d3f2a" d="M-22 -8L-5 51L16 55L16 64L-21 65Z"/>
+          <path fill="#5c363a" d="M-21 51H18V60H-21Z"/>
+          <g transform="translate(0 63)">
+            <path fill="#b87852" d="M-11 0L12 0L13 15L17 29Q15 36 11 28L7 22L6 42Q-2 47 -10 37L-14 18Z"/>
+            <path fill="#d99a70" d="M7 1L11 1L12 16L16 29L13 28L6 17Z"/>
+          </g>
+        </g>
+      </g>
+    </g>
+  </g>
+</svg>

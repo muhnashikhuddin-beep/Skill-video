@@ -6,8 +6,9 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { Companion2D } from "../components/Companion2D";
+import { CanonicalCharacter } from "../components/CanonicalCharacter";
 import { BrokenChain } from "../components/EditorialProps";
+import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP6_COLORS,
   AP6_FONT_SIZES,
@@ -15,44 +16,23 @@ import {
   AP6_MOTION,
   AP6_SAFE_ZONE,
   AP6_SCENES,
-  AP6_TOTAL_SCENES,
 } from "../theme";
 
 /**
- * Scene 06 — Bersama Bilal & Kaum Anshar (63.30 -> 71.00s, 231 frames).
- * Tampilan FULL LAYAR (1080×1920) tanpa latar kertas lucek dan tanpa bingkai kartu,
- * menutupi penuh lapisan Background di bawahnya.
+ * Scene 06 — Bersama Bilal & Kaum Anshar Full Layar (63.30 -> 71.00s, 231 frames).
+ * Tanpa kertas lucek & tanpa bingkai kartu.
+ * Memakai 3 aset SVG kanonis: bilal.svg, ammar.svg, dan umayyah-bin-khalaf.svg.
  */
 export const Scene06Bilal: React.FC = () => {
   const frame = useCurrentFrame();
-  const { fps, durationInFrames } = useVideoConfig();
-
-  const globalFrame = AP6_SCENES.bilal.from + frame;
-  const progress = Math.min(1, Math.max(0, globalFrame / durationInFrames));
+  const { fps } = useVideoConfig();
 
   const fadeIn = interpolate(frame, [0, AP6_MOTION.fadeFrames], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
-    easing: AP6_MOTION.easeOut,
   });
-
-  const fadeOut = interpolate(
-    frame,
-    [
-      Math.max(0, AP6_SCENES.bilal.durationInFrames - 10),
-      AP6_SCENES.bilal.durationInFrames,
-    ],
-    [1, 0.92],
-    {
-      extrapolateLeft: "clamp",
-      extrapolateRight: "clamp",
-      easing: AP6_MOTION.easeOut,
-    }
-  );
-
   const headerSpring = spring({ frame, fps, config: AP6_MOTION.springCalm });
 
-  // Rantai patah tepat saat "menuntaskan dendam lama terhadap Umayyah bin Khalaf" (~66.20s -> local ~87f)
   const breakProgress = interpolate(frame, [88, 165], [0, 1], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -65,19 +45,15 @@ export const Scene06Bilal: React.FC = () => {
     config: AP6_MOTION.springCalm,
   });
 
-  const blinkAmmar = frame % 92 >= 84 && frame % 92 <= 88 ? 1 : 0;
-  const blinkBilal = frame % 108 >= 100 && frame % 108 <= 104 ? 1 : 0;
-
-  // Titik horizon lantai batu (full-width 1080×1920)
-  const horizonY = 1230;
+  const horizonY = 1235;
 
   return (
     <AbsoluteFill
       style={{
         background:
-          "linear-gradient(180deg, #C7DCD5 0%, #E0ECE7 28%, #F4EBD7 64%, #D8C19B 64.1%, #C5AA81 100%)",
+          "linear-gradient(180deg, #C7DCD5 0%, #E0ECE7 28%, #F4EBD7 64.2%, #D8C19B 64.4%, #C5AA81 100%)",
         overflow: "hidden",
-        opacity: fadeIn * fadeOut,
+        opacity: fadeIn,
       }}
     >
       {/* Latar vektor full-bleed 1080×1920 tanpa kertas lucek */}
@@ -87,11 +63,10 @@ export const Scene06Bilal: React.FC = () => {
         viewBox="0 0 1080 1920"
         style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
       >
-        {/* Cahaya matahari hangat menembus lengkung tengah */}
         <circle cx={540} cy={835} r={340} fill="#FAF0CF" opacity={0.62} />
         <circle cx={540} cy={835} r={220} fill="#FCECC0" opacity={0.55} />
 
-        {/* Lengkung gerbang arsitektur megah setinggi layar */}
+        {/* Lengkung gerbang arsitektur */}
         <path
           d={`M 54 ${horizonY} L 54 680 Q 54 345 540 345 Q 1026 345 1026 680 L 1026 ${horizonY}`}
           fill="none"
@@ -107,9 +82,9 @@ export const Scene06Bilal: React.FC = () => {
           opacity={0.38}
         />
 
-        {/* Siluet tombak & perisai Anshar mengapit kiri & kanan */}
-        {[125, 210, 300, 780, 870, 955].map((sx, idx) => (
-          <g key={sx} opacity={0.38}>
+        {/* Barisan tombak & perisai Anshar */}
+        {[120, 200, 285, 795, 880, 960].map((sx, idx) => (
+          <g key={sx} opacity={0.35}>
             <line
               x1={sx}
               y1={horizonY - 2}
@@ -130,7 +105,7 @@ export const Scene06Bilal: React.FC = () => {
                 rx={28}
                 ry={42}
                 fill={AP6_COLORS.clay}
-                opacity={0.7}
+                opacity={0.68}
                 stroke={AP6_COLORS.text}
                 strokeWidth={2.2}
               />
@@ -139,22 +114,8 @@ export const Scene06Bilal: React.FC = () => {
         ))}
 
         {/* Lantai ubin batu datar full-width */}
-        <rect
-          x={0}
-          y={horizonY}
-          width={1080}
-          height={1920 - horizonY}
-          fill="#D4BD96"
-        />
-        <line
-          x1={0}
-          y1={horizonY}
-          x2={1080}
-          y2={horizonY}
-          stroke={AP6_COLORS.text}
-          strokeWidth={3}
-        />
-        {/* Garis perspektif ubin batu */}
+        <rect x={0} y={horizonY} width={1080} height={1920 - horizonY} fill="#D4BD96" />
+        <line x1={0} y1={horizonY} x2={1080} y2={horizonY} stroke={AP6_COLORS.text} strokeWidth={3} />
         {[150, 345, 540, 735, 930].map((tx) => (
           <line
             key={tx}
@@ -167,96 +128,17 @@ export const Scene06Bilal: React.FC = () => {
             opacity={0.22}
           />
         ))}
-        {[1360, 1525, 1715].map((ty) => (
-          <line
-            key={ty}
-            x1={0}
-            y1={ty}
-            x2={1080}
-            y2={ty}
-            stroke={AP6_COLORS.robeBrown}
-            strokeWidth={1.8}
-            opacity={0.18}
-          />
+        {[1365, 1530, 1720].map((ty) => (
+          <line key={ty} x1={0} y1={ty} x2={1080} y2={ty} stroke={AP6_COLORS.robeBrown} strokeWidth={1.8} opacity={0.18} />
         ))}
       </svg>
 
-      {/* Header minimal & judul di dalam safe zone atas */}
-      <div
-        style={{
-          position: "absolute",
-          top: AP6_SAFE_ZONE.top,
-          left: AP6_SAFE_ZONE.left,
-          right: AP6_SAFE_ZONE.right,
-          display: "flex",
-          flexDirection: "column",
-          gap: 12,
-        }}
+      {/* Header & judul atas */}
+      <FullScreenHeader
+        sceneNumber={AP6_SCENES.bilal.number}
+        sceneLabel={AP6_SCENES.bilal.label}
+        sceneStartFrame={AP6_SCENES.bilal.from}
       >
-        <div
-          style={{
-            display: "flex",
-            alignItems: "baseline",
-            justifyContent: "space-between",
-          }}
-        >
-          <span
-            style={{
-              fontFamily: AP6_FONTS.sans,
-              fontSize: AP6_FONT_SIZES.kicker,
-              fontWeight: 700,
-              letterSpacing: "0.13em",
-              textTransform: "uppercase",
-              color: AP6_COLORS.accent,
-            }}
-          >
-            Ammar bin Yasir · Part 6 — {AP6_SCENES.bilal.label}
-          </span>
-          <span
-            style={{
-              fontFamily: AP6_FONTS.sans,
-              fontSize: AP6_FONT_SIZES.label,
-              fontWeight: 600,
-              color: AP6_COLORS.textSecondary,
-            }}
-          >
-            <span style={{ color: AP6_COLORS.text }}>
-              {AP6_SCENES.bilal.number}
-            </span>
-            <span style={{ color: AP6_COLORS.borderStrong }}> / </span>
-            {AP6_TOTAL_SCENES}
-          </span>
-        </div>
-
-        <div
-          style={{
-            width: "100%",
-            height: 3,
-            backgroundColor: "rgba(30, 29, 27, 0.14)",
-            position: "relative",
-            overflow: "hidden",
-          }}
-        >
-          <div
-            style={{
-              width: `${progress * 100}%`,
-              height: "100%",
-              backgroundColor: AP6_COLORS.accent,
-            }}
-          />
-          <div
-            style={{
-              position: "absolute",
-              left: `${progress * 100}%`,
-              top: 0,
-              width: 12,
-              height: "100%",
-              backgroundColor: AP6_COLORS.highlight,
-              transform: "translateX(-100%)",
-            }}
-          />
-        </div>
-
         <div
           style={{
             marginTop: 18,
@@ -293,9 +175,9 @@ export const Scene06Bilal: React.FC = () => {
             <span style={{ color: AP6_COLORS.clay }}>Kaum Anshar</span>
           </h2>
         </div>
-      </div>
+      </FullScreenHeader>
 
-      {/* Rantai penindasan Makkah terpecah di tengah lengkung atas */}
+      {/* Rantai penindasan Makkah terpecah */}
       <div
         style={{
           position: "absolute",
@@ -307,22 +189,19 @@ export const Scene06Bilal: React.FC = () => {
         <BrokenChain breakProgress={breakProgress} width={440} />
       </div>
 
-      {/* Bilal bin Rabah (kiri, ukuran hero full-screen) */}
-      <div style={{ position: "absolute", left: 105, bottom: 650 }}>
-        <Companion2D
-          role="bilal"
-          pose="stand-dignified"
-          cycleRad={frame * 0.08}
-          blink={blinkBilal}
-          headTiltDeg={
-            Math.sin(frame * 0.09) * 3.5 + (breakProgress > 0.6 ? 4 : 0)
-          }
-          width={345}
+      {/* Bilal bin Rabah (aset kanonis bilal.svg) */}
+      <div style={{ position: "absolute", left: 118, bottom: 685 }}>
+        <CanonicalCharacter
+          id="bilal"
+          height={540}
+          flipX={1}
+          bobY={Math.sin(frame * 0.08) * 3.5}
+          tiltDeg={Math.sin(frame * 0.09) * 1.4}
         />
         <div
           style={{
             textAlign: "center",
-            marginTop: 8,
+            marginTop: 10,
             fontFamily: AP6_FONTS.sans,
             fontSize: 26,
             fontWeight: 700,
@@ -333,23 +212,19 @@ export const Scene06Bilal: React.FC = () => {
         </div>
       </div>
 
-      {/* Ammar bin Yasir (kanan, menghadap & mengangguk ke arah Bilal) */}
-      <div style={{ position: "absolute", right: 105, bottom: 650 }}>
-        <Companion2D
-          role="ammar"
-          pose="stand-dignified"
-          cycleRad={frame * 0.08 + 1.4}
-          blink={blinkAmmar}
-          headTiltDeg={
-            Math.sin(frame * 0.09 + 1.1) * 3.5 + (breakProgress > 0.6 ? 4 : 0)
-          }
-          facing={-1}
-          width={345}
+      {/* Ammar bin Yasir (aset kanonis ammar.svg — menghadap ke Bilal) */}
+      <div style={{ position: "absolute", right: 118, bottom: 685 }}>
+        <CanonicalCharacter
+          id="ammar"
+          height={540}
+          flipX={1}
+          bobY={Math.sin(frame * 0.08 + 1.4) * 3.5}
+          tiltDeg={Math.sin(frame * 0.09 + 1.2) * 1.4}
         />
         <div
           style={{
             textAlign: "center",
-            marginTop: 8,
+            marginTop: 10,
             fontFamily: AP6_FONTS.sans,
             fontSize: 26,
             fontWeight: 700,
@@ -360,25 +235,51 @@ export const Scene06Bilal: React.FC = () => {
         </div>
       </div>
 
-      {/* Kartu penutup adegan di lantai batu, tepat di atas safe zone subtitle */}
+      {/* Kartu penutup adegan dengan potret kanonis umayyah-bin-khalaf.svg */}
       <div
         style={{
           position: "absolute",
           left: AP6_SAFE_ZONE.left,
           right: AP6_SAFE_ZONE.right,
-          bottom: AP6_SAFE_ZONE.bottom + 150,
-          padding: "22px 30px",
-          borderRadius: 18,
-          backgroundColor: "rgba(253, 252, 249, 0.94)",
-          border: `2px solid ${AP6_COLORS.highlight}`,
+          bottom: AP6_SAFE_ZONE.bottom + 145,
+          padding: "16px 26px",
+          borderRadius: 20,
+          backgroundColor: "rgba(253, 252, 249, 0.96)",
+          border: `2.5px solid ${AP6_COLORS.highlight}`,
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
+          gap: 20,
           opacity: tagSpring,
           transform: `translateY(${(1 - tagSpring) * 14}px)`,
         }}
       >
-        <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+        {/* Potret kanonis Umayyah bin Khalaf */}
+        <div
+          style={{
+            width: 118,
+            height: 150,
+            borderRadius: 14,
+            overflow: "hidden",
+            backgroundColor: "rgba(92, 54, 58, 0.12)",
+            border: `1.5px solid ${AP6_COLORS.borderStrong}`,
+            display: "flex",
+            alignItems: "flex-end",
+            justifyContent: "center",
+            flexShrink: 0,
+          }}
+        >
+          <CanonicalCharacter
+            id="umayyah-bin-khalaf"
+            height={142}
+            tiltDeg={interpolate(breakProgress, [0, 1], [0, -8])}
+            opacity={interpolate(breakProgress, [0, 1], [1, 0.72])}
+            filter={breakProgress > 0.45 ? "grayscale(0.45)" : undefined}
+            showShadow={false}
+          />
+        </div>
+
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 4 }}>
           <span
             style={{
               fontFamily: AP6_FONTS.sans,
@@ -397,22 +298,16 @@ export const Scene06Bilal: React.FC = () => {
               fontSize: 36,
               fontWeight: 700,
               color: AP6_COLORS.text,
+              lineHeight: 1.15,
             }}
           >
             Umayyah bin Khalaf Gugur
           </span>
         </div>
 
-        <svg width={56} height={56} viewBox="0 0 52 52">
+        <svg width={56} height={56} viewBox="0 0 52 52" style={{ flexShrink: 0 }}>
           <circle cx={26} cy={26} r={23} fill={AP6_COLORS.accent} />
-          <path
-            d="M 15 27 L 23 35 L 38 19"
-            fill="none"
-            stroke="#FFFDF8"
-            strokeWidth={4.5}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+          <path d="M 15 27 L 23 35 L 38 19" fill="none" stroke="#FFFDF8" strokeWidth={4.5} strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </div>
     </AbsoluteFill>
