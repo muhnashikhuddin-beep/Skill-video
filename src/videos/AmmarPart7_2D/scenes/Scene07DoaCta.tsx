@@ -6,6 +6,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP7_ARABIC_STYLE,
@@ -19,7 +20,7 @@ import {
 
 /**
  * Scene 07 — Doa Rahimahumullah & Ajakan (73.20 -> 79.50s, 189 frames).
- * Full-screen langit fajar-senja tenang dengan bulan sabit tipis & kartu CTA rapi.
+ * Latar malam Hijaz (`Hejaz place="night"`) dengan bulan sabit tajam & kartu CTA rapi.
  */
 export const Scene07DoaCta: React.FC = () => {
   const frame = useCurrentFrame();
@@ -41,14 +42,15 @@ export const Scene07DoaCta: React.FC = () => {
   });
 
   return (
-    <AbsoluteFill
-      style={{
-        background:
-          "linear-gradient(180deg, #16222E 0%, #243847 42%, #3D5B5A 78%, #6D7A67 100%)",
-        overflow: "hidden",
-        opacity: fadeIn,
-      }}
-    >
+    <AbsoluteFill style={{ overflow: "hidden", opacity: fadeIn }}>
+      <Hejaz place="night" />
+      <AbsoluteFill
+        style={{
+          background:
+            "linear-gradient(180deg, rgba(12,24,34,0.6) 0%, rgba(20,38,46,0.28) 65%, rgba(20,28,32,0.52) 100%)",
+        }}
+      />
+
       <svg
         width={1080}
         height={1920}
@@ -61,9 +63,8 @@ export const Scene07DoaCta: React.FC = () => {
             <circle cx={566} cy={584} r={52} fill="#000000" />
           </mask>
         </defs>
-        <circle cx={540} cy={600} r={240} fill="#F7D36C" opacity={0.11} />
-        <circle cx={540} cy={600} r={130} fill="#FFF2CE" opacity={0.15} />
-        {/* Bulan sabit tajam dengan SVG mask */}
+        <circle cx={540} cy={600} r={240} fill="#F7D36C" opacity={0.12} />
+        <circle cx={540} cy={600} r={130} fill="#FFF2CE" opacity={0.16} />
         <circle
           cx={540}
           cy={600}
@@ -170,8 +171,8 @@ export const Scene07DoaCta: React.FC = () => {
                 flex: 1,
                 padding: "20px 18px",
                 borderRadius: 18,
-                backgroundColor: "rgba(44, 94, 79, 0.88)",
-                border: `1.5px solid rgba(247, 211, 108, 0.65)`,
+                backgroundColor: "rgba(44, 94, 79, 0.9)",
+                border: `1.5px solid rgba(247, 211, 108, 0.7)`,
                 color: AP7_COLORS.cream,
               }}
             >
