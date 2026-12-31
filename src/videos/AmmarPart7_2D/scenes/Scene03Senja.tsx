@@ -8,6 +8,14 @@ import {
 } from "remotion";
 import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
 import { Shiffin3D } from "../components/Shiffin3D";
+import {
+  EmissiveBloomOrb,
+  EuphratesReflectionBand,
+  FlowWindWisps,
+  FractalBranchTree,
+  ProceduralGrainOverlay,
+  VolumetricLightShafts,
+} from "../components/VisualFX";
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP7_COLORS,
@@ -21,7 +29,7 @@ import {
  * Scene 03 — Saat Senja Turun & Semangkuk Susu (19.77 -> 29.97s, 306 frames).
  * 2 karakter 3D berhadapan di atas latar perkemahan Hijaz senja:
  * Sahabat berjalan masuk membawa mangkuk susu 3D kayu, lalu menyerahkannya langsung
- * ke tangan Ammar (tanpa mangkuk melayang!).
+ * ke tangan Ammar (tanpa mangkuk melayang!), dengan VisualFX sinematik.
  */
 export const Scene03Senja: React.FC = () => {
   const frame = useCurrentFrame();
@@ -57,6 +65,31 @@ export const Scene03Senja: React.FC = () => {
           }}
         />
 
+        {/* Pohon akasia gurun fraktal di kejauhan */}
+        <svg
+          width={1080}
+          height={1920}
+          viewBox="0 0 1080 1920"
+          style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+        >
+          <FractalBranchTree x={92} y={1085} scale={1.1} seed={5} opacity={0.78} />
+          <FractalBranchTree x={992} y={1095} scale={1.15} seed={14} opacity={0.8} />
+        </svg>
+
+        {/* Refleksi planar Eufrat di area bawah */}
+        <EuphratesReflectionBand
+          id="s03-eufrat"
+          topY={1325}
+          height={570}
+          tone="sunset"
+          orbX={540}
+          orbColor="#F7D08A"
+        />
+
+        {/* Volumetric light & bloom hangat di titik serah-terima susu */}
+        <VolumetricLightShafts id="s03-rays" tone="amber" originX={540} originY={190} intensity={0.18} />
+        <EmissiveBloomOrb x={540} y={910} radius={110} color="#FFE09A" intensity={0.42} />
+
         {/* Sahabat (kiri) menyerahkan mangkuk susu 3D langsung ke tangan Ammar (kanan) */}
         <Shiffin3D
           mode="receive"
@@ -66,7 +99,11 @@ export const Scene03Senja: React.FC = () => {
           left={0}
           facing={-1}
         />
+
+        <FlowWindWisps tone="gold" count={22} opacity={0.45} areaTop={520} areaHeight={760} />
       </AbsoluteFill>
+
+      <ProceduralGrainOverlay opacity={0.045} />
 
       <FullScreenHeader
         sceneNumber={AP7_SCENES.senja.number}

@@ -7,6 +7,13 @@ import {
   useVideoConfig,
 } from "remotion";
 import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
+import {
+  EmissiveBloomOrb,
+  EuphratesReflectionBand,
+  FlowWindWisps,
+  ProceduralGrainOverlay,
+  VolumetricLightShafts,
+} from "../components/VisualFX";
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP7_ARABIC_STYLE,
@@ -20,7 +27,8 @@ import {
 
 /**
  * Scene 07 — Doa Rahimahumullah & Ajakan (73.20 -> 79.50s, 189 frames).
- * Latar malam Hijaz (`Hejaz place="night"`) dengan bulan sabit tajam & kartu CTA rapi.
+ * Latar malam Hijaz (`Hejaz place="night"`) dengan bulan sabit tajam, bloom,
+ * sinar volumetrik rembulan, refleksi Eufrat malam & kartu CTA rapi.
  */
 export const Scene07DoaCta: React.FC = () => {
   const frame = useCurrentFrame();
@@ -51,6 +59,22 @@ export const Scene07DoaCta: React.FC = () => {
         }}
       />
 
+      {/* Refleksi planar rembulan di permukaan air Eufrat malam */}
+      <EuphratesReflectionBand
+        id="s07-eufrat"
+        topY={1375}
+        height={530}
+        tone="night"
+        orbX={540}
+        orbColor="#DCEEFF"
+      />
+
+      {/* Volumetric moonlight rays */}
+      <VolumetricLightShafts id="s07-rays" tone="moonlight" originX={540} originY={180} intensity={0.18} />
+
+      {/* Emissive bloom di belakang bulan sabit */}
+      <EmissiveBloomOrb x={540} y={600} radius={115} color="#F7D36C" intensity={0.72} />
+
       <svg
         width={1080}
         height={1920}
@@ -63,8 +87,6 @@ export const Scene07DoaCta: React.FC = () => {
             <circle cx={566} cy={584} r={52} fill="#000000" />
           </mask>
         </defs>
-        <circle cx={540} cy={600} r={240} fill="#F7D36C" opacity={0.12} />
-        <circle cx={540} cy={600} r={130} fill="#FFF2CE" opacity={0.16} />
         <circle
           cx={540}
           cy={600}
@@ -91,6 +113,9 @@ export const Scene07DoaCta: React.FC = () => {
           />
         ))}
       </svg>
+
+      <FlowWindWisps tone="silver" count={18} opacity={0.4} areaTop={360} areaHeight={940} />
+      <ProceduralGrainOverlay opacity={0.04} />
 
       {/* Kartu doa utama */}
       <div

@@ -8,6 +8,13 @@ import {
 } from "remotion";
 import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
 import { Shiffin3D } from "../components/Shiffin3D";
+import {
+  EmissiveBloomOrb,
+  EuphratesReflectionBand,
+  FlowWindWisps,
+  ProceduralGrainOverlay,
+  VolumetricLightShafts,
+} from "../components/VisualFX";
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP7_COLORS,
@@ -22,9 +29,9 @@ import {
  * Scene 06 — Gugur Syahid & Pertemuan Keluarga Yasir (65.27 -> 73.20s, 238 frames).
  * - Shot 1 (0–92f): Dunia 3D penuh `Shiffin3D mode="charge3d"` (kamera low-angle
  *   tracking -> overhead zoom, langkah menapak, pedang 3D, selendang berkibar, tanpa gore)
- *   memudar lembut ke cahaya emas.
+ *   + volumetric light, flow wisps & emissive clash bloom, memudar lembut ke cahaya emas.
  * - Shot 2 (92–238f): Latar malam Hijaz (`Hejaz place="night"`) dengan 3 bintang reuni
- *   keluarga syuhada (Yasir, Sumayyah & Ammar).
+ *   keluarga syuhada (Yasir, Sumayyah & Ammar) + refleksi planar di Sungai Eufrat.
  */
 export const Scene06Syahid: React.FC = () => {
   const frame = useCurrentFrame();
@@ -87,38 +94,50 @@ export const Scene06Syahid: React.FC = () => {
             }}
           />
 
-          {/* Kilatan benturan pedang-tombak bersih (tanpa gore) */}
+          <VolumetricLightShafts id="s06-rays" tone="sunset" originX={220} originY={180} intensity={0.2} />
+          <FlowWindWisps tone="gold" count={24} opacity={0.48} areaTop={520} areaHeight={760} />
+
+          {/* Kilatan benturan pedang-tombak bersih (tanpa gore) + bloom */}
           {clashBurst > 0.03 && (
-            <svg
-              width={360}
-              height={360}
-              viewBox="0 0 360 360"
-              style={{
-                position: "absolute",
-                left: "48%",
-                top: "48%",
-                transform: "translate(-50%, -50%)",
-                zIndex: 10,
-                pointerEvents: "none",
-              }}
-            >
-              <circle
-                cx={180}
-                cy={180}
-                r={26 + (1 - clashBurst) * 110}
-                fill="none"
-                stroke="#FFFDF2"
-                strokeWidth={8 * clashBurst}
-                opacity={clashBurst * 0.9}
+            <>
+              <EmissiveBloomOrb
+                x={518}
+                y={920}
+                radius={105}
+                color="#FFEFA8"
+                intensity={clashBurst * 0.9}
               />
-              <circle
-                cx={180}
-                cy={180}
-                r={18 + (1 - clashBurst) * 44}
-                fill="#FFEFA8"
-                opacity={clashBurst * 0.62}
-              />
-            </svg>
+              <svg
+                width={360}
+                height={360}
+                viewBox="0 0 360 360"
+                style={{
+                  position: "absolute",
+                  left: "48%",
+                  top: "48%",
+                  transform: "translate(-50%, -50%)",
+                  zIndex: 10,
+                  pointerEvents: "none",
+                }}
+              >
+                <circle
+                  cx={180}
+                  cy={180}
+                  r={26 + (1 - clashBurst) * 110}
+                  fill="none"
+                  stroke="#FFFDF2"
+                  strokeWidth={8 * clashBurst}
+                  opacity={clashBurst * 0.9}
+                />
+                <circle
+                  cx={180}
+                  cy={180}
+                  r={18 + (1 - clashBurst) * 44}
+                  fill="#FFEFA8"
+                  opacity={clashBurst * 0.62}
+                />
+              </svg>
+            </>
           )}
 
           {/* Transisi cahaya emas bersih (tanpa gore) */}
@@ -132,6 +151,7 @@ export const Scene06Syahid: React.FC = () => {
               }}
             />
           )}
+          <ProceduralGrainOverlay opacity={0.045} />
         </AbsoluteFill>
       ) : (
         <AbsoluteFill
@@ -147,6 +167,31 @@ export const Scene06Syahid: React.FC = () => {
                 "linear-gradient(180deg, rgba(12,24,34,0.52) 0%, rgba(16,32,42,0.18) 58%, rgba(16,24,30,0.45) 100%)",
             }}
           />
+
+          {/* Refleksi planar 3 bintang reuni di Sungai Eufrat malam */}
+          <EuphratesReflectionBand
+            id="s06-eufrat"
+            topY={1375}
+            height={530}
+            tone="night"
+            orbX={540}
+            orbColor="#F7D36C"
+            extraOrbs={[
+              { x: 270, color: "#FFE3A1", r: 42 },
+              { x: 540, color: "#FFF2C4", r: 58 },
+              { x: 810, color: "#FFE3A1", r: 42 },
+            ]}
+          />
+
+          <VolumetricLightShafts id="s06-moon-rays" tone="moonlight" originX={540} originY={180} intensity={0.16} />
+
+          {/* Emissive bloom lembut di belakang 3 bintang reuni */}
+          <EmissiveBloomOrb x={270} y={960 + starsRise} radius={72} color="#F7D36C" intensity={0.48 * reunionSpring} />
+          <EmissiveBloomOrb x={540} y={805 + starsRise} radius={86} color="#FFEBA8" intensity={0.6 * reunionSpring} />
+          <EmissiveBloomOrb x={810} y={960 + starsRise} radius={72} color="#F7D36C" intensity={0.48 * reunionSpring} />
+
+          <FlowWindWisps tone="silver" count={20} opacity={0.42} areaTop={340} areaHeight={940} />
+          <ProceduralGrainOverlay opacity={0.04} />
 
           <svg
             width={1080}

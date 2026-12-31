@@ -8,6 +8,12 @@ import {
 } from "remotion";
 import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
 import { Shiffin3D } from "../components/Shiffin3D";
+import {
+  FlowWindWisps,
+  FractalBranchTree,
+  ProceduralGrainOverlay,
+  VolumetricLightShafts,
+} from "../components/VisualFX";
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP7_COLORS,
@@ -21,7 +27,7 @@ import {
 /**
  * Scene 02 — Tahun 37 H · Usia >90 Tahun (8.00 -> 19.77s, 353 frames).
  * Memakai latar medan Hijaz (`Hejaz place="badar"`) + karakter 3D Ammar mode `elder`
- * dengan tombak 3D bergetar realistis di tangan lansia saat kamera zoom mendekat.
+ * dengan tombak 3D bergetar realistis, pohon fraktal, volumetric light & flow wisps.
  */
 export const Scene02Usia: React.FC = () => {
   const frame = useCurrentFrame();
@@ -76,6 +82,19 @@ export const Scene02Usia: React.FC = () => {
           }}
         />
 
+        {/* Pohon akasia gurun fraktal di kejauhan */}
+        <svg
+          width={1080}
+          height={1920}
+          viewBox="0 0 1080 1920"
+          style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+        >
+          <FractalBranchTree x={96} y={965} scale={1.15} seed={11} opacity={0.72} />
+          <FractalBranchTree x={990} y={945} scale={0.95} seed={19} opacity={0.62} />
+        </svg>
+
+        <VolumetricLightShafts id="s02-rays" tone="amber" originX={820} originY={190} intensity={0.18} />
+
         {/* Karakter 3D Ammar lansia memegang tombak 3D bergetar */}
         <Shiffin3D
           mode="elder"
@@ -85,7 +104,11 @@ export const Scene02Usia: React.FC = () => {
           left={165}
           facing={-1}
         />
+
+        <FlowWindWisps tone="gold" count={26} opacity={0.48} areaTop={460} areaHeight={860} />
       </AbsoluteFill>
+
+      <ProceduralGrainOverlay opacity={0.045} />
 
       {/* Kartu statistik Tahun & Usia (tetap di lapisan layar) */}
       <div

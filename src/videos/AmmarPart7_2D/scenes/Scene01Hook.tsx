@@ -9,6 +9,14 @@ import {
 import { MilkBowl } from "../../AmmarPart6_2D/components/EditorialProps";
 import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
 import { Shiffin3D } from "../components/Shiffin3D";
+import {
+  EmissiveBloomOrb,
+  EuphratesReflectionBand,
+  FlowWindWisps,
+  FractalBranchTree,
+  ProceduralGrainOverlay,
+  VolumetricLightShafts,
+} from "../components/VisualFX";
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP7_COLORS,
@@ -21,7 +29,7 @@ import {
 /**
  * Scene 01 — Hook: Seteguk Susu di Medan Shiffin (0.00 -> 8.00s, 240 frames).
  * Memakai latar Hijaz/gurun perkemahan Part 6 R10 + karakter 3D Ammar identik
- * (sandal menapak Y=0, bayangan tanah halus, selendang berkibar, tombak 3D).
+ * dengan fractal trees, volumetric light, flow wisps, planar reflection & bloom.
  */
 export const Scene01Hook: React.FC = () => {
   const frame = useCurrentFrame();
@@ -66,6 +74,41 @@ export const Scene01Hook: React.FC = () => {
           }}
         />
 
+        {/* Pohon akasia gurun bercabang fraktal (kiri & kanan) */}
+        <svg
+          width={1080}
+          height={1920}
+          viewBox="0 0 1080 1920"
+          style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+        >
+          <FractalBranchTree x={98} y={1080} scale={1.15} seed={3} opacity={0.86} />
+          <FractalBranchTree x={990} y={1105} scale={1.0} seed={9} opacity={0.78} />
+        </svg>
+
+        {/* Refleksi planar tepi Sungai Eufrat + displacement map + flow map ripples */}
+        <EuphratesReflectionBand
+          id="s01-eufrat"
+          topY={1310}
+          height={580}
+          tone="sunset"
+          orbX={240}
+          orbColor="#FFD98A"
+        />
+
+        {/* Volumetric light shafts diagonal (god rays senja) */}
+        <VolumetricLightShafts id="s01-rays" tone="sunset" originX={180} originY={180} intensity={0.22} />
+
+        {/* Emissive bloom di belakang mangkuk susu */}
+        {bowlSpring > 0.02 && (
+          <EmissiveBloomOrb
+            x={228}
+            y={870}
+            radius={95}
+            color="#FFE29A"
+            intensity={0.78 * bowlSpring}
+          />
+        )}
+
         {/* Karakter 3D Ammar identik Part 6 R10 (kaki menapak Y=0) */}
         <Shiffin3D
           mode="stand"
@@ -95,7 +138,13 @@ export const Scene01Hook: React.FC = () => {
             />
           </div>
         )}
+
+        {/* Aliran partikel angin flow-map */}
+        <FlowWindWisps tone="gold" count={24} opacity={0.5} areaTop={520} areaHeight={780} />
       </AbsoluteFill>
+
+      {/* Tekstur prosedural grain halus */}
+      <ProceduralGrainOverlay opacity={0.045} />
 
       {/* Layer layar tetap: Header & Judul Pembuka */}
       <FullScreenHeader
