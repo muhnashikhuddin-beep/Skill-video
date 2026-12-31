@@ -6,7 +6,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { CanonicalCharacter } from "../components/CanonicalCharacter";
+import { Worker } from "./Scene06Bilal";
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP6_COLORS,
@@ -29,7 +29,7 @@ const DUST_PARTICLES = Array.from({ length: 22 }, (_, i) => ({
 
 /**
  * Scene 02 — Masjid Nabawi Full Layar (7.25 -> 17.50s, 307 frames).
- * Tanpa background kertas lucek, memakai karakter kanonis ammar.svg.
+ * Tanpa background kertas lucek, memakai model 3D.
  * Adab: tidak menggambarkan sosok Rasulullah ﷺ (diwakili sorot cahaya emas & debu terangkat).
  */
 export const Scene02Masjid: React.FC = () => {
@@ -227,23 +227,7 @@ export const Scene02Masjid: React.FC = () => {
         </div>
       </FullScreenHeader>
 
-      {/* Karakter kanonis Ammar bin Yasir */}
-      <div
-        style={{
-          position: "absolute",
-          left: 350,
-          bottom: 585,
-        }}
-      >
-        <CanonicalCharacter
-          id="ammar"
-          height={640}
-          flipX={-1}
-          tiltDeg={interpolate(dustLift, [0, 0.5, 1], [3, -1, -3])}
-          bobY={Math.sin(frame * 0.08) * 4}
-        />
-      </div>
-
+      <Worker pose="build" top={672} height={658} />
       {/* Lencana Rasulullah ﷺ bersabda */}
       <div
         style={{
@@ -276,3 +260,4 @@ export const Scene02Masjid: React.FC = () => {
     </AbsoluteFill>
   );
 };
+

@@ -73,11 +73,18 @@ const WarriorSilhouette: React.FC<{
   const spearTilt = -24 + Math.sin(cycle * 0.9) * 5 + stagger * 34;
 
   return (
-    <g transform={`translate(${x} ${y + bob}) scale(${scale * facing} ${scale})`}>
+    <g transform={`translate(${x} ${y}) scale(${scale * facing} ${scale})`}>
       <ellipse cx={0} cy={2} rx={16} ry={4.5} fill={AP6_COLORS.text} opacity={0.18} />
-      <g transform={`rotate(${lean * facing})`}>
-        <line x1={-2} y1={-22} x2={-10 - stride * 10} y2={-2} stroke={color} strokeWidth={5.5} strokeLinecap="round" />
-        <line x1={2} y1={-22} x2={10 + stride * 10} y2={-2} stroke={color} strokeWidth={5.5} strokeLinecap="round" />
+      {[-1,1].map(k=>{
+        const lift=Math.max(0,k*Math.sin(cycle))*8;
+        const footX=k*11*Math.cos(cycle);
+        const footY=-2-lift;
+        const kneeX=footX*.5+3+lift*.6;
+        const kneeY=(-22+bob+footY)*.5;
+        return <path key={k} d={`M ${2*k} ${-22+bob} L ${kneeX} ${kneeY} L ${footX} ${footY} h 4`}
+          fill="none" stroke={color} strokeWidth={5.2} strokeLinecap="round" strokeLinejoin="round"/>;
+      })}
+      <g transform={`translate(0 ${bob}) rotate(${lean*facing} 0 -22)`}>
         <path d={`M -6 -48 Q ${-20 + stride * 4} -32 ${-22 + stride * 6} -16 L -4 -20 Z`} fill={color} opacity={0.78} />
         <path d="M -9 -50 C -9 -56 9 -56 9 -50 L 12 -18 L -11 -18 Z" fill={color} />
         <rect x={-10} y={-33} width={20} height={4} rx={1.5} fill={trim} opacity={0.9} />
@@ -486,3 +493,4 @@ export const Scene04Badar: React.FC = () => {
     </AbsoluteFill>
   );
 };
+

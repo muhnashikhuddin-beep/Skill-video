@@ -6,7 +6,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { CanonicalCharacter } from "../components/CanonicalCharacter";
+import { Worker } from "./Scene06Bilal";
 import { FullScreenHeader } from "../FullScreenHeader";
 import {
   AP6_ARABIC_STYLE,
@@ -177,17 +177,7 @@ export const Scene05Kabar: React.FC = () => {
         </div>
       </FullScreenHeader>
 
-      {/* Karakter kanonis Ammar bin Yasir */}
-      <div style={{ position: "absolute", left: 165, bottom: 725 }}>
-        <CanonicalCharacter
-          id="ammar"
-          height={600}
-          flipX={-1}
-          tiltDeg={-lookUpProgress * 4}
-          bobY={Math.sin(frame * 0.08) * 3.5}
-        />
-      </div>
-
+      <Worker pose="listen" top={562} height={620} left={24} />
       {/* Kartu Kutipan Arab RTL satu baris */}
       <div
         style={{
@@ -248,3 +238,4 @@ export const Scene05Kabar: React.FC = () => {
     </AbsoluteFill>
   );
 };
+
