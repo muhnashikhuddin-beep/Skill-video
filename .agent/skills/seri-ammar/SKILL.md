@@ -5,6 +5,9 @@ description: Gunakan untuk membuat atau merevisi seri video vertikal Ammar bin Y
 
 # Seri Ammar bin Yasir
 
+## Animasi Remotion Part 7
+Arah tubuh mengikuti tujuan gerak atau lawan interaksi. Kamera menentukan apa yang terlihat. Profil penuh, wajah, bahu dan punggung semuanya sah sesuai cerita. Hindari mengunci semua pemain ke satu sudut. Ikuti RIG_SPEC.md dan remotion-sejarah-2d3d untuk shot dan rig. Gunakan subtitle per kata amber/kuning pada latar gelap dan arang/hijau pada kertas. Tanpa putih, kotak atau garis bawah. Ketentuan ini berlaku khusus subtitle Part 7, terpisah dari gaya judul dan lafaz Arab.
+
 Ikuti versi akhir Part 1 dan Part 2. Jika pengguna meminta revisi satu bagian, pertahankan bagian lain dari versi terbaru. Gunakan aturan berikut untuk gaya seri ini.
 
 ## Narasi dan sinkronisasi
