@@ -28,11 +28,14 @@ import {
 /**
  * Scene 01 — Hook: Seteguk Susu di Medan Shiffin (0.00 -> 8.00s, 240 frames).
  * Memakai latar Hijaz/gurun perkemahan + CharacterRig universal Ammar (>90 thn)
- * menghadap serong depan (`front_three_quarter`), berjalan gagah dengan tombak,
+ * melintas ke kiri, berjalan gagah dengan tombak,
  * pohon fraktal, volumetric light, flow wisps & refleksi Eufrat.
  */
 export const Scene01Hook: React.FC = () => {
   const frame = useCurrentFrame();
+  const camera = frame < 105
+    ? { azimuth: 38 - frame * 0.18, elevation: 12 }
+    : { azimuth: -36 - (frame - 105) * 0.14, elevation: -3 };
   const { fps } = useVideoConfig();
 
   const fadeIn = interpolate(frame, [0, AP7_MOTION.fadeFrames], [0, 1], {
@@ -45,7 +48,7 @@ export const Scene01Hook: React.FC = () => {
     config: AP7_MOTION.springCalm,
   });
 
-  const camZoom = interpolate(frame, [0, 240], [1.0, 1.08], {
+  const camZoom = interpolate(frame, [0, 240], [1.01, 1.22], {
     easing: AP7_MOTION.easeInOut,
   });
   const camPanY = interpolate(frame, [0, 240], [12, -8]);
@@ -93,17 +96,17 @@ export const Scene01Hook: React.FC = () => {
         {/* Volumetric light shafts diagonal (god rays senja) */}
         <VolumetricLightShafts id="s01-rays" tone="sunset" originX={180} originY={180} intensity={0.22} />
 
-        {/* Karakter 3D Ammar Shiffin berjalan maju menghadap kamera (front_three_quarter) */}
+        {/* Karakter 3D Ammar Shiffin melintas ke kiri */}
         <CharacterRig
           preset={CHARACTER_PRESETS.ammar_elderly}
           mode="walk"
           windStrength={1.2}
-          facing="front_three_quarter"
-          yawSign={-1}
+          headingDeg={-90}
+          camera={camera}
           width={1080}
           height={700}
           top={605}
-          left={0}
+          left={frame < 105 ? 120 - frame * 1.6 : 85 - (frame - 105) * 1.1}
         />
 
         {/* Aliran partikel angin flow-map */}

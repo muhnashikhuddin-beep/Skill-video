@@ -29,13 +29,16 @@ import {
 /**
  * Scene 06 — Gugur Syahid & Pertemuan Keluarga Yasir (65.27 -> 73.20s, 238 frames).
  * - Shot 1 (0–92f): Medan Shiffin (`Hejaz place="badar"`) dengan 4 prajurit `CharacterRig`
- *   berbeda (Ammar sepuh + pengiring vs prajurit & komandan lawan) menghadap serong depan,
+ *   berbeda (Ammar sepuh + pengiring vs prajurit & komandan lawan) saling berhadapan,
  *   kamera zoom dinamis & kilatan benturan emas tanpa gore.
  * - Shot 2 (92–238f): Latar malam Hijaz (`Hejaz place="night"`) dengan 3 bintang reuni
  *   keluarga syuhada (Yasir, Sumayyah & Ammar) + refleksi planar di Sungai Eufrat.
  */
 export const Scene06Syahid: React.FC = () => {
   const frame = useCurrentFrame();
+  const camera = frame < 43
+    ? { azimuth: 12, elevation: 36 }
+    : { azimuth: -23, elevation: 3 };
   const { fps } = useVideoConfig();
 
   const fadeIn = interpolate(frame, [0, AP7_MOTION.fadeFrames], [0, 1], {
@@ -56,7 +59,7 @@ export const Scene06Syahid: React.FC = () => {
     fps,
     config: AP7_MOTION.springCalm,
   });
-  const battleCamZoom = interpolate(frame, [0, 50, 92], [1.0, 1.08, 1.16], {
+  const battleCamZoom = interpolate(frame, [0, 50, 92], [1.0, 1.16, 1.32], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: AP7_MOTION.easeInOut,
@@ -103,8 +106,8 @@ export const Scene06Syahid: React.FC = () => {
             preset={CHARACTER_PRESETS.shiffin_ally}
             mode="battle_topdown"
             propOverride="spear"
-            facing="front_three_quarter"
-            yawSign={-1}
+            headingDeg={-90}
+            camera={camera}
             windStrength={1.25}
             width={620}
             height={580}
@@ -118,8 +121,8 @@ export const Scene06Syahid: React.FC = () => {
             mode="battle_topdown"
             propOverride="sword"
             hasShield
-            facing="front_three_quarter"
-            yawSign={1}
+            headingDeg={90}
+            camera={camera}
             windStrength={1.2}
             width={620}
             height={580}
@@ -133,13 +136,13 @@ export const Scene06Syahid: React.FC = () => {
             mode="battle_topdown"
             propOverride="sword"
             hasShield
-            facing="front_three_quarter"
-            yawSign={1}
+            headingDeg={90}
+            camera={camera}
             windStrength={1.3}
             width={680}
             height={640}
             top={640}
-            left={-15 + chargeShift * 0.65}
+            left={-50 + chargeShift * 0.65}
           />
 
           {/* Ammar bin Yasir (kanan depan, maju gagah dengan pedang Shiffin!) */}
@@ -147,13 +150,13 @@ export const Scene06Syahid: React.FC = () => {
             preset={CHARACTER_PRESETS.ammar_elderly}
             mode="battle_topdown"
             propOverride="sword"
-            facing="front_three_quarter"
-            yawSign={-1}
+            headingDeg={-90}
+            camera={camera}
             windStrength={1.35}
             width={700}
             height={660}
             top={630}
-            left={395 - chargeShift * 0.65}
+            left={430 - chargeShift * 0.65}
           />
 
           <VolumetricLightShafts id="s06-rays" tone="sunset" originX={220} originY={180} intensity={0.2} />

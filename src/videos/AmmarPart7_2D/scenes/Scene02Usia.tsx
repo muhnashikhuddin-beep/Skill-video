@@ -32,6 +32,7 @@ import {
  */
 export const Scene02Usia: React.FC = () => {
   const frame = useCurrentFrame();
+  const camera = { azimuth: interpolate(frame, [0, 195, 352], [-12, -26, -43]), elevation: 10 };
   const { fps } = useVideoConfig();
 
   const fadeIn = interpolate(frame, [0, AP7_MOTION.fadeFrames], [0, 1], {
@@ -102,8 +103,8 @@ export const Scene02Usia: React.FC = () => {
           mode="idle_spear"
           handTremor
           windStrength={1.2}
-          facing="front_three_quarter"
-          yawSign={-1}
+          headingDeg={-90}
+          camera={camera}
           width={1080}
           height={740}
           top={580}

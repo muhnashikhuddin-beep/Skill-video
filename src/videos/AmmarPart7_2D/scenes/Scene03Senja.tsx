@@ -28,13 +28,15 @@ import {
 
 /**
  * Scene 03 — Saat Senja Turun & Semangkuk Susu (19.77 -> 29.97s, 306 frames).
- * Komposisi Open Two-Shot (`front_three_quarter`) sesuai RIG_SPEC.md:
- * Sahabat (`young_male`, serong kanan +20°) berjalan membawa mangkuk susu 3D lalu
- * menyerahkannya ke Ammar (`ammar_elderly`, serong kiri -15°) sehingga wajah Ammar
- * tetap tampak penuh ke penonton saat tersenyum menerima mangkuk.
+ * Dua tokoh saling berhadapan. Potong ke tangan lalu ke sisi bahu pembawa susu.
  */
 export const Scene03Senja: React.FC = () => {
   const frame = useCurrentFrame();
+  const camera = frame < 88
+    ? { azimuth: -32, elevation: 10 }
+    : frame < 179
+      ? { azimuth: 0, elevation: 8 }
+      : { azimuth: -46, elevation: 5 };
   const { fps } = useVideoConfig();
 
   const fadeIn = interpolate(frame, [0, AP7_MOTION.fadeFrames], [0, 1], {
@@ -49,11 +51,12 @@ export const Scene03Senja: React.FC = () => {
     easing: AP7_MOTION.easeInOut,
   });
 
-  const companionLeft = interpolate(frame, [0, 92], [-290, -135], {
+  const companionLeft = interpolate(frame, [0, 92], [-320, 0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
     easing: AP7_MOTION.easeOut,
   });
+  // Projected bowl center at transfer: (541, 909) in both rigs.
   const handoffDone = frame >= 126;
 
   return (
@@ -61,7 +64,7 @@ export const Scene03Senja: React.FC = () => {
       <AbsoluteFill
         style={{
           transformOrigin: "540px 980px",
-          transform: `scale(${camZoom})`,
+          transform: `scale(${frame < 88 ? camZoom : frame < 179 ? 1.86 : 1.36})`,
         }}
       >
         <Hejaz place="camp" />
@@ -106,13 +109,13 @@ export const Scene03Senja: React.FC = () => {
           poseRole="companion_offer"
           propOverride="bowl"
           showProp={!handoffDone}
-          facing="front_three_quarter"
-          yawSign={1}
+          headingDeg={90}
+          camera={camera}
           windStrength={1.0}
           width={760}
           height={720}
-          top={605}
-          left={companionLeft}
+          top={611}
+          left={frame >= 179 ? -38 : companionLeft}
         />
 
         <CharacterRig
@@ -121,13 +124,13 @@ export const Scene03Senja: React.FC = () => {
           poseRole="ammar_receive"
           propOverride="bowl"
           showProp={handoffDone}
-          facing="front_three_quarter"
-          yawSign={-1}
+          headingDeg={-90}
+          camera={camera}
           windStrength={1.1}
           width={780}
           height={730}
           top={590}
-          left={285}
+          left={312}
         />
 
         <FlowWindWisps tone="gold" count={22} opacity={0.45} areaTop={520} areaHeight={760} />
