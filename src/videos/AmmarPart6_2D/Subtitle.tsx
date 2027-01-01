@@ -12,9 +12,9 @@ import { AP6_TRANSCRIPT } from "./transcript";
 /**
  * Subtitle progresif PER KATA bersih tanpa kotak/latar belakang putih
  * (mengikuti standar skill remotion-sejarah-2d3d / Part 7).
- * - Pada adegan gelap/malam/badar/pasir hangat: teks #FFF9EC + kata aktif #F7D36C
+ * - Pada adegan senja dan malam: teks #F4C477 + kata aktif #FFE963
  *   dengan bayangan gelap tegas agar mudah terbaca di HP.
- * - Pada adegan kertas terang (Scene 03 Nubuat): teks #1E1D1B + kata aktif #2C5E4F.
+ * - Pada adegan terang dan kertas: teks #1E1D1B + kata aktif #2C5E4F.
  * Memberi jarak kanan aman agar tidak bertabrakan dengan watermark [MN] @nashih.muh.
  */
 export const Subtitle: React.FC = () => {
@@ -50,7 +50,8 @@ export const Subtitle: React.FC = () => {
   );
 
   const isLightPaper =
-    frame >= AP6_SCENES.nubuat.from && frame < AP6_SCENES.badar.from;
+    frame < AP6_SCENES.kabar.from ||
+    (frame >= AP6_SCENES.bilal.from && frame < AP6_SCENES.waktu.from);
 
   return (
     <div
@@ -72,7 +73,7 @@ export const Subtitle: React.FC = () => {
           fontWeight: 700,
           lineHeight: 1.32,
           letterSpacing: "-0.01em",
-          color: isLightPaper ? AP6_COLORS.text : "#FFF9EC",
+          color: isLightPaper ? AP6_COLORS.text : "#F4C477",
           textShadow: isLightPaper
             ? "none"
             : "0 2px 10px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.92)",
@@ -87,10 +88,10 @@ export const Subtitle: React.FC = () => {
               ? AP6_COLORS.accent
               : AP6_COLORS.text
             : isActive
-              ? "#F7D36C"
+              ? "#FFE963"
               : token.highlight
                 ? "#FBE39E"
-                : "#FFF9EC";
+                : "#F4C477";
 
           return (
             <React.Fragment key={`${activeSegment.id}-${idx}`}>
@@ -98,12 +99,7 @@ export const Subtitle: React.FC = () => {
                 style={{
                   color,
                   fontWeight: isActive || token.highlight ? 800 : 700,
-                  textDecoration: isActive ? "underline" : "none",
-                  textDecorationColor: isLightPaper
-                    ? AP6_COLORS.highlight
-                    : "#F7D36C",
-                  textDecorationThickness: isActive ? 4 : 0,
-                  textUnderlineOffset: 8,
+                  textDecoration: "none",
                   fontFamily:
                     token.word === "ﷺ" ? AP6_FONTS.arabic : AP6_FONTS.sans,
                   fontSize: token.word === "ﷺ" ? "1.28em" : undefined,
