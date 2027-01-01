@@ -11,7 +11,7 @@ import { AP7_TRANSCRIPT } from "./transcript";
 
 /**
  * Subtitle progresif PER KATA bersih tanpa kotak/latar belakang putih.
- * - Pada adegan gelap/senja (01, 02, 03, 06, 07): teks krem terang + kata aktif kuning emas (#F7D36C)
+ * - Pada adegan gelap/senja (01, 02, 03, 06, 07): teks amber + kata aktif kuning emas (#FFE963)
  *   dengan bayangan gelap halus agar tajam terbaca di HP.
  * - Pada adegan kertas terang (04, 05): teks gelap arang + kata aktif hijau sage.
  * Memberi ruang kanan aman untuk watermark [MN] @nashih.muh.
@@ -71,7 +71,7 @@ export const Subtitle: React.FC = () => {
           fontWeight: 700,
           lineHeight: 1.32,
           letterSpacing: "-0.01em",
-          color: isLightPaper ? AP7_COLORS.text : "#FFF9EC",
+          color: isLightPaper ? AP7_COLORS.text : "#F4C477",
           textShadow: isLightPaper
             ? "none"
             : "0 2px 10px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.92)",
@@ -86,10 +86,10 @@ export const Subtitle: React.FC = () => {
               ? AP7_COLORS.accent
               : AP7_COLORS.text
             : isActive
-              ? "#F7D36C"
+              ? "#FFE963"
               : token.highlight
                 ? "#FBE39E"
-                : "#FFF9EC";
+                : "#F4C477";
 
           return (
             <React.Fragment key={`${activeSegment.id}-${idx}`}>
@@ -97,12 +97,7 @@ export const Subtitle: React.FC = () => {
                 style={{
                   color,
                   fontWeight: isActive || token.highlight ? 800 : 700,
-                  textDecoration: isActive ? "underline" : "none",
-                  textDecorationColor: isLightPaper
-                    ? AP7_COLORS.highlight
-                    : "#F7D36C",
-                  textDecorationThickness: isActive ? 4 : 0,
-                  textUnderlineOffset: 8,
+                  textDecoration: "none",
                   fontFamily:
                     token.word === "ﷺ" ? AP7_FONTS.arabic : AP7_FONTS.sans,
                   fontSize: token.word === "ﷺ" ? "1.28em" : undefined,
