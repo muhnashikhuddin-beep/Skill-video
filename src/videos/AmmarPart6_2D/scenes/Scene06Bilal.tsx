@@ -48,16 +48,25 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
   const scale=h/2.16;
   const overhead=f>=58&&f<108, action=f>=108&&f<162;
   const out=smooth(162,227);
-  const yaw=f<58?-.32+.23*smooth(0,60):overhead?-.16+.33*smooth(58,108):action?.31-.4*smooth(108,160):-.13-.32*out;
+  // Move the lens around the line of action. Bilal stays left of Ammar.
+  const yaw=f<58?-.88+.23*smooth(0,58):overhead?-.19+.36*smooth(58,108):action?.86-.24*smooth(108,162):-.51-.21*out;
   const pitch=f<58?.135+.08*smooth(0,58):overhead?1.11+.21*smooth(58,108):action?.09+.18*smooth(121,162):.28+.16*out;
   const target:V=[0,overhead?.56:action?1.03-.34*smooth(133,162):.86-.24*smooth(160,207),0];
   const z:V=[sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)];
   const x:V=[cos(yaw),0,-sin(yaw)],y=cross(z,x);
   const dist=6.6;
-  const width=f<58?5.48-1.13*smooth(0,58):overhead?4.8-.82*smooth(58,108):action?4.13-.69*smooth(108,134)+.32*smooth(138,162):3.85+.94*out;
+  const width=f<58?5.48-1.05*smooth(0,58):overhead?4.8-.82*smooth(58,108):action?4.13-.69*smooth(108,134)+.32*smooth(138,162):3.85+.94*out;
   const focal=w*dist/width;
+  // Keep the wall aligned with the brick release. Orbit only after the pivot.
+  const pan=listen ? -.58+.97*smooth(0,275) : build ? -.48*smooth(155,262) : 0;
+  const origin=listen?1.01:1.761;
   function project(point:V):V{
-    if(pose)return [scale*(point[0]-.19*point[2]),h*.943-scale*(point[1]-.127*point[2]),.5+.1*point[2]+.019*point[0]+.013*point[1]];
+    if(pose){
+      const dx=point[0]-origin;
+      const lateral=dx*cos(pan)-point[2]*sin(pan);
+      const depthZ=point[2]*cos(pan)+dx*sin(pan);
+      return [scale*(origin+lateral-.19*depthZ),h*.943-scale*(point[1]-.127*depthZ),.5+.1*depthZ+.019*lateral+.013*point[1]];
+    }
     const d=sub(point,target),inv=1/(dist-dot(d,z));
     return [w*.5+dot(d,x)*focal*inv,h*.493-dot(d,y)*focal*inv,inv];
   }
@@ -129,7 +138,14 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
     const sun=dot(normal,light);
     const shade=.79+.32*sun+.11*normal[1]+.09*(1-Math.abs(dot(normal,z)));
     triangle(project(a),project(b),project(c),color(base,shade));
-    if(cast){
+    if(pose){
+      // Project this same mesh onto soil, behind every opaque primitive.
+      const footPlane=(v:V):V=>{
+        const q=project([v[0]+v[1]*.64,0,v[2]-v[1]*.49]);
+        return [q[0],q[1],0.000001];
+      };
+      triangle(footPlane(a),footPlane(b),footPlane(c),(74<<24)|0x272035);
+    }else if(cast){
       const ground=(p:V)=>project([p[0]+p[1]*.48,.002,p[2]-p[1]*.32]);
       triangle(ground(a),ground(b),ground(c),color(0xbc916c));
     }
@@ -162,13 +178,29 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
   }
   if(!pose){
     // Cloth shelters in world space, behind the fighting area.
-    for(let i=-6;i<=6;i++){
+    if(!overhead)for(let i=-6;i<=6;i++){
       const px=i*2.69+.41*sin(i*36),pz=-8-.62*cos(i*8);
+      if(dist-dot(sub([px,0,pz],target),z)<2)continue;
       const pt=(u:number,v:number,d=0):V=>[px+u,v,pz+d];
       const a=pt(-1,0),b=pt(-.54,.85),c=pt(.08,0),d=pt(.42,.85,-.42),e=pt(1.05,0,-.42);
       face(a,b,c,0x9b684d);face(b,c,d,0x775246);face(c,d,e,0x775246);
       face(pt(-.79,0,.022),pt(-.54,.73,.022),pt(-.24,0,.022),0x493534);
       tube(pt(-.54,0,.042),pt(-.54,.95,.042),.018,.014,0x50382e);
+    }
+  }
+  // Sparse clumps rooted in the same world space as the combatants.
+  if(!pose)for(const [gx,gz] of [[-2.04,1.27],[2.16,1.08],[1.8,-1.92],[-1.57,-2.1],[-.92,2.02],[1.21,2.18]]){
+    const root:V=[gx,0,gz];
+    oval(root,.19,.003,.115,0x967048);
+    for(let j=0;j<25;j++){
+      const theta=j*2.4, amount=.11+.09*sin(j*27+gx);
+      const base=add(root,[.078*cos(theta),.004,.064*sin(theta)]);
+      const tip=add(base,[amount*cos(theta)+.025*sin(f*.09+j*.2),.115+.125*(.5+.5*cos(j*9)),amount*sin(theta)]);
+      const mid=add(mix(base,tip,.5),[0,.044,0]);
+      const wide:V=[-.017*sin(theta),0,.017*cos(theta)];
+      const a=sub(base,wide), b=add(base,wide), c=sub(mid,wide), d=add(mid,wide);
+      const col=[0x756435,0xa99442,0x927739,0x645c33][j%4];
+      face(a,b,c,col);face(b,c,d,col);face(c,d,tip,col);
     }
   }
   // Transparent, feathered contact shadows for the orthographic shots.
@@ -182,7 +214,7 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
         const a=max(0,1-dx*dx-dy*dy);
         if(a<=0)continue;
         const idx=row*w+col;
-        if(depth[idx]>0)continue;
+        if(depth[idx]>.00001)continue;
         const prev=rgba[idx]>>>24;
         const opacity=prev+(255-prev)*a*a*alpha;
         rgba[idx]=(Math.round(opacity)<<24)|0x18253e;
@@ -399,21 +431,43 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
       tube(elbow,hand,.073,.047,skin);
       tube(elbow,mix(elbow,hand,.65),.095,.077,cloth);
       tube(mix(elbow,hand,.59),mix(elbow,hand,.69),.081,.078,scarf);
-      oval(hand,.061,.071,.059,skin);
-      if(pose){
-        if(!listen&&release<1){
-          const finger=add(hand,[.065,.068*(1-release),-.005*k]);
-          tube(hand,finger,.032,.021,skin);
-          oval(finger,.022,.024,.022,skin);
+      // Four phalange chains and an opposing thumb in the palm's local basis.
+      const angle=.84+.19*step(60,107)-1.02*strike-1.48*step(138,157)+.034*sin(t*.17);
+      const armed=!pose&&k===1&&!center;
+      const carrying=!!pose&&!listen&&release<.72;
+      const axis:V=extra?[.08,1,0]:[sign*cos(angle),sin(angle),-.065];
+      const palm=armed?unit(axis):carrying?up:unit(sub(hand,elbow));
+      const across=armed?unit(cross(palm,side)):carrying?side:unit(cross(palm,side));
+      const outer=armed?side:carrying?up:side;
+      oval(hand,.045,.055,.041,skin,palm,16);
+      const digit=(a:V,b:V,c:V,d:V,r:number)=>{
+        tube(a,b,r,r*.91,skin,1,9);oval(b,r*.96,r*.95,r*.95,skin,up,9);
+        tube(b,c,r*.93,r*.79,skin,1,9);tube(c,d,r*.81,r*.72,skin,1,9);
+        oval(d,r*.74,r*.74,r*.74,skin,up,9);
+      };
+      for(let j=0;j<4;j++){
+        const u=(j-1.5)*.024, length=[.084,.098,.091,.072][j];
+        if(armed){
+          const q=add(hand,mul(palm,u));
+          digit(add(q,mul(across,-.035)),add(q,add(mul(across,-.031),mul(outer,.036))),
+            add(q,add(mul(across,.012),mul(outer,.047))),add(q,mul(across,.035)),.0125);
+        }else if(carrying){
+          const q=add(hand,[u,0,.019*k]);
+          digit(q,add(q,[.006,.023,.014*k]),add(q,[.009,length*.59,0]),add(q,[.005,length*.8,-.026*k]),.0125);
+        }else{
+          const q=add(hand,add(mul(palm,.024),mul(across,u)));
+          digit(q,add(q,mul(palm,length*.43)),add(q,add(mul(palm,length*.74),mul(side,-k*.013))),
+            add(q,add(mul(palm,length*.86),mul(side,-k*.032))),.012);
         }
-        continue;
       }
-      if(k!==1||center)continue;
+      if(carrying)digit(hand,add(hand,[-.046,.006,0]),add(hand,[-.074,.015,-.018*k]),add(hand,[-.085,.018,-.046*k]),.017);
+      else digit(hand,add(hand,mul(across,.046)),add(hand,add(mul(across,.055),mul(palm,.032))),
+        add(hand,add(mul(across,.034),mul(palm,.062))),.017);
+      if(!armed)continue;
       if(extra){
         tube(add(hand,[0,-1,0]),add(hand,[.08,.97,0]),.014,.014,0x61432d);
         tube(add(hand,[.08,.97,0]),add(hand,[.09,1.15,0]),.041,.001,0x677370);continue;
       }
-      const angle=.84+.19*step(60,107)-1.02*strike-1.48*step(138,157)+.034*sin(t*.17);
       const dir:V=[sign*cos(angle),sin(angle),-.065],guard:V=[-sign*sin(angle),cos(angle),0];
       const tip=(d:number)=>add(hand,mul(dir,d));
       tube(tip(-.135),tip(.096),.021,.019,0x513124);

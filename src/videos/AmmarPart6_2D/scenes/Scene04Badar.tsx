@@ -84,6 +84,10 @@ const WarriorSilhouette: React.FC<{
 
   return (
     <g transform={`translate(${x} ${y}) scale(${scale * facing} ${scale})`}>
+      <g opacity={0.22} fill="#582f25" transform={`scale(${facing} 1)`}>
+        <path d="M-5 2L17 -8L52 -10L65 -7L47 -3L24 -4L5 4Z" />
+        <ellipse cx="63" cy="-7" rx="7.5" ry="3.8"/>
+      </g>
       <ellipse cx={0} cy={2} rx={16} ry={4.5} fill={AP6_COLORS.text} opacity={0.18} />
       {[-1,1].map(k=>{
         const phase=((cycle/(Math.PI*2)+(k===1?0:.5))%1+1)%1;
@@ -106,6 +110,7 @@ const WarriorSilhouette: React.FC<{
           <line x1={-16} y1={8} x2={38} y2={-6} stroke={AP6_COLORS.text} strokeWidth={2.6} strokeLinecap="round" />
           <polygon points="36,-9 48,-9 39,-2" fill={trim} />
         </g>
+        <circle cx={4} cy={-36} r={3.7} fill="#bd8452"/>
         <ellipse cx={12} cy={-36} rx={7.5} ry={12} fill={trim} stroke={AP6_COLORS.text} strokeWidth={1.8} />
       </g>
     </g>
@@ -369,10 +374,9 @@ export const Scene04Badar: React.FC = () => {
 
       {/* Arena 2 kelompok saling menyerang + debu + benturan */}
       <svg
-        width={1080}
-        height={1920}
-        viewBox="0 0 1080 1920"
-        style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+        width={1080} height={1920} viewBox="0 0 1080 1920"
+        style={{ position:"absolute", inset:0, pointerEvents:"none", transformOrigin:"480px 1030px",
+          transform:`scale(${1+.135*Math.sin(Math.PI*frame/324)**2})` }}
       >
         {Array.from({length:24},(_,i)=>{
           const t=(frame/68+i*.137)%1;
