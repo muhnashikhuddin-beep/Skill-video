@@ -12,7 +12,7 @@ bash render
 bash finish
 ```
 
-Hasilnya `Sariyah-Nakhlah.mp4` dengan resolusi 1080 × 1920, 60 fps (smooth stylized 3D dengan 2×2 SSAA) dan durasi 157,4 detik. Mesin 3D C++ ini berjalan mandiri tanpa Remotion. Skrip render membagi 9.444 frame menjadi 48 potongan. Atur variabel `JOBS` jika jumlah proses perlu dibatasi.
+Hasilnya `Sariyah-Nakhlah.mp4` dengan resolusi 1080 × 1920, 30 fps (smooth stylized 3D dengan 2×2 SSAA, displacement, bump mapping, alpha-cut foliage, dan instancing) dan durasi 157,4 detik. Mesin 3D C++ ini berjalan mandiri tanpa Remotion. Skrip render membagi 4.722 frame menjadi 48 potongan. Atur variabel `JOBS` jika jumlah proses perlu dibatasi.
 
 ## Revisi
 

@@ -1,5 +1,5 @@
 set -eo pipefail
 g++ -O3 -march=native -ffast-math -std=gnu++17 -Wno-narrowing film.cpp -o film
-seq 0 47|xargs -P "${JOBS:-$(nproc)}" -n 1 bash -ec 'set -o pipefail; a=$((9444*$0/48)); b=$((9444*($0+1)/48)); ./film 1080 $a $b 1 60 | ffmpeg -v error -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 60 -i - -filter_threads 1 -an -c:v libx264 -threads 1 -crf 15 -preset ultrafast -pix_fmt yuv420p -y part$(printf "%02d" $0).mp4'
+seq 0 47|xargs -P "${JOBS:-$(nproc)}" -n 1 bash -ec 'set -o pipefail; a=$((4722*$0/48)); b=$((4722*($0+1)/48)); ./film 1080 $a $b 1 30 | ffmpeg -v error -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -filter_threads 1 -an -c:v libx264 -threads 1 -crf 15 -preset ultrafast -pix_fmt yuv420p -y part$(printf "%02d" $0).mp4'
 printf 'file %s\n' part??.mp4 >list.txt
 ffmpeg -v error -f concat -safe 0 -i list.txt -c copy -y silent.mp4

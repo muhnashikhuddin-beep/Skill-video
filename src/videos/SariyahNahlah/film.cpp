@@ -5,6 +5,15 @@ const F PI=3.14159265;
 F sat(F x){return clamp(x,0.f,1.f);}
 F sm(F x){x=sat(x);return x*x*(3-2*x);}
 F randf(int x){unsigned a=x;a=(a^61)^(a>>16);a*=9;a^=a>>4;a*=0x27d4eb2d;a^=a>>15;return (a&65535)/65536.f;}
+F hash2(int x,int y){return randf(x*73856093^y*19349663);}
+F vnoise(F x,F y){
+ int xi=(int)floorf(x),yi=(int)floorf(y);
+ F xf=x-xi,yf=y-yi;
+ F u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+ F a=hash2(xi,yi),b=hash2(xi+1,yi),c=hash2(xi,yi+1),d=hash2(xi+1,yi+1);
+ return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;
+}
+F fbm2(F x,F y){return vnoise(x,y)*.57f+vnoise(x*2.13f+7.1f,y*2.13f-3.4f)*.29f+vnoise(x*4.41f-2.3f,y*4.41f+5.7f)*.14f;}
 struct V{F x=0,y=0,z=0;
 V operator+(V b)const{return{x+b.x,y+b.y,z+b.z};}
 V operator-(V b)const{return{x-b.x,y-b.y,z-b.z};}
@@ -20,12 +29,17 @@ V rgb(int c){return {F(c>>16&255),F(c>>8&255),F(c&255)};}
 V prod(V a,V b){return {a.x*b.x,a.y*b.y,a.z*b.z};}
 int col(V c){return int(clamp(c.x,0.f,255.f))*65536+int(clamp(c.y,0.f,255.f))*256+int(clamp(c.z,0.f,255.f));}
 V dir(F a){return {sinf(a),0,cosf(a)};}
+enum Mat{MAT_STD=0,MAT_BUMP_WALL,MAT_BUMP_BARK,MAT_BUMP_CLOTH,MAT_BUMP_ROCK,MAT_ALPHA_PALM,MAT_ALPHA_SHRUB};
+struct UV{F u=0,v=0;};
+struct InstTri{V a,b,c,na,nb,nc;UV ta,tb,tc;int color;F k;F spec;int mat;};
+struct Mesh{vector<InstTri> tris;};
 struct Pixel{unsigned char r,g,b;};
 struct Frame{
  int w,h,ss,rw,rh; F t,q,u,foc,tw=0; V eye,fw,rt,up,light,haze,zenith,sky,sun,soil;
  vector<Pixel> im,out; vector<F> depth; vector<unsigned char> shade;
  bool casting=false; int lod=22;
- Frame(int W,int H,int SS=2):w(W),h(H),ss(SS),rw(W*SS),rh(H*SS),im(rw*rh),out(W*H),depth(rw*rh),shade(rw*rh){}
+ vector<Mesh> rockMeshes,shrubMeshes,houseMeshes,tentMeshes; Mesh crateMesh;
+ Frame(int W,int H,int SS=2):w(W),h(H),ss(SS),rw(W*SS),rh(H*SS),im(rw*rh),out(W*H),depth(rw*rh),shade(rw*rh){initMeshes();}
  void cam(V aim,F yaw,F pitch,F r,F zoom=1.16){
  eye=aim+dir(yaw)*(r*cosf(pitch))+Y*(r*sinf(pitch));fw=unit(aim-eye);rt=unit(cross(fw,Y));up=cross(rt,fw);foc=rw*zoom;}
  V proj(V p){V a=p-eye;F z=dot(a,fw);if(z<.09)return {0,0,-1};F l=foc/z;return {rw*.5f+dot(a,rt)*l,rh*.5f-dot(a,up)*l,1/z};}
@@ -59,6 +73,62 @@ struct Frame{
  im[i]={(unsigned char)clamp(colV.x,0.f,255.f),(unsigned char)clamp(colV.y,0.f,255.f),(unsigned char)clamp(colV.z,0.f,255.f)};
  depth[i]=z;}
  }}}
+ void triShader(V a,V b,V c,V na,V nb,V nc,UV ta,UV tb,UV tc,V T,V Bv,F fa,F fb,F fc,int color,F k,int mat){
+ if(min({a.z,b.z,c.z})<0)return;
+ int l=max(0,(int)ceilf(min({a.x,b.x,c.x}))),r=min(rw-1,(int)max({a.x,b.x,c.x}));if(l>r)return;
+ int top=max(0,(int)ceilf(min({a.y,b.y,c.y}))),bot=min(rh-1,(int)max({a.y,b.y,c.y}));if(top>bot)return;
+ V d=b-a,e=c-a;F det=d.x*e.y-e.x*d.y;if(fabsf(det)<.0001)return;
+ F ax=e.y/det,bx=-d.y/det,ay=-e.x/det,by=d.x/det;
+ V dn1=nb-na,dn2=nc-na;
+ F du1=tb.u-ta.u,du2=tc.u-ta.u,dv1=tb.v-ta.v,dv2=tc.v-ta.v,df1=fb-fa,df2=fc-fa;
+ V baseC=prod(rgb(color),mix({1,.99f,1},{.55f,.63f,.87f},tw))*k;
+ for(int y=top;y<=bot;y++){
+ F A=ax*(l-a.x)+ay*(y-a.y),B=bx*(l-a.x)+by*(y-a.y);
+ for(int x=l,i=y*rw+l;x<=r;x++,i++,A+=ax,B+=bx){
+ if(A<-.0001||B<-.0001||A+B>1.0001)continue;
+ F u=ta.u+A*du1+B*du2,v=ta.v+A*dv1+B*dv2;
+ F shadeMod=1.f;
+ if(mat==MAT_ALPHA_PALM){
+  F leaf=fabsf(sinf(u*PI*9.f));
+  F edge=.17f+.83f*sqrtf(leaf);
+  if(v>edge)continue;
+  shadeMod=.9f+.18f*leaf-.08f*v;
+ }else if(mat==MAT_ALPHA_SHRUB){
+  F hw=(1.f-v)*(.44f+.09f*sinf(v*24.f));
+  if(fabsf(u-.5f)>hw)continue;
+  shadeMod=.85f+.25f*v;
+ }
+ F z=a.z+A*d.z+B*e.z;
+ if(z<depth[i])continue;
+ V n=unit(na+dn1*A+dn2*B);
+ F bu=0,bv=0;
+ if(mat==MAT_BUMP_WALL){
+  F row=v*24.f,colIdx=floorf(row)*.5f;
+  F brick=sinf(row*PI*2.f)*.22f;
+  F mort=sinf((u*12.f+colIdx)*PI*2.f)*.15f;
+  bu=cosf((u*12.f+colIdx)*PI*2.f)*.12f+(vnoise(u*28.f+1.f,v*28.f)-.5f)*.16f;
+  bv=cosf(row*PI*2.f)*.16f+(vnoise(u*28.f,v*28.f+1.f)-.5f)*.16f;
+  shadeMod=.95f+.05f*(brick+mort);
+ }else if(mat==MAT_BUMP_BARK){
+  F ring=sinf(v*36.f+sinf(u*14.f)*1.3f);
+  bu=cosf(u*48.f)*.18f;bv=cosf(v*36.f)*.26f;
+  shadeMod=.92f+.08f*ring;
+ }else if(mat==MAT_BUMP_CLOTH){
+  bu=cosf(u*130.f)*.028f;bv=cosf(v*130.f)*.028f;
+ }else if(mat==MAT_BUMP_ROCK){
+  F st=vnoise(u*9.f,v*9.f);
+  bu=cosf(u*24.f+st*4.f)*.18f;bv=cosf(v*20.f+st*3.f)*.22f;
+  shadeMod=.92f+.1f*st;
+ }
+ if(bu!=0||bv!=0)n=unit(n+T*bu+Bv*bv);
+ F sunlit=max(0.f,dot(n,light)),wrap=max(0.f,(dot(n,light)+.2f)/1.2f),ambient=.64f+.12f*n.y;
+ V tint=V{ambient+.52f*sunlit+.05f*wrap,ambient+.40f*sunlit+.04f*wrap,ambient+.28f*sunlit+.03f*wrap};
+ V C=prod(baseC,tint)*shadeMod;
+ F fog=fa+A*df1+B*df2;
+ C=mix(C,haze,fog);
+ im[i]={(unsigned char)clamp(C.x,0.f,255.f),(unsigned char)clamp(C.y,0.f,255.f),(unsigned char)clamp(C.z,0.f,255.f)};
+ depth[i]=z;
+ }}}
  V floorPt(V p){return proj(p-light*(p.y/light.y));}
  V shadeVert(V pos,V n,int color,F k=1,F spec=0){
  F sunlit=max(0.f,dot(n,light));
@@ -73,6 +143,20 @@ struct Frame{
  if(spec>0){V hV=unit(light+viewDir);F sp=powf(max(0.f,dot(n,hV)),28.f)*spec*(1.f-.6f*tw);C=C+V{255,244,214}*sp;}
  F fog=sm((len(eye-pos)-9)/42)*.76f;
  return mix(C,haze,fog);
+ }
+ void faceShader(V a,V b,V c,V na,V nb,V nc,UV ta,UV tb,UV tc,int color,F k,int mat,F spec=0){
+ if(mat==MAT_STD){
+  triSmooth(proj(a),proj(b),proj(c),shadeVert(a,na,color,k,spec),shadeVert(b,nb,color,k,spec),shadeVert(c,nc,color,k,spec));
+ }else{
+  V e1=b-a,e2=c-a;
+  F du1=tb.u-ta.u,dv1=tb.v-ta.v,du2=tc.u-ta.u,dv2=tc.v-ta.v;
+  F det=du1*dv2-du2*dv1;
+  V T=fabsf(det)>1e-5f?unit((e1*dv2-e2*dv1)*(1.f/det)):unit(e1);
+  V Bv=unit(cross(na,T));
+  F fa=sm((len(eye-a)-9)/42)*.76f,fb=sm((len(eye-b)-9)/42)*.76f,fc=sm((len(eye-c)-9)/42)*.76f;
+  triShader(proj(a),proj(b),proj(c),na,nb,nc,ta,tb,tc,T,Bv,fa,fb,fc,color,k,mat);
+ }
+ if(casting)tri(floorPt(a),floorPt(b),floorPt(c),0,mat==MAT_ALPHA_PALM?60:85);
  }
  void faceN(V a,V b,V c,V na,V nb,V nc,int color,F k=1,F spec=0){
  triSmooth(proj(a),proj(b),proj(c),shadeVert(a,na,color,k,spec),shadeVert(b,nb,color,k,spec),shadeVert(c,nc,color,k,spec));
@@ -95,7 +179,7 @@ struct Frame{
  V a=dir(yaw+PI/2)*(size.x*.5),b=Y*(size.y*.5),c=dir(yaw)*(size.z*.5);
  for(int s:{-1,1}){V m=p+c*s;quad(m-a-b,m+a-b,m+a+b,m-a+b,color);m=p+a*s;quad(m-c-b,m+c-b,m+c+b,m-c+b,color);m=p+b*s;quad(m-c-a,m+c-a,m+c+a,m-c+a,color);}
  }
- void tube(V a,V b,F r,F R,int color,int N=0,F flutes=0,F spec=0){
+ void tube(V a,V b,F r,F R,int color,int N=0,F flutes=0,F spec=0,int mat=MAT_STD){
  if(!N)N=lod;V d=unit(b-a),i=unit(cross(d,abs(d.y)>.92f?X:Y)),j=cross(d,i);
  F slope=(r-R)/max(.001f,len(b-a));
  auto rad=[&](int l){F g=2*PI*l/N;return (i*cosf(g)+j*sinf(g))*(1+flutes*(l%2));};
@@ -103,11 +187,16 @@ struct Frame{
  V p=a+rad(0)*r,v=b+rad(0)*R,np=nrm(0);
  for(int l=1;l<=N;l++){
  V rd=rad(l),nx=nrm(l),x=a+rd*r,y=b+rd*R;
- quadN(p,x,y,v,np,nx,nx,np,color,1,spec);
+ if(mat==MAT_STD)quadN(p,x,y,v,np,nx,nx,np,color,1,spec);
+ else{
+  UV u0{F(l-1)/N,0},u1{F(l)/N,0},u2{F(l)/N,1},u3{F(l-1)/N,1};
+  faceShader(p,x,y,np,nx,nx,u0,u1,u2,color,1,mat,spec);
+  faceShader(p,y,v,np,nx,np,u0,u2,u3,color,1,mat,spec);
+ }
  face(a,x,p,color);face(b,v,y,color);
  p=x;v=y;np=nx;
  }}
- void ball(V p,F x,F y,F z,int color,F yaw=0,int N=0,F spec=0){
+ void ball(V p,F x,F y,F z,int color,F yaw=0,int N=0,F spec=0,int mat=MAT_STD){
  if(!N)N=lod; N=min(N,64);
  V i=dir(yaw+PI/2),j=dir(yaw);
  V previous[65],now[65],prevN[65],nowN[65];int m=max(8,N/2);
@@ -117,10 +206,137 @@ struct Frame{
  F g=l*2*PI/N,cg=cosf(g),sg=sinf(g);
  now[l]=center+(i*(x*cg)+j*(z*sg))*cv;
  nowN[l]=unit(i*(cg*cv/max(.001f,x))+j*(sg*cv/max(.001f,z))+Y*(sv/max(.001f,y)));
- if(k&&l)quadN(previous[l-1],previous[l],now[l],now[l-1],prevN[l-1],prevN[l],nowN[l],nowN[l-1],color,1,spec);
+ if(k&&l){
+  if(mat==MAT_STD)quadN(previous[l-1],previous[l],now[l],now[l-1],prevN[l-1],prevN[l],nowN[l],nowN[l-1],color,1,spec);
+  else{
+   UV u0{F(l-1)/N,F(k-1)/m},u1{F(l)/N,F(k-1)/m},u2{F(l)/N,F(k)/m},u3{F(l-1)/N,F(k)/m};
+   faceShader(previous[l-1],previous[l],now[l],prevN[l-1],prevN[l],nowN[l],u0,u1,u2,color,1,mat,spec);
+   faceShader(previous[l-1],now[l],now[l-1],prevN[l-1],nowN[l],nowN[l-1],u0,u2,u3,color,1,mat,spec);
+  }
+ }
  }
  copy(now,now+N+1,previous);copy(nowN,nowN+N+1,prevN);
  }}
+ void addMeshBox(Mesh& m,V p,V size,int color,int mat){
+ V a=X*(size.x*.5f),b=Y*(size.y*.5f),c=Z*(size.z*.5f);
+ auto pushQ=[&](V q0,V q1,V q2,V q3,V n){
+  m.tris.push_back({q0,q1,q2,n,n,n,{0,0},{1,0},{1,1},color,1.f,0.f,mat});
+  m.tris.push_back({q0,q2,q3,n,n,n,{0,0},{1,1},{0,1},color,1.f,0.f,mat});
+ };
+ pushQ(p+c-a-b,p+c+a-b,p+c+a+b,p+c-a+b,Z);
+ pushQ(p-c+a-b,p-c-a-b,p-c-a+b,p-c+a+b,Z*-1);
+ pushQ(p+a-c-b,p+a+c-b,p+a+c+b,p+a-c+b,X);
+ pushQ(p-a+c-b,p-a-c-b,p-a-c+b,p-a+c+b,X*-1);
+ pushQ(p+b-a-c,p+b+a-c,p+b+a+c,p+b-a+c,Y);
+ pushQ(p-b-a+c,p-b+a+c,p-b+a-c,p-b-a-c,Y*-1);
+ }
+ void initMeshes(){
+ // 3 displaced sandstone rock variants (instanced 410x)
+ for(int v=0;v<3;v++){
+  Mesh m; int N=10,M=6; V pts[7][11],nrms[7][11];
+  for(int k=0;k<=M;k++){
+   F phi=PI*(F(k)/M-.5f),cp=cosf(phi),sp=sinf(phi);
+   for(int l=0;l<=N;l++){
+    F th=l*2*PI/N,ct=cosf(th),st=sinf(th);
+    V base{ct*cp,sp*.6f,st*cp*.78f};
+    F disp=.78f+.42f*fbm2(ct*2.1f+v*5.3f,st*2.1f+sp*1.7f);
+    pts[k][l]=base*disp;
+   }
+  }
+  for(int k=0;k<=M;k++)for(int l=0;l<=N;l++){
+   V p0=pts[k][l],px=pts[k][(l+1)%N]-pts[k][(l+N-1)%N],py=pts[min(M,k+1)][l]-pts[max(0,k-1)][l];
+   nrms[k][l]=unit(cross(py,px));if(dot(nrms[k][l],p0)<0)nrms[k][l]=nrms[k][l]*-1;
+  }
+  int colR=v%2?0xc58a59:0xa8714b;
+  for(int k=0;k<M;k++)for(int l=0;l<N;l++){
+   UV u0{F(l)/N,F(k)/M},u1{F(l+1)/N,F(k)/M},u2{F(l+1)/N,F(k+1)/M},u3{F(l)/N,F(k+1)/M};
+   m.tris.push_back({pts[k][l],pts[k][l+1],pts[k+1][l+1],nrms[k][l],nrms[k][l+1],nrms[k+1][l+1],u0,u1,u2,colR,1.f,0.f,MAT_BUMP_ROCK});
+   m.tris.push_back({pts[k][l],pts[k+1][l+1],pts[k+1][l],nrms[k][l],nrms[k+1][l+1],nrms[k+1][l],u0,u2,u3,colR,1.f,0.f,MAT_BUMP_ROCK});
+  }
+  rockMeshes.push_back(move(m));
+ }
+ // 2 alpha-cut desert shrub variants (instanced)
+ for(int v=0;v<2;v++){
+  Mesh m;
+  for(int j=0;j<20;j++){
+   F a=2.4f*j+v*.7f;V f=dir(a),side=dir(a+1.57f)*.058f,b=f*.055f;
+   V tip=b+f*(.22f*randf(v*97+j))+Y*(.15f+.24f*randf(j+v*39));
+   V mid=mix(b,tip,.52f)+Y*.05f;
+   V nb=unit(Y+f*.35f),nm=unit(Y+f*.65f);
+   int c=(int[]){0x666331,0x9d8638,0xd4ae5a,0x7c823c}[j%4];
+   m.tris.push_back({b-side,b+side,mid+side,nb,nb,nm,{0,0},{1,0},{1,.55f},c,1.f,0.f,MAT_ALPHA_SHRUB});
+   m.tris.push_back({b-side,mid+side,mid-side,nb,nm,nm,{0,0},{1,.55f},{0,.55f},c,1.f,0.f,MAT_ALPHA_SHRUB});
+   m.tris.push_back({mid-side,mid+side,tip,nm,nm,unit(Y+f),{0,.55f},{1,.55f},{.5f,1},c,1.15f,0.f,MAT_ALPHA_SHRUB});
+  }
+  shrubMeshes.push_back(move(m));
+ }
+ // 4 bump-mapped mudbrick house variants (instanced)
+ for(int i=0;i<4;i++){
+  Mesh m; F size=3.56f,h=size*(.71f+.4f*randf(3*i)),b=size*.5f;
+  int wall=(int[]){0xd19865,0xc38b5a,0xe9b779,0xeecc92}[i%4];
+  addMeshBox(m,Y*(h*.5f),{size,h,size},wall,MAT_BUMP_WALL);
+  addMeshBox(m,Y*(h-.1f),{size+.07f,.14f,size+.08f},0xac673e,MAT_BUMP_WALL);
+  for(int k:{-1,1}){
+   V pm=Z*((b+.02f)*k);
+   addMeshBox(m,pm+Y*.85f,{.81f,1.7f,.07f},0x543528,MAT_BUMP_BARK);
+   for(int a:{-1,1}){
+    addMeshBox(m,pm+X*(a*.49f)+Y*.87f,{.16f,1.74f,.13f},0x946044,MAT_BUMP_WALL);
+    addMeshBox(m,pm+X*(a*.96f)+Y*(h-.57f),{.31f,.36f,.04f},0x563932,MAT_STD);
+    addMeshBox(m,X*(k*(b+.02f))+Z*(a*.85f)+Y*(h-.62f),{.05f,.43f,.33f},0x53322a,MAT_STD);
+   }
+   addMeshBox(m,pm+Y*1.74f,{1.2f,.13f,.22f},0x623c29,MAT_BUMP_BARK);
+   for(int a=-3;a<=3;a++)addMeshBox(m,pm+X*(a*.42f)+Y*(h-.23f),{.1f,.12f,.26f},0x734633,MAT_BUMP_BARK);
+  }
+  houseMeshes.push_back(move(m));
+ }
+ // 2 cloth-bumped tent variants (instanced)
+ for(int v=0;v<2;v++){
+  Mesh m; int color=v==0?0x82432c:0x553838;
+  for(int k:{-1,1}){
+   V b=X*(k*2.35f),c=X*(k*.66f)+Y*1.97f;
+   for(int i=-8;i<8;i++){
+    V v0=Z*(i*.2f),z0=Z*((i+1)*.2f);
+    V n=unit(cross(z0,c-b));if(n.y<0)n=n*-1;
+    int colT=(i/2)%3?color:0xdeaf79;
+    m.tris.push_back({b+v0,b+z0,c+z0,n,n,n,{0,0},{1,0},{1,1},colT,1.f,0.f,MAT_BUMP_CLOTH});
+    m.tris.push_back({b+v0,c+z0,c+v0,n,n,n,{0,0},{1,1},{0,1},colT,1.f,0.f,MAT_BUMP_CLOTH});
+   }
+   for(int j:{-1,1}){
+    V p0=c+Z*(j*1.6f),p1=b+Z*(j*1.6f),p2=b+Z*(j*1.6f)-X*(k*1.7f);
+    V n=unit(cross(p1-p0,p2-p0));if(n.z*j<0)n=n*-1;
+    m.tris.push_back({p0,p1,p2,n,n,n,{0,0},{1,0},{1,1},color,1.f,0.f,MAT_BUMP_CLOTH});
+   }
+  }
+  m.tris.push_back({V{.66f,1.97f,1.6f},V{-.66f,1.97f,1.6f},V{-.66f,1.97f,-1.6f},Y,Y,Y,{0,0},{1,0},{1,1},color,1.f,0.f,MAT_BUMP_CLOTH});
+  m.tris.push_back({V{.66f,1.97f,1.6f},V{-.66f,1.97f,-1.6f},V{.66f,1.97f,-1.6f},Y,Y,Y,{0,0},{1,1},{0,1},color,1.f,0.f,MAT_BUMP_CLOTH});
+  tentMeshes.push_back(move(m));
+ }
+ // Crate cluster (instanced)
+ for(int i=0;i<3;i++){
+  V b=X*(i*.75f)+Y*.273f;
+  addMeshBox(crateMesh,b,{.693f,.54f,.55f},0xa66232,MAT_BUMP_BARK);
+  for(int k:{-1,1})addMeshBox(crateMesh,b+X*(k*.215f),{.06f,.562f,.58f},0x512d20,MAT_STD);
+  addMeshBox(crateMesh,b+Y*.287f,{.731f,.046f,.58f},0x794027,MAT_BUMP_BARK);
+ }
+ }
+ void drawMesh(const Mesh& m,V pos,F yaw,F scale,F windAmt=0,int seed=0){
+ if(dot(pos-eye,fw)<.25f)return;
+ F c=cosf(yaw),s=sinf(yaw);
+ auto xf=[&](V p){
+  F wx=windAmt>0&&p.y>.04f?windAmt*sinf(t*2.f+seed+p.x*5.f)*p.y:0;
+  return pos+V{(p.x*c+p.z*s)*scale+wx,p.y*scale,(p.z*c-p.x*s)*scale};
+ };
+ auto xn=[&](V n){return V{n.x*c+n.z*s,n.y,n.z*c-n.x*s};};
+ for(const auto& tr:m.tris){
+  V a=xf(tr.a),b=xf(tr.b),cc=xf(tr.c);
+  if(tr.mat==MAT_STD){
+   V n=xn(tr.na);if(dot(n,eye-a)<0)continue;
+   faceN(a,b,cc,n,xn(tr.nb),xn(tr.nc),tr.color,tr.k,tr.spec);
+  }else{
+   faceShader(a,b,cc,xn(tr.na),xn(tr.nb),xn(tr.nc),tr.ta,tr.tb,tr.tc,tr.color,tr.k,tr.mat,tr.spec);
+  }
+ }
+ }
  void ao(V p,F rx,F rz,int alpha=118){
  V a=proj(p),b=proj(p+X*rx);
  for(int k=1;k<=20;k++){F r=2*PI*k/20;V c=proj(p+V{rx*cosf(r),0,rz*sinf(r)});tri(a,b,c,0,alpha);b=c;}}
@@ -140,10 +356,13 @@ struct Frame{
  c=base+V{74,50,20}*(b*(1-tw));if(s>.9982)c=mix(rgb(0xfff2b4),rgb(0xe6ecff),tw);
  if(tw>.6&&randf(x+y*rw)>.99955)c=c+V{115,130,140}*tw;
  }else{
- V p=eye+d*range;F groove=sinf(13*p.z+1.7*sinf(2*p.x)+.4*p.x);
- c=earth+V{1,.8,.6}*(groove*sat(10/range)*3.6f);
+ V p=eye+d*range;
+ F dune=vnoise(p.x*.35f,p.z*.35f);
+ F groove=sinf(13*p.z+1.7*sinf(2*p.x)+.4*p.x+dune*3.2f);
+ F fade=sat(10/range);
+ c=earth+V{1,.8,.6}*((groove*3.8f+(dune-.5f)*7.5f)*fade);
  }
- im[y*rw+x]={(unsigned char)min(255.f,c.x),(unsigned char)min(255.f,c.y),(unsigned char)min(255.f,c.z)};
+ im[y*rw+x]={(unsigned char)min(255.f,max(0.f,c.x)),(unsigned char)min(255.f,max(0.f,c.y)),(unsigned char)min(255.f,max(0.f,c.z))};
  }}
  }
  void finish(F dark=0){
@@ -172,67 +391,47 @@ struct Frame{
  for(int seg=0;seg<5;seg++){
  F f0=seg/5.f,f1=(seg+1)/5.f;
  V p0=mix(p,top,f0)+X*(sinf(f0*PI)*.06f*s),p1=mix(p,top,f1)+X*(sinf(f1*PI)*.06f*s);
- tube(p0,p1,(.155f-.051f*f0)*s,(.155f-.051f*f1)*s,0x845139,18);
+ tube(p0,p1,(.155f-.051f*f0)*s,(.155f-.051f*f1)*s,0x845139,18,0,0,MAT_BUMP_BARK);
  }
- for(int i=0;i<16;i++){F f0=i/17.f;V a=mix(p,top,f0)+X*(sinf(f0*PI)*.06f*s);tube(a,a+Y*(s*.08),s*.16,s*.18,0x623e2c,14);}
+ for(int i=0;i<16;i++){F f0=i/17.f;V a=mix(p,top,f0)+X*(sinf(f0*PI)*.06f*s);tube(a,a+Y*(s*.08),s*.16,s*.18,0x623e2c,14,0,0,MAT_BUMP_BARK);}
  for(int i=0;i<13;i++){F g=i*2.4;V d=dir(g),side=dir(g+1.57);F slope=(i%4)*.43;
  auto leaf=[&](F a){return top+(d*(a*(1.8-.32*slope))+Y*((1.85+slope)*a-2.42*a*a)+X*(.13*sin(t*2.1+i)*a*a))*s;};
  int c=(int[]){0x356953,0x628343,0x244f43,0x80944c}[i%4];
- for(int k=0;k<14;k++){F a=k/14.f,a1=(k+1)/14.f;V v=leaf(a),m=leaf(a1);F l=.28*s*sinf(PI*(a+.07)),l1=.28*s*sinf(PI*(a1+.07));
+ for(int k=0;k<12;k++){F a=k/12.f,a1=(k+1)/12.f;V v=leaf(a),m=leaf(a1);F l=.31*s*sinf(PI*(a+.07)),l1=.31*s*sinf(PI*(a1+.07));
  V tan0=unit(m-v);
  for(int j:{-1,1}){V e=side*(l*j)+d*(l*.82)-Y*(l*.65),e1=side*(l1*j)+d*(l1*.82)-Y*(l1*.65);
  V n0=unit(cross(tan0,e)*(j==1?1.f:-1.f)+Y*.35f);
- quadN(v,m,m+e1,v+e-d*(l*.22),n0,n0,n0,n0,c,j==1?1:.83f);}}
+ UV u0{a,0},u1{a1,0},u2{a1,1},u3{a,1};
+ faceShader(v,m,m+e1,n0,n0,n0,u0,u1,u2,c,j==1?1:.83f,MAT_ALPHA_PALM);
+ faceShader(v,m+e1,v+e-d*(l*.22),n0,n0,n0,u0,u2,u3,c,j==1?1:.83f,MAT_ALPHA_PALM);}}
  }
  }
- void house(V p,F size,int i){
- F h=size*(.71+.4*randf(3*i)),b=size*.5;
- int wall=(int[]){0xd19865,0xc38b5a,0xe9b779,0xeecc92}[i%4];
- box(p+Y*(h*.5),{size,h,size},wall);
- box(p+Y*(h-.1),{size+.07f,.14f,size+.08f},0xac673e);
- for(int k:{-1,1}){
- V m=p+Z*((b+.02)*k);
- box(m+Y*.85,{.81f,1.7f,.07f},0x543528);
- for(int a:{-1,1}){
- box(m+X*(a*.49)+Y*.87,{.16f,1.74f,.13f},0x946044);
- box(m+X*(a*.96)+Y*(h-.57),{.31,.36,.04},0x563932);
- box(p+X*(k*(b+.02))+Z*(a*.85)+Y*(h-.62),{.05,.43,.33},0x53322a);}
- box(m+Y*1.74,{1.2,.13,.22},0x623c29);
- for(int a=-3;a<=3;a++)box(m+X*(a*.42)+Y*(h-.23),{.1,.12,.26},0x734633);
- }}
+ void house(V p,F size,int i){drawMesh(houseMeshes[i%4],p,0,size/3.56f);}
  void tent(V p,F a,int color){
+ drawMesh(tentMeshes[color==0x82432c?0:1],p,a,1.f);
  V r=dir(a+1.57),f=dir(a);
- for(int k:{-1,1}){
- V b=p+r*(k*2.35),c=p+r*(k*.66)+Y*1.97;
- for(int i=-8;i<8;i++){V v=f*(i*.2f),z=f*((i+1)*.2f);quad(b+v,b+z,c+z,c+v,(i/2)%3?color:0xdeaf79);}
- for(int j:{-1,1}){tube(c+f*(j*1.6),b+f*(j*2.5)+r*(k*.8),.017,.017,0x48312c,10);tube(c+f*(j*1.6),c+f*(j*1.6)-Y*1.97,.052,.06,0x493331,12);
- face(c+f*(j*1.6),b+f*(j*1.6),b+f*(j*1.6)-r*(k*1.7),color);}
- }quad(p+V{0,1.97,0}+r*.66+f*1.6,p+Y*1.97-r*.66+f*1.6,p+Y*1.97-r*.66-f*1.6,p+Y*1.97+r*.66-f*1.6,color);
+ for(int k:{-1,1}){V b=p+r*(k*2.35),c=p+r*(k*.66)+Y*1.97;
+ for(int j:{-1,1}){tube(c+f*(j*1.6),b+f*(j*2.5)+r*(k*.8),.017,.017,0x48312c,10);tube(c+f*(j*1.6),c+f*(j*1.6)-Y*1.97,.052,.06,0x493331,12,0,0,MAT_BUMP_BARK);}}
  }
  void shrub(V p,F s,int seed){
  ao(p,s*.19,s*.105,75);
- for(int j=0;j<24;j++){F a=2.4*j;V f=dir(a),v=dir(a+1.57)*(.021*s),b=p+f*(.068*s);
- V tip=b+(f*(.23*randf(seed+j))+Y*(.11+.23*randf(j+seed*39))+X*(.034*sinf(t*2+j*.62)))*s;
- V m=mix(b,tip,.56)+Y*(.062*s);
- V nb=unit(Y+f*.3f),nm=unit(Y+f*.6f);
- int c=(int[]){0x666331,0x9d8638,0xd4ae5a,0x7c823c}[j%4];
- quadN(b-v,b+v,m+v,m-v,nb,nb,nm,nm,c);
- faceN(m-v,m+v,tip,nm,nm,unit(Y+f),c,1.21);}
+ drawMesh(shrubMeshes[seed%2],p,seed*.7f,s,.03f,seed);
  }
  void land(int place,V focus={}){
  casting=false;
- // smooth sculpted mountain walls and foothills
+ // displaced & sculpted mountain walls and foothills
  const int MA=140,MR=5;
  for(int layer=0;layer<3;layer++){
  F dist=46-layer*12;
  F m=(layer==0?1.43:layer==1?1:.53);
  auto hfn=[&](F angle){
-  F s=2.8f+1.8f*cosf(5*angle+place)+1.15f*sinf(9*angle+place*1.7f)+.75f*cosf(15*angle-place*.9f)+.45f*sinf(23*angle+layer*2.1f);
-  return max(.8f,s)*m;
+  F s=2.6f+1.8f*cosf(5*angle+place)+1.15f*sinf(9*angle+place*1.7f)+.75f*cosf(15*angle-place*.9f);
+  F disp=fbm2(cosf(angle)*3.5f+layer*4.1f,sinf(angle)*3.5f+place*2.3f)*1.9f;
+  return max(.8f,s+disp)*m;
  };
  auto pt=[&](int i,int j){
   F angle=i*(2*PI/MA);F top=hfn(angle);F fj=F(j)/MR;
-  F r=dist-6.3f*(1.f-fj)*(1.f-fj);
+  F r=dist-6.3f*(1.f-fj)*(1.f-fj)-fbm2(angle*6.f,fj*4.f+layer)*.75f*sinf(fj*PI);
   F y=-.25f+(top+.25f)*powf(fj,.82f);
   return dir(angle)*r+Y*y;
  };
@@ -256,7 +455,7 @@ struct Frame{
  V p{F(k*(4.8+2.4*b+(place==3?1:0))),0,z};
  if(dot(p-eye,fw)<1.7)continue;
  F height=place==2?.26+b*1.12:.58+3.45*b;
- for(int a=0;a<3;a++)tube(p+Y*(a*height*.31),p+Y*((a+1)*height*.31),2.25-a*.39,1.98-a*.42,(int[]){0xb56641,0x995137,0xc97846}[a],24);
+ for(int a=0;a<3;a++)tube(p+Y*(a*height*.31),p+Y*((a+1)*height*.31),2.25-a*.39,1.98-a*.42,(int[]){0xb56641,0x995137,0xc97846}[a],24,0,0,MAT_BUMP_ROCK);
  }
  casting=true;
  if(place==2){tent({-4,0,-4},.4,0x82432c);tent({3,0,-6},-.38,0x553838);palm({-2.4,0,-5},1.14);}
@@ -266,7 +465,7 @@ struct Frame{
  for(int i=0;i<410;i++){
  V p{(randf(i*73)-.5f)*12,0,(randf(i*37+1)-.5f)*30};if(dot(p-eye,fw)<.25)continue;
  F s=.009+.088*randf(i+17);if(fabs(p.x)<1.65)s*=.24;
- ao(p,s*1.6,s,60);ball(p,s,s*.6,s*.76,i%2?0xc58a59:0xa8714b,i,10);
+ ao(p,s*1.6,s,60);drawMesh(rockMeshes[i%3],p,i*1.1f,s);
  if(i%7==0&&fabs(p.x)>1.42)shrub(p,.67+randf(i)*.65,i);
  }
  casting=true;
@@ -314,9 +513,10 @@ struct Frame{
  tube(foot+f*.064-Y*.008,foot+f*.112-Y*.008,.042,.04,0x643820,max(14,lod/2));
  ao({foot.x,0,foot.z},.16,.127,lift>.04?38:126);
  }
- tube(A(0,-.388,.031),A(0,.095,0),.291,.172,cloth,max(28,lod),.042f);
- tube(A(0,.056,0),A(0,.45,0),.18,.238,cloth,max(26,lod),.028f);
- tube(A(0,.446,0),A(0,.567,0),.238,.09,cloth,max(26,lod));
+ int cmat=dist<7.5f?MAT_BUMP_CLOTH:MAT_STD;
+ tube(A(0,-.388,.031),A(0,.095,0),.291,.172,cloth,max(28,lod),.042f,0,cmat);
+ tube(A(0,.056,0),A(0,.45,0),.18,.238,cloth,max(26,lod),.028f,0,cmat);
+ tube(A(0,.446,0),A(0,.567,0),.238,.09,cloth,max(26,lod),0,0,cmat);
  tube(A(0,.05,0),A(0,.124,0),.197,.196,0x694028,max(26,lod),0,.08f);
  box(A(0,.092,.199),{.092,.061,.021},0xda9d49,yaw);
  auto capePt=[&](int i){return i==0?A(-.196,.47,-.071):A(-.193-.055*sin(i*.16f),.47-i*.052f,-.106-i*(walk?.039f:.018f)+.042*sinf(3*t-i*.37f+id));};
@@ -341,10 +541,10 @@ struct Frame{
  tube(B(.03*k,.047,.156),B(.094*k,.053,.124),.009,.008,hair,10);}
  ball(B(0,-.017,.162),.028,.039,.031,skin,headYaw,14);
  if(id!=3){
- ball(B(0,.143,0),.206,.133,.205,turban,headYaw,max(28,lod));
+ ball(B(0,.143,0),.206,.133,.205,turban,headYaw,max(28,lod),0,cmat);
  for(int i=0;i<3;i++){
  V m=B(0,.094+i*.038,0),v=unit(Y+hr*(i==1?.17:-.12));
- tube(m-v*.025,m+v*.026,.204-i*.004,.21-i*.005,i==1?sash:turban,max(28,lod));}
+ tube(m-v*.025,m+v*.026,.204-i*.004,.21-i*.005,i==1?sash:turban,max(28,lod),0,0,cmat);}
  }else ball(B(0,.082,0),.151,.134,.155,skin,headYaw,max(26,lod));
  V page=A(0,read?.367:.24,.42);
  if(read||act==CARRY)letter(page,r,f,read?amt:0);
@@ -360,8 +560,8 @@ struct Frame{
  if(act==SHOOT)hand=k==1?bow:A(-.13,.51,.059+.405*amt);
  V axis=unit(hand-shoulder),hint=r*(k*.55)-Y*.9-f*.47;
  V elbow=mix(shoulder,hand,.49)+unit(hint-axis*dot(axis,hint))*sqrtf(max(.001f,.315f*.315f-dot(hand-shoulder,hand-shoulder)*.25f));
- ball(shoulder,.105,.114,.108,cloth,yaw);tube(shoulder,elbow,.112,.082,cloth);ball(elbow,.086,.088,.09,cloth,yaw);
- tube(elbow,hand,.068,.038,skin);tube(elbow,mix(elbow,hand,.704),.09,.066,cloth);
+ ball(shoulder,.105,.114,.108,cloth,yaw);tube(shoulder,elbow,.112,.082,cloth,0,0,0,cmat);ball(elbow,.086,.088,.09,cloth,yaw);
+ tube(elbow,hand,.068,.038,skin);tube(elbow,mix(elbow,hand,.704),.09,.066,cloth,0,0,0,cmat);
  tube(mix(elbow,hand,.595),mix(elbow,hand,.716),.081,.074,sash);
  V palm=unit(hand-elbow);ball(hand,.049,.056,.05,skin,yaw,max(14,lod/2));
  V side=unit(cross(palm,r));if(len(side)<.4)side=f;
@@ -416,12 +616,7 @@ struct Frame{
  void group(int act,F angle=0){
  for(int i=1;i<=8;i++){F a=-1.13+.322*(i-1);V p=dir(a)*(2.17f+i%2*.51f);man(i,p,PI+a,act==SAY&&i==4?GREET:REST);}
  man(0,{},angle,act);}
- void goods(V p,F a){
- for(int i=0;i<3;i++){
- V b=p+X*(i*.75)+Y*.273;box(b,{.693,.54,.55},0xa66232,a);
- for(int k:{-1,1})box(b+dir(a+PI/2)*(k*.215),{.06,.562,.58},0x512d20,a);
- box(b+Y*.287,{.731,.046,.58},0x794027,a);}
- }
+ void goods(V p,F a){drawMesh(crateMesh,p,a,1.f);}
  void shoot(){
  F cuts[]={0,4.25,8.28,11.22,16.9,22.08,27.89,31.88,37.88,39.48,43.37,46.4,48.96,52.1,56.58,59.49,61.62,64.49,67.9,71.76,75.4,79.74,81.94,84.75,87.56,89.48,94.02,97.98,100.66,102.62,104.62,108.1,111.38,112.95,116.49,119,122.44,127.49,129.04,132.56,136.35,139.15,142.5,145.48,157.5};
  int s=upper_bound(begin(cuts),end(cuts),t)-cuts-1;q=t-cuts[s];u=sat(q/(cuts[s+1]-cuts[s]));F v=sm(u);
@@ -478,4 +673,4 @@ struct Frame{
  finish(s==43?.64*sm(q/.67):0);
  }
 };
-int main(int argc,char**argv){int w=atoi(argv[1]),h=w*16/9,start=atoi(argv[2]),end=atoi(argv[3]),jump=atoi(argv[4]);F fps=argc>5?atof(argv[5]):60.f;Frame r(w,h,2);for(int i=start;i<end;i+=jump){r.t=i/fps;r.shoot();fwrite(r.out.data(),3,w*h,stdout);}}
+int main(int argc,char**argv){int w=atoi(argv[1]),h=w*16/9,start=atoi(argv[2]),end=atoi(argv[3]),jump=atoi(argv[4]);F fps=argc>5?atof(argv[5]):30.f;Frame r(w,h,2);for(int i=start;i<end;i+=jump){r.t=i/fps;r.shoot();fwrite(r.out.data(),3,w*h,stdout);}}
