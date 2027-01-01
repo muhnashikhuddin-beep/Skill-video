@@ -593,6 +593,7 @@ struct Frame{
  F speech=act==SAY?sm(q*5)*sm((1-u)*12)*(.5f+.27f*sinf(25*t)+.21f*sinf(39*t)):0;
  F breath=.006f*sinf(t*(2.25f+.4f*randf(id))+id);
  bool gait=walk&&act!=RUN;
+ const bool standing=!walk && act!=FALL;
  F sway=walk?.034f*sinf(step-.32f):.009f*sinf(t*1.8f+id);
  F twist=walk?.105f*cosf(step-.22f):.016f*sinf(t*1.4f+id);
  F lean=act==SAD?.25:act==LOOK?.22:act==RUN?.165:walk?.062+.012*cosf(2*step):.045;
@@ -601,9 +602,11 @@ struct Frame{
  lean+=drop*.92f+grief*.055f-relief*.04f;
  if(act==RUN)height=.874f-.026f*cosf(2*step-1.76f);
  height-=.56f*drop;
- V hip=p+Y*(size*(height+breath*.52f))+r*sway;
+ // At rest the pelvis sits one straight leg above the ankle. Breathing stays in the chest.
+ if(standing){height=.854f+.079f/size;lean=0;sway=0;}
+ V hip=p+Y*(size*(height+(standing?0.f:breath*.52f)))+r*sway;
  V torso=unit(Y+f*lean-r*(sway*.56f));
- auto A=[&](F x,F y,F z){return hip+(r*(x+z*twist*sm(y*2))+torso*y+f*(z-x*twist*sm(y*2)))*size;};
+ auto A=[&](F x,F y,F z){return hip+(r*(x+z*twist*sm(y*2))+torso*(y+(standing?.44f*breath*sm(y*2):0.f))+f*(z-x*twist*sm(y*2)))*size;};
  if(act==FALL){
   // The same shaft flies in, then follows the upper torso into the kneel.
   V anchor=A(.112f,.357f,.115f);
@@ -635,14 +638,16 @@ struct Frame{
   lift=.135f*sm(u*2.65f)*(1-sm((u-.35f)/.65f));
   pitch=-.76f*sm((a-.43f)/.54f)*(1-sm((a-1.02f)/.79f))+.09f*(1-sm(a/.14f)+sm((a-1.79f)/.21f));
  }
+ if(standing)travel=0;
  V along=f*cosf(pitch)+Y*sinf(pitch),upFoot=Y*cosf(pitch)-f*sinf(pitch);
  F pivot=pitch>0?heelZ:toeZ;
- V base=p+r*(k*(act==RUN?.063f:gait?.078f:.115f))+f*travel+Y*lift;
+ V base=p+r*(k*(standing?.098f:act==RUN?.063f:gait?.078f:.115f))+f*travel+Y*lift;
  V sole=base+(f-along)*pivot,foot=sole+upFoot*.079f;
  V H=hip+r*(k*.098f)+f*(gait?.026f*k*cosf(step):0)+Y*(gait?.002f*k*sinf(step-.4f):0);
  V axis=unit(foot-H);
  F bone=.427f*size;
  V knee=mix(H,foot,.5f)+unit(f-axis*dot(f,axis))*sqrtf(max(.00012f,bone*bone-dot(H-foot,H-foot)*.25f));
+ if(standing)knee=mix(H,foot,.5f);
  if(act==FALL)knee=mix(knee,p+r*(k*.13f)+f*(.37f+k*.05f)+Y*.1f,drop);
  joints[k>0]=knee;ankles[k>0]=foot;
  int pants=col(rgb(cloth)*.80f);sleeve(H,knee,mix(knee,foot,.81),.094,.095,.058,pants);tube(knee,foot,.081,.05,0x94613c);
@@ -865,8 +870,7 @@ struct Frame{
    }
   }
  }else ball(B(0,.082,0),.151,.134,.155,skin,headYaw,max(26,lod));
- F pass=act==CARRY&&t>=22.08f&&t<27.89f?1-sm((q-.79f)/1.3f):0;
- V page=A(0,read?.367:.24,.42)+f*(.28f*pass)+Y*(.091f*pass);
+ V page=A(0,read?.367:.24,.42);
  if(read||act==CARRY)letter(page,r,f,read?amt:0);
  V bow=A(.082,.515,.59);
  F draw=sm(q/.94f)*(1-sm((q-1.57f)/.11f));
@@ -875,7 +879,6 @@ struct Frame{
  F swing=walk?-k*cosf(step-.29f):0;
  V shoulder=A(k*.207,.435-.012*k*twist,0),hand=A(k*.261,-.122+.053*swing*swing,.069+(walk?.206*swing:.035*sin(t*2+id)));
  if(read||act==CARRY)hand=page+r*(k*(.168+.11*(read?amt:0)))-Y*.026;
- if(act==CARRY&&pass>0)hand=mix(hand,A(k*.25,.21,.35),sm((pass-.57f)/.4f));
  if(read){
   // Grip the near edge outside the swept area of each leaf.
   F angle=PI*sm((amt-(k==1?.26f:.48f))/(k==1?.54f:.52f));
@@ -1031,25 +1034,15 @@ struct Frame{
  case 3:set({0,1.55,-3},.18-.26*v,.52-.22*v,9-3*v,1,.23);troop(-3-q*.65);break;
  case 4:council(2.92+.42*v,.44-.19*v,6.12-.68*v,SAY,.26,1);break;
  case 5:{
-  set({0,1.26,.5},.51f-.36f*v,.84f,1.65f-.18f*v,1,.33f);
+  // Abdullah alone with the packet already sealed and in his possession.
+  set({0,1.29f,.41f},.26f-.34f*v,.98f+.26f*v,1.56f-.54f*v,1,.33f);
   man(0,{},0,CARRY,0,1,0);
-  // The giver remains outside the picture. Follow the sealed packet into the hands.
-  if(q<2.32f){
-   F pass=1-sm((q-.79f)/1.3f),back=sm((q-1.39f)/.92f);
-   for(int k:{-1,1}){
-    V hand{k*.091f,1.081f+.091f*pass,.525f+.28f*pass+.99f*back};
-    V cuff=hand+Z*.27f+Y*.036f;
-    tube(cuff,cuff+Z*1.24f,.086,.126,0xd9c5a5,22);
-    tube(cuff,hand,.055,.041,0xad7349,18);ball(hand,.059,.044,.069,0xad7349);
-    for(int i=0;i<4;i++){V tip=hand+X*(i*.021f-.032f);tube(tip,tip-Z*.096f,.012,.009,0xad7349,9);}
-   }
-  }
   break;}
  case 6:case 7:case 9:case 11:{
- bool close=s==5||s==9||s==11;F open=s==11?sm((q-.06)/2.1):0;
+ bool close=s==9||s==11;F open=s==11?sm((q-.06)/2.1):0;
  F hy=close?(s==11?1.31:1.32):1.26;
  V aim{0,hy,s==11?.47f:close?.314f:.03f};
- set(aim,close?(s==11?.32f:.22f)-.38*v:(s==6?.46f:2.47f)+.34*v,close?(s==11?1.06f+.16f*v:.94+.28*v):.17,s==11?1.38f-.13f*v:close?1.79-.13*v:3.22-.58*v,s==5||s==6?1:2,s==7?1.82:.42);
+ set(aim,close?(s==11?.32f:.22f)-.38*v:(s==6?.46f:2.47f)+.34*v,close?(s==11?1.06f+.16f*v:.94+.28*v):.17,s==11?1.38f-.13f*v:close?1.79-.13*v:3.22-.58*v,s==6?1:2,s==7?1.82:.42);
  man(0,{},0,s==11?READ:CARRY,0,open,0);break;}
  case 8:road(1.83,.35,5.65,.72);break;
  case 10:road(3.52+.51*v,.26,6.46-1.21*v,.32);break;
