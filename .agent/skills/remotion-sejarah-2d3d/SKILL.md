@@ -43,7 +43,7 @@ Acuan kode di repo:
 
 ### Aturan Wajib Karakter & Interaksi
 1. **Deterministik penuh:** semua gerak, kedip mata, riak, dan debu dihitung murni dari `frame` (tanpa `Math.random()`).
-2. **Pijakan & bayangan:** kaki/sandal kulit beveled menapak rata pada bidang lantai `Y=0` dengan *soft contact shadow* bertumpuk.
+2. Periksa jari tangan pada pose santai, memegang senjata dan menyangga benda. Periksa arah bayangan tubuh, tangan dan properti sesuai kamera. **Pijakan & bayangan:** kaki/sandal kulit beveled menapak rata pada bidang lantai `Y=0` dengan *soft contact shadow* bertumpuk.
 3. Gunakan preset karakter sesuai usia dan periode di CHARACTER_LIST.md.
 4. **Setiap tokoh pendukung & lawan WAJIB berbeda secara visual:**
    - Bedakan `heightScale` (mis. `0.90–1.07`), `widthScale` (`0.94–1.10`), warna kulit, jubah, trim, gaya janggut (`short` / `full` / `long` / `grey`), `hasLongTail` (ekor selendang panjang vs selempang dada), serta **3 model penutup kepala berbeda**:
@@ -55,7 +55,7 @@ Acuan kode di repo:
    - Saat narasi perang/pertempuran, tampilkan **barisan pasukan lawan 3D** yang lengkap (tombak, pedang, perisai bundar, pembawa panji) plus pengiring di belakang tokoh utama.
    - Periksa jarak horizontal ujung tombak/pedang agar tepat bertemu di titik benturan (tidak menembus punggung karakter).
 6. Arah tubuh mengikuti tujuan gerak atau lawan interaksi. Kamera menentukan apa yang terlihat. Profil penuh, wajah, bahu dan punggung semuanya sah sesuai cerita. Hindari mengunci semua pemain ke satu sudut. Pisahkan headingDeg dari camera.azimuth dan camera.elevation sesuai RIG_SPEC.md. Pertahankan sumbu 180° dan posisi kontak. Periksa potongan dari sudut tinggi ke rendah dan dari dua tokoh ke detail tangan.
-7. **Latar Hijaz berlapis (`Hejaz.tsx`):** gunakan `place` sesuai suasana (`upper`, `lower`, `city`, `badar`, `camp`, `night`) dengan bukit pasir, tenda perkemahan, dan awan yang digeser perlahan.
+7. **Latar sesuai sudut kamera.** Part 7 memakai ShiffinLandscape.tsx. Bedakan jalur tenda, tebing, tepian sungai dan kubu pasukan. Ganti latar ketika sudut berbalik. Gunakan beberapa lapis bilah rumput melengkung dan bergerak, dengan pangkal berbayang.
 
 ## 5. Modul Efek Visual (`VisualFX.tsx`)
 Acuan kode di repo: `src/videos/AmmarPart7_2D/components/VisualFX.tsx`
