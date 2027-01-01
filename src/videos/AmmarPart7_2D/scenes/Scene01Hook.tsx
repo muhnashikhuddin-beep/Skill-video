@@ -6,13 +6,12 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
+import { ShiffinLandscape } from "../components/ShiffinLandscape";
 import { CharacterRig } from "../components/CharacterRig";
 import { CHARACTER_PRESETS } from "../components/characterPresets";
 import {
   EuphratesReflectionBand,
   FlowWindWisps,
-  FractalBranchTree,
   ProceduralGrainOverlay,
   VolumetricLightShafts,
 } from "../components/VisualFX";
@@ -62,7 +61,7 @@ export const Scene01Hook: React.FC = () => {
           transform: `translateY(${camPanY}px) scale(${camZoom})`,
         }}
       >
-        <Hejaz place="camp" />
+        <ShiffinLandscape view={frame < 105 ? "trail" : "camp"} angle={camera.azimuth} />
 
         {/* Gradasi senja hangat di atas & bawah agar judul + subtitle selalu tajam */}
         <AbsoluteFill
@@ -72,16 +71,6 @@ export const Scene01Hook: React.FC = () => {
           }}
         />
 
-        {/* Pohon akasia gurun bercabang fraktal (kiri & kanan) */}
-        <svg
-          width={1080}
-          height={1920}
-          viewBox="0 0 1080 1920"
-          style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-        >
-          <FractalBranchTree x={98} y={1080} scale={1.15} seed={3} opacity={0.86} />
-          <FractalBranchTree x={990} y={1105} scale={1.0} seed={9} opacity={0.78} />
-        </svg>
 
         {/* Refleksi planar tepi Sungai Eufrat + displacement map + flow map ripples */}
         <EuphratesReflectionBand

@@ -6,14 +6,13 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
+import { ShiffinLandscape } from "../components/ShiffinLandscape";
 import { CharacterRig } from "../components/CharacterRig";
 import { CHARACTER_PRESETS } from "../components/characterPresets";
 import {
   EmissiveBloomOrb,
   EuphratesReflectionBand,
   FlowWindWisps,
-  FractalBranchTree,
   ProceduralGrainOverlay,
   VolumetricLightShafts,
 } from "../components/VisualFX";
@@ -52,7 +51,7 @@ export const Scene03Senja: React.FC = () => {
   const camZoom = overhead ? 1.10 + frame * 0.002
     : reverse ? 1.42 : portrait ? 1.44 + (frame - 177) * 0.001 : 1.73;
   const companionLeft = -327 * Math.max(0, 1 - frame / 92);
-  // Both projected bowl centers coincide at (538,894) on local frames 125/126.
+  // Both projected bowl centers coincide at (538,880) on local frames 125/126.
   const handoffDone = frame >= 126;
 
   return (
@@ -63,26 +62,16 @@ export const Scene03Senja: React.FC = () => {
           transform: `scale(${camZoom})`,
         }}
       >
-        <Hejaz place="camp" />
+        <ShiffinLandscape view={reverse ? "bank" : portrait ? "grove" : "ford"} angle={camera.azimuth} />
 
         {/* Nuansa senja amber lebih dalam saat matahari turun */}
         <AbsoluteFill
           style={{
             background:
-              "linear-gradient(180deg, rgba(22,26,44,0.62) 0%, rgba(164,90,62,0.22) 50%, rgba(242,190,118,0.18) 66%, rgba(36,24,18,0.42) 100%)",
+              "linear-gradient(180deg, rgba(22,26,44,0.66) 0%, rgba(164,90,62,0.09) 50%, rgba(242,190,118,0.18) 66%, rgba(36,24,18,0.42) 100%)",
           }}
         />
 
-        {/* Pohon akasia gurun fraktal di kejauhan */}
-        <svg
-          width={1080}
-          height={1920}
-          viewBox="0 0 1080 1920"
-          style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-        >
-          <FractalBranchTree x={92} y={1085} scale={1.1} seed={5} opacity={0.78} />
-          <FractalBranchTree x={992} y={1095} scale={1.15} seed={14} opacity={0.8} />
-        </svg>
 
         {/* Refleksi planar Eufrat di area bawah */}
         <EuphratesReflectionBand
@@ -95,7 +84,7 @@ export const Scene03Senja: React.FC = () => {
         />
 
         {/* Volumetric light & bloom hangat di titik serah-terima susu */}
-        <VolumetricLightShafts id="s03-rays" tone="amber" originX={540} originY={190} intensity={0.18} />
+        <VolumetricLightShafts id="s03-rays" tone="amber" originX={portrait ? 790 : 310} originY={190} intensity={0.18} />
         <EmissiveBloomOrb x={540} y={910} radius={110} color="#FFE09A" intensity={0.42} />
 
         {overhead && (
@@ -141,8 +130,8 @@ export const Scene03Senja: React.FC = () => {
           windStrength={1.1}
           width={780}
           height={730}
-          top={overhead ? 564 : reverse ? 733 : portrait ? 566 : 597}
-          left={reverse ? 354 : portrait ? 246 : 333}
+          top={overhead ? 564 : reverse ? 733 : portrait ? 566 : 598}
+          left={reverse ? 354 : portrait ? 246 : 334}
           scaleMul={reverse ? 1.15 : portrait ? 0.98 : 1}
         />
 

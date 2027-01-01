@@ -6,12 +6,11 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
+import { ShiffinLandscape } from "../components/ShiffinLandscape";
 import { CharacterRig } from "../components/CharacterRig";
 import { CHARACTER_PRESETS } from "../components/characterPresets";
 import {
   FlowWindWisps,
-  FractalBranchTree,
   ProceduralGrainOverlay,
   VolumetricLightShafts,
 } from "../components/VisualFX";
@@ -27,7 +26,7 @@ import {
 
 /**
  * Scene 02 — Tahun 37 H · Usia >90 Tahun (8.00 -> 19.77s, 353 frames).
- * Memakai latar medan Hijaz (`Hejaz place="badar"`) + karakter 3D Ammar mode `elder`
+ * Memakai latar tebing Shiffin + karakter 3D Ammar mode `elder`
  * dengan tombak 3D bergetar realistis, pohon fraktal, volumetric light & flow wisps.
  */
 export const Scene02Usia: React.FC = () => {
@@ -74,28 +73,18 @@ export const Scene02Usia: React.FC = () => {
           transform: `translate(${camPanX}px, ${camPanY}px) scale(${camZoom})`,
         }}
       >
-        <Hejaz place="badar" />
+        <ShiffinLandscape view={"ridge"} angle={camera.azimuth} />
 
         {/* Atmosfer senja teduh di atas medan Hijaz agar kontras tinggi */}
         <AbsoluteFill
           style={{
             background:
-              "linear-gradient(180deg, rgba(22,38,46,0.78) 0%, rgba(44,62,68,0.48) 38%, rgba(168,128,84,0.22) 64%, rgba(36,26,20,0.46) 100%)",
+              "linear-gradient(180deg, rgba(22,38,46,0.76) 0%, rgba(44,62,68,0.24) 38%, rgba(168,128,84,0.22) 64%, rgba(36,26,20,0.46) 100%)",
           }}
         />
 
-        {/* Pohon akasia gurun fraktal di kejauhan */}
-        <svg
-          width={1080}
-          height={1920}
-          viewBox="0 0 1080 1920"
-          style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-        >
-          <FractalBranchTree x={96} y={965} scale={1.15} seed={11} opacity={0.72} />
-          <FractalBranchTree x={990} y={945} scale={0.95} seed={19} opacity={0.62} />
-        </svg>
 
-        <VolumetricLightShafts id="s02-rays" tone="amber" originX={820} originY={190} intensity={0.18} />
+        <VolumetricLightShafts id="s02-rays" tone="amber" originX={310} originY={190} intensity={0.18} />
 
         {/* Karakter 3D Ammar lansia (>90 thn) — CharacterRig universal sesuai RIG_SPEC.md */}
         <CharacterRig

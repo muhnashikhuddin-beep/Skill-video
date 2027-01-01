@@ -6,7 +6,7 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { Hejaz } from "../../AmmarPart6_2D/scenes/Hejaz";
+import { ShiffinLandscape } from "../components/ShiffinLandscape";
 import { CharacterRig } from "../components/CharacterRig";
 import { CHARACTER_PRESETS } from "../components/characterPresets";
 import {
@@ -28,10 +28,10 @@ import {
 
 /**
  * Scene 06 — Gugur Syahid & Pertemuan Keluarga Yasir (65.27 -> 73.20s, 238 frames).
- * - Shot 1 (0–92f): Medan Shiffin (`Hejaz place="badar"`) dengan 4 prajurit `CharacterRig`
+ * - Shot 1 (0–92f): Dua kubu Shiffin dengan 4 prajurit `CharacterRig`
  *   berbeda (Ammar sepuh + pengiring vs prajurit & komandan lawan) saling berhadapan,
  *   kamera zoom dinamis & kilatan benturan emas tanpa gore.
- * - Shot 2 (92–238f): Latar malam Hijaz (`Hejaz place="night"`) dengan 3 bintang reuni
+ * - Shot 2 (92–238f): Sungai Eufrat malam dengan 3 bintang reuni
  *   keluarga syuhada (Yasir, Sumayyah & Ammar) + refleksi planar di Sungai Eufrat.
  */
 export const Scene06Syahid: React.FC = () => {
@@ -92,7 +92,7 @@ export const Scene06Syahid: React.FC = () => {
             transform: `scale(${battleCamZoom})`,
           }}
         >
-          <Hejaz place="badar" />
+          <ShiffinLandscape view={rear ? "east" : "west"} angle={camera.azimuth} />
           <AbsoluteFill
             style={{
               background:
@@ -175,7 +175,7 @@ export const Scene06Syahid: React.FC = () => {
             scaleMul={overhead ? 1 : rear ? 1.1 : 1}
           />
 
-          <VolumetricLightShafts id="s06-rays" tone="sunset" originX={220} originY={180} intensity={0.2} />
+          <VolumetricLightShafts id="s06-rays" tone="sunset" originX={rear ? 310 : 790} originY={180} intensity={0.2} />
           <FlowWindWisps tone="gold" count={24} opacity={0.48} areaTop={520} areaHeight={760} />
 
           {/* Kilatan benturan pedang-tombak bersih (tanpa gore) + bloom */}
@@ -241,7 +241,7 @@ export const Scene06Syahid: React.FC = () => {
             transform: `scale(${camZoom2})`,
           }}
         >
-          <Hejaz place="night" />
+          <ShiffinLandscape view="night" />
           <AbsoluteFill
             style={{
               background:
