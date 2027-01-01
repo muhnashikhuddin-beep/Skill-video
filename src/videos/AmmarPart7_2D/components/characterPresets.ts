@@ -39,7 +39,7 @@ export type CharacterConfig = {
   ageGroup: CharacterAgeGroup;
   scale: number; // 1.0 pria dewasa, 0.91 perempuan dewasa, 0.72 anak
   shoulderScale: number; // 1.0 pria, 0.84 perempuan
-  spinePitch: number; // 0–3° tegap, 8–12° postur sepuh
+  spinePitch: number; // 0–3° tegap, 24° untuk Ammar sepuh
   strideStrength: number; // 1.0 pria muda, 0.65 pria sepuh, 0.55 perempuan dewasa, 0.42 perempuan sepuh
   skinTone: string;
   headwear: CharacterHeadwear;
@@ -64,7 +64,7 @@ export const CHARACTER_PRESETS = {
     ageGroup: "elderly",
     scale: 1.0,
     shoulderScale: 1.0,
-    spinePitch: 10,
+    spinePitch: 24,
     strideStrength: 0.65,
     skinTone: "#BD845C",
     headwear: "turban_tail",

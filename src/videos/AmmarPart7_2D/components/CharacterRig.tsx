@@ -197,6 +197,7 @@ function renderCharacterRig(
   frame: number,
   fps: number,
   opts: {
+    headroom?: number;
     preset: CharacterConfig;
     mode: CharacterRigMode;
     walkPhase?: number;
@@ -264,7 +265,8 @@ function renderCharacterRig(
   const browCol = isElderly ? 0xd2d0c9 : 0x241a16;
 
   // ── Proyeksi kamera (+Z menghadap kamera) ──
-  const charScale = (h / 2.28) * scaleMul * preset.scale;
+  const pad = opts.headroom ?? 0;
+  const charScale = ((h - pad) / 2.28) * scaleMul * preset.scale;
   const legacyYaw =
     facing === "front"
       ? 0
@@ -286,7 +288,7 @@ function renderCharacterRig(
   const viewDir: V = [0, 0.08, 1];
 
   const centerX = w * 0.5;
-  const groundY = facing === "top" ? h * 0.52 : h * 0.915;
+  const groundY = pad + (h - pad) * (facing === "top" ? 0.52 : viewPitch > deg(45) ? 0.67 : 0.89);
 
   function toView(p: V): V {
     const py = p[1] - (facing === "top" ? 0.9 : 0);
@@ -697,33 +699,17 @@ function renderCharacterRig(
   const isBattle = mode === "battle_topdown";
   const isIdleSpear = mode === "idle_spear";
 
-  // Plant both feet while waiting or passing the bowl.
+  const elder = preset.id === "ammar_elderly";
   const planted = isReceive || isIdleSpear;
-  const wPhase = opts.walkPhase ?? (planted ? 0 : isWalk ? frame * 0.14 : frame * 0.056);
+  const step = isBattle ? min(frame / 32, 1) : frame / (elder ? 30 : 23);
+  const wPhase = opts.walkPhase ?? (planted ? 0 : step * PI);
   const breath = sin(frame * 0.075);
   const windAmp = (0.95 + 0.45 * sin(frame * 0.055)) * windStrength;
-  const strideAmp = (isWalk ? 24 : 19) * preset.strideStrength;
-
-  // Walk / tactical weight-shift cycle
-  const pelvisBob = -abs(sin(wPhase)) * (isWalk ? 0.048 : 0.036);
-  const pelvisYaw = sin(wPhase) * deg(isWalk ? 6.5 : 6.0);
-
-  // Kaki mengayun maju-mundur di sumbu Z (+Z = ke depan menuju kamera!)
-  const strideL = sin(wPhase) * deg(strideAmp);
-  const strideR = sin(wPhase + PI) * deg(strideAmp);
-
-  // Lutut menekuk saat kaki terangkat (+35° di walk, +28° di tactical stance) & +8° saat menapak
-  const liftL = max(0, sin(wPhase));
-  const liftR = max(0, sin(wPhase + PI));
-  const kneeL = deg(8) + liftL * deg(isWalk ? 28 : 24);
-  const kneeR = deg(8) + liftR * deg(isWalk ? 28 : 24);
-
-  // Tumit: heel-strike -> flat -> heel-lift
-  const ankleL = -cos(wPhase) * deg(planted ? 0 : isWalk ? 19 : 16);
-  const ankleR = -cos(wPhase + PI) * deg(planted ? 0 : isWalk ? 19 : 16);
-
-  // Postur sepuh (+10° condong ke depan sumbu X positif = menunduk ke +Z)
-  const spineForwardRad = deg(preset.spinePitch + (isBattle ? 8 : 0));
+  // Foot targets in local metres. During stance the sole moves back at root speed.
+  const reach = isBattle ? 0.085 : elder ? 0.105 : 0.136;
+  const pelvisBob = planted ? 0 : -0.012 * cos(2 * wPhase);
+  const pelvisYaw = sin(wPhase) * deg(2);
+  const spineForwardRad = deg(preset.spinePitch + (isBattle ? (elder ? 2 : 8) : 0));
   const breathPitch = breath * deg(1.8);
   const nodT = isIdleSpear
     ? interpolate(frame, [235, 290, 345], [0, 1, 0.3], {
@@ -751,72 +737,48 @@ function renderCharacterRig(
 
   // ── 1. Hierarki Sendi Wajib Bersarang (Parent -> Child, +Z = depan) ──
   const Pelvis: Bone = {
-    o: [0, 0.895 + pelvisBob, 0],
+    o: [0, (elder ? 0.878 : 0.884) + pelvisBob, 0],
     m: rotXYZ(0, pelvisYaw, 0),
   };
 
-  const Spine_Lower = childBone(Pelvis, [0, 0.14, 0], spineForwardRad * 0.38, 0, 0);
+  const Spine_Lower = childBone(Pelvis, [0, 0.14, 0], spineForwardRad * 0.48, 0, 0);
   const Spine_Upper = childBone(
     Spine_Lower,
     [0, 0.25, 0],
-    spineForwardRad * 0.62 + breathPitch,
+    spineForwardRad * 0.52 + breathPitch,
     sin(wPhase) * deg(2.5),
     0
   );
-  const Neck = childBone(Spine_Upper, [0, 0.20, 0.01], -spineForwardRad * 0.35, 0, 0);
+  const Neck = childBone(Spine_Upper, [0, 0.20, 0.01], -spineForwardRad * 0.52, 0, 0);
   const Head = childBone(Neck, [0, 0.145, 0], headNod, headTurn, 0);
 
-  // Kaki L (+X) & Kaki R (-X) — mengayun pada sumbu X agar kaki melangkah ke depan (+Z)
-  const buildLeg = (sideSign: -1 | 1, hipFwdAngle: number, kneeBendAngle: number, ankleAngle: number) => {
-    const hip = childBone(Pelvis, [sideSign * 0.115, -0.02, 0], -hipFwdAngle, 0, 0);
-    const knee = childBone(hip, [0, -0.40, 0], kneeBendAngle, 0, 0);
-    const ankle = childBone(knee, [0, -0.39, 0], -ankleAngle, 0, 0);
-    const toe = childBone(ankle, [0, -0.062, 0.10], max(0, ankleAngle) * 0.45, 0, 0);
-    return { hip, knee, ankle, toe };
+  // Solve the knee from the planted ankle and hip (two rigid links).
+  const PelvisG = Pelvis, SpineLoG = Spine_Lower, SpineUpG = Spine_Upper;
+  const NeckG = Neck, HeadG = Head;
+  const legAt = (side: number) => {
+    const phase = ((wPhase / PI + (side < 0 ? 1 : 0)) % 2 + 2) % 2;
+    const u = max(0, phase - 1);
+    const lift = planted ? 0 : (elder ? 0.047 : 0.066) * sin(PI * u) ** 2;
+    const z = planted ? side * 0.045 : reach * (phase <= 1 ? 1 - 2 * phase : -cos(PI * u));
+    const hip = childBone(Pelvis, [side * 0.115, -0.02, 0]);
+    const ankle: Bone = { o: [side * 0.115, 0.098 + lift, z], m: m3Identity() };
+    const delta = sub(ankle.o, hip.o);
+    const dist = Math.hypot(...delta);
+    const along = (0.40 ** 2 - 0.39 ** 2 + dist ** 2) / (2 * dist);
+    const bend = Math.sqrt(max(0, 0.40 ** 2 - along ** 2));
+    const forward = unit(cross([ -1, 0, 0 ], delta));
+    const knee: Bone = { o: add(add(hip.o, mul(delta, along / dist)), mul(forward, bend)), m: m3Identity() };
+    const toe = childBone(ankle, [0, -0.062, 0.10]);
+    return { hip, knee, ankle, toe, lift };
   };
-
-  const legR = buildLeg(-1, strideR, kneeR, ankleR);
-  const legL = buildLeg(1, strideL, kneeL, ankleL);
-
-  const minFootY = min(legL.ankle.o[1], legR.ankle.o[1]) - 0.088;
-  const footGroundFix = -minFootY;
-  const shiftBoneY = (b: Bone, dy: number): Bone => ({
-    o: [b.o[0], b.o[1] + dy, b.o[2]],
-    m: b.m,
-  });
-
-  const PelvisG = shiftBoneY(Pelvis, footGroundFix);
-  const SpineLoG = shiftBoneY(Spine_Lower, footGroundFix);
-  const SpineUpG = shiftBoneY(Spine_Upper, footGroundFix);
-  const NeckG = shiftBoneY(Neck, footGroundFix);
-  const HeadG = shiftBoneY(Head, footGroundFix);
-
-  const legLG = {
-    hip: shiftBoneY(legL.hip, footGroundFix),
-    knee: shiftBoneY(legL.knee, footGroundFix),
-    ankle: shiftBoneY(legL.ankle, footGroundFix),
-    toe: shiftBoneY(legL.toe, footGroundFix),
-  };
-  const legRG = {
-    hip: shiftBoneY(legR.hip, footGroundFix),
-    knee: shiftBoneY(legR.knee, footGroundFix),
-    ankle: shiftBoneY(legR.ankle, footGroundFix),
-    toe: shiftBoneY(legR.toe, footGroundFix),
-  };
-
-  // Contact AO Shadows
-  const pShadow = project([PelvisG.o[0], 0, PelvisG.o[2]]);
-  drawGroundShadow(pShadow[0], pShadow[1], charScale * 0.44, charScale * 0.058, 0.34);
+  const legLG = legAt(1), legRG = legAt(-1);
+  const pShadow = project([0, 0, 0]);
+  drawGroundShadow(pShadow[0], pShadow[1], charScale * 0.48, charScale * (0.09 + abs(sinP) * 0.23), 0.4);
   for (const leg of [legLG, legRG]) {
-    const fGround = project([leg.ankle.o[0], 0, leg.ankle.o[2] + 0.03]);
-    const lift = max(0, leg.ankle.o[1] - 0.088);
-    drawGroundShadow(
-      fGround[0],
-      fGround[1],
-      charScale * (0.18 + lift * 0.08),
-      charScale * 0.036,
-      0.48 * exp(-lift * 14)
-    );
+    for (let i = 0; i <= 8; i++) {
+      const q = project([leg.ankle.o[0], 0, leg.ankle.o[2] - 0.08 + i * 0.032]);
+      drawGroundShadow(q[0], q[1], charScale * 0.105, charScale * (0.036 + abs(sinP) * 0.075), 0.86 * exp(-leg.lift * 19));
+    }
   }
 
   // ── 2. Kaki & Sandal Kulit ──
@@ -838,11 +800,11 @@ function renderCharacterRig(
     smoothEllipsoid(leg.ankle.o, 0.046, 0.044, 0.046, skinCol, m3Identity(), 18, 9);
 
     // Sandal menghadap +Z (depan)
-    const heel = bonePt(leg.ankle, [0, -0.072, -0.065]);
-    const ball = bonePt(leg.ankle, [0, -0.072, 0.105]);
-    const tip = bonePt(leg.toe, [0, -0.008, 0.062]);
-    smoothCapsule(heel, ball, 0.044, 0.056, 0x45281c, 20, 1.15);
-    smoothCapsule(ball, tip, 0.052, 0.036, 0x45281c, 20, 1.1);
+    // Two overlapping leather soles tangent to the same floor plane.
+    for (const z of [0.008, 0.090]) {
+      smoothEllipsoid(bonePt(leg.ankle, [0, -0.075, z]), 0.062, 0.023, 0.113, 0x3e2518, m3Identity(), 24, 12);
+    }
+    smoothEllipsoid(bonePt(leg.ankle,[0,-0.044,0.052]),0.054,0.037,0.128,skinCol,m3Identity(),22,10);
     smoothCapsule(
       bonePt(leg.ankle, [0, -0.022, -0.02]),
       bonePt(leg.toe, [0, 0.026, 0.03]),
@@ -866,8 +828,8 @@ function renderCharacterRig(
 
   // ── 3. Jubah Krem/Pasir + Robe_Hem Dinamis Mengikuti Posisi Paha ──
   const shScale = preset.shoulderScale;
-  const lFwdZ = sin(strideL);
-  const rFwdZ = sin(strideR);
+  const lFwdZ = legLG.ankle.o[2] * 2;
+  const rFwdZ = legRG.ankle.o[2] * 2;
   smoothLathe(
     PelvisG.o,
     SpineLoG.m,
@@ -894,7 +856,7 @@ function renderCharacterRig(
       return [
         lp[0] * (1 + hemInfluence * 0.07) + hemInfluence * swayX,
         lp[1],
-        lp[2] + hemInfluence * thighPush * 0.115,
+        lp[2] + hemInfluence * (thighPush * 0.115 + (elder ? 0.17 : 0.06)),
       ];
     }
   );
@@ -903,14 +865,14 @@ function renderCharacterRig(
   if (preset.outfit === "armor_chainmail" || preset.outfit === "soldier_light") {
     // Lapisan zirah chainmail gelap bertekstur di dada & perut (tanpa tembus jubah)
     smoothLathe(
-      SpineLoG.o,
-      SpineLoG.m,
+      bonePt(SpineLoG,[0,0,elder ? 0.022 : 0]),
+      rotXYZ(spineForwardRad * 0.57, pelvisYaw, 0),
       [
         { y: -0.02, r: 0.212, zRatio: 0.85 },
         { y: 0.09, r: 0.208, zRatio: 0.86 },
         { y: 0.21, r: 0.228 * shScale, zRatio: 0.84 },
-        { y: 0.34, r: 0.248 * shScale, zRatio: 0.83 },
-        { y: 0.43, r: 0.212 * shScale, zRatio: 0.86 },
+        { y: 0.34, r: 0.236 * shScale, zRatio: 0.83 },
+        { y: 0.43, r: 0.188 * shScale, zRatio: 0.86 },
       ],
       armorCol,
       28,
@@ -1415,7 +1377,7 @@ function renderCharacterRig(
 
     const upperSplayZ =
       isReceive || (isWalk && (propOverride ?? preset.defaultProp) === "bowl" && showProp)
-        ? sideSign * deg(6)
+        ? -sideSign * deg(5)
         : isSpearHand
           ? -deg(12)
           : deg(10);
@@ -1439,8 +1401,8 @@ function renderCharacterRig(
     const shoulder = childBone(
       SpineUpG,
       [sideSign * 0.228 * shScale, 0.11, 0.01],
-      upperPitchX,
-      isReceive ? -sideSign * deg(12) : 0,
+      upperPitchX - (elder ? deg(19) : 0),
+      isReceive || (isWalk && propOverride === "bowl") ? -sideSign * deg(13) : 0,
       upperSplayZ + sideSign * shoulderLift
     );
     const elbow = childBone(shoulder, [0, -0.285, 0], elbowBendX, 0, 0);
@@ -1736,13 +1698,15 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
   const rw = Math.round(width * 1.15);
-  const rh = Math.round(height * 1.15);
+  const headroom = 184;
+  const rh = Math.round(height * 1.15) + headroom;
 
   React.useLayoutEffect(() => {
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
     const img = ctx.createImageData(rw, rh);
     renderCharacterRig(img.data, rw, rh, frame, fps, {
+      headroom,
       preset,
       mode,
       walkPhase,
@@ -1785,10 +1749,10 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
       height={rh}
       style={{
         position: "absolute",
-        top,
+        top: top - headroom / 1.15,
         left,
         width,
-        height,
+        height: height + headroom / 1.15,
         pointerEvents: "none",
       }}
     />
