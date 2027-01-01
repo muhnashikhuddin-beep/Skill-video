@@ -9,4 +9,4 @@ Arah tubuh mengikuti tujuan gerak atau lawan interaksi. Kamera menentukan apa ya
 - Untuk Part 7 gunakan CharacterRig dan characterPresets di src/videos/AmmarPart7_2D/components. Subtitle progresif tanpa putih atau garis bawah.
 
 ## Pemeriksaan
-Uji frame sebelum dan sesudah cut, kontak tangan, kaki menapak, siluet, senjata dan keterbacaan di HP. Verifikasi komposisi dan hasil MP4 lewat workflow episode. Laporkan terpisah apa yang diuji pada rig, video dan audio.
+Tinjau tampak samping postur tokoh sepuh, titik kontak telapak dan bayangan. Untuk adegan pertemuan dan perang, periksa sudut atas, dari belakang dan dari depan sambil menjaga arah interaksi. Uji frame sebelum dan sesudah cut, kontak tangan, kaki menapak, siluet, senjata dan keterbacaan di HP. Verifikasi komposisi dan hasil MP4 lewat workflow episode. Laporkan terpisah apa yang diuji pada rig, video dan audio.

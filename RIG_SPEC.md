@@ -15,7 +15,8 @@ Arah tubuh mengikuti tujuan gerak atau lawan interaksi. Kamera menentukan apa ya
 
 - Part 7 memakai headingDeg dalam derajat dunia (+90 ke kanan dan −90 ke kiri). Berikan satu camera berisi azimuth dan elevation untuk semua rig pada shot. Sudut relatif = headingDeg − camera.azimuth. Nilai facing hanya untuk kompatibilitas.
 - Tetapkan arah tubuh saat kamera berganti. Atur posisi layar dan kedalaman sesuai perspektif setiap shot. Pertahankan kiri dan kanan antar-cut. Jangan mengandalkan zoom untuk mengubah sudut.
-- Scene 01 ikuti perjalanan lalu potong ke serong rendah. Scene 02 mendekat ke tangan. Scene 03 gunakan dua tokoh, detail penyerahan lalu sisi bahu pemberi. Scene 06 mulai dari sudut tinggi kemudian mendekat ke benturan.
+- Scene 01 ikuti perjalanan lalu potong ke serong rendah. Scene 02 mendekat ke tangan. Scene 03 mulai dari atas, pindah ke belakang Ammar menghadap pembawa, detail tangan, lalu balik ke belakang pembawa menghadap Ammar. Scene 06 mulai dari atas, potong dari belakang Ammar menuju lawan, lalu tampilkan Ammar dari depan melewati bahu lawan.
+- Pijakan memakai target per telapak dan dua ruas kaki. Saat menapak, dasar sandal dan bayangan bersentuhan pada Y=0. Saat berjalan selalu ada minimal satu kaki penopang. Kunci kedua kaki saat berhenti. Untuk Ammar sepuh gunakan kemiringan tulang belakang 24° dan kompensasi leher agar mata tetap mengarah ke lawan.
 - Periksa perpindahan mangkuk pada frame lokal 125 dan 126. Hanya satu mangkuk terlihat, kedua pasang tangan bertemu dan kaki berhenti saat serah terima.
 
 ## 2. Perbanyak Titik & Haluskan Bentuk (Anti Kotak / Anti Kaku)
@@ -53,7 +54,7 @@ export type CharacterConfig = {
   ageGroup: 'young' | 'adult' | 'elderly';
   scale: number;                   // 1.0 pria dewasa, 0.91 perempuan dewasa, 0.72 anak
   shoulderScale: number;           // 1.0 pria, 0.84 perempuan
-  spinePitch: number;              // 0–3° tegap, 8–12° postur sepuh
+  spinePitch: number;              // 0–3° tegap, 24° Ammar sepuh
   strideStrength: number;          // 1.0 pria muda, 0.65 pria sepuh, 0.55 perempuan dewasa, 0.42 perempuan sepuh
   skinTone: string;
   headwear: 'turban' | 'turban_tail' | 'khimar_long' | 'khimar_layered' | 'helmet' | 'none';
