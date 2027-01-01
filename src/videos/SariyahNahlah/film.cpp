@@ -628,15 +628,37 @@ struct Frame{
   int k=(i+1)%sides;
   quadN(rings[j][i],rings[j][k],rings[j+1][k],rings[j+1][i],normal(i,j),normal(k,j),normal(k,j+1),normal(i,j+1),cloth,j==14?.84f:1.f);
  }
- tube(A(0,.056,0),A(0,.45,0),.18,.238,cloth,max(26,lod),.028f,0,cmat);
- tube(A(0,.446,0),A(0,.567,0),.238,.09,cloth,max(26,lod),0,0,cmat);
- tube(A(0,.05,0),A(0,.124,0),.197,.196,0x694028,max(26,lod),0,.08f);
+ // Smooth elliptical sections. Width across the shoulders is independent of rib depth.
+ auto bodyPoint=[&](F y,F a,F pad=0.f){
+  static const V section[]={
+   {.187,.181,0},{.187,.181,0},{.188,.179,-.002},{.192,.175,-.003},
+   {.201,.171,-.003},{.215,.17,-.002},{.231,.172,-.001},{.244,.173,-.001},
+   {.249,.168,-.004},{.239,.151,-.009},{.195,.126,-.011},{.106,.095,-.006},{.099,.089,0}};
+  F h=clamp((y-.062f)/.05f,0.f,9.9999f);
+  int n=int(h); F u=h-n;
+  V b=section[n+1],c=section[n+2];
+  V shape=b+(c-b)*sm(u)+(c-section[n])*(.5f*u*(1-u)*(1-u))-(section[n+3]-b)*(.5f*u*u*(1-u));
+  return A((shape.x+pad)*sinf(a),y,shape.z+(shape.y+pad)*cosf(a));
+ };
+ constexpr int rows=32,cols=48;
+ V skinPts[rows+1][cols],norm[rows+1][cols];
+ for(int j=0;j<=rows;j++)for(int i=0;i<cols;i++)
+  skinPts[j][i]=bodyPoint(.062f+.5f*j/rows,2*PI*i/cols);
+ for(int j=0;j<=rows;j++)for(int i=0;i<cols;i++)
+  norm[j][i]=unit(cross(skinPts[j][(i+1)%cols]-skinPts[j][(i+cols-1)%cols],
+                         skinPts[min(rows,j+1)][i]-skinPts[max(0,j-1)][i]));
+ for(int j=0;j<rows;j++)for(int i=0;i<cols;i++){
+  int h=(i+1)%cols;
+  quadN(skinPts[j][i],skinPts[j][h],skinPts[j+1][h],skinPts[j+1][i],
+        norm[j][i],norm[j][h],norm[j+1][h],norm[j+1][i],cloth);
+ }
+ tube(A(0,.05,0),A(0,.124,0),.197,.196,0x694028,max(32,lod),0,.08f);
  box(A(0,.092,.199),{.092,.061,.021},0xda9d49,yaw);
  // Anchor the cloth in the collar, then route over the shoulder.
  auto capePt=[&](int i){
   F u=i/16.f;
   return A(-.109f-.055f*sm(u*4)+.038f*u*sinf(t*3-u*4+id),.553f-.96f*u,
-   -.119f-.153f*sm(u*5)-u*(walk?.29f:.112f)+.043f*u*sinf(t*4-u*5+id));
+   -.105f-.102f*sm(u*5)-u*(walk?.29f:.112f)+.043f*u*sinf(t*4-u*5+id));
  };
  V cape=capePt(0),cn0=unit(cross(r,capePt(1)-cape));if(dot(cn0,eye-cape)<0)cn0=cn0*-1;
  for(int i=1;i<=16;i++){
@@ -648,10 +670,10 @@ struct Frame{
  tube(cape+edge(i-1),v+edge(i),.005,.005,sash,6);cape=v;cn0=cn1;}
  // Follow the chest surface from shoulder to belt.
  auto sashPt=[&](F u,F v){
-  F y=.527f-.423f*u+.033f*v;
-  F a=-.87f+1.81f*u+.25f*v;
-  F radius=.204f+.057f*sm(y*2.4f)-.028f*sm((y-.45f)*10)+.006f*cosf(v*4);
-  return A(radius*sinf(a),y,radius*cosf(a));
+  F y=.484f-.387f*u+.029f*v*(1-sm((u-.72f)/.28f));
+  F a=-.76f+1.62f*u+.245f*v;
+  F offset=.009f+.003f*cosf(v*3)+.004f*(1-sm((y-.106f)/.062f));
+  return bodyPoint(y,a,offset);
  };
  for(int i=0;i<26;i++)for(int j=0;j<8;j++){
   F u=i/26.f,U=(i+1)/26.f,v=j*.25f-1,Vv=v+.25f;
@@ -660,14 +682,14 @@ struct Frame{
  // Carry the band over the shoulder and join its full width to the tail.
  auto shoulderBand=[&](F u,F v){
   V start=sashPt(0,v),end=capePt(0)+r*(.067f*v);
-  V crown=A(-.167f+.072f*v,.623f-.026f*v,.014f);
+  V crown=A(-.156f+.064f*v,.606f-.013f*v,.014f);
   return mix(mix(start,crown,u),mix(crown,end,u),u);
  };
  for(int i=0;i<16;i++)for(int j=0;j<8;j++){
   F u=i/16.f,U=(i+1)/16.f,v=j*.25f-1,Vv=v+.25f;
   quad(shoulderBand(u,v),shoulderBand(U,v),shoulderBand(U,Vv),shoulderBand(u,Vv),sash);
  }
- tube(A(0,.5,0),A(0,.573,0),.191,.147,sash,max(22,lod));
+ ball(A(0,.541,-.004),.161,.055,.137,sash,yaw,36);
  F headYaw=yaw-.36f*twist+.12*sin(t*1.63+id)+(act==LOOK?.32*sin(q*2.6):0);
  V hf=dir(headYaw),hr=dir(headYaw+PI/2);F nod=read?.35:act==SAD?.46:act==PRAY?-.19:act==SAY?.09*sin(q*5):.033*sin(t*2);
  V hc=A(0,.704,.023)+f*(nod*.095);
