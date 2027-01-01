@@ -7,7 +7,7 @@ import {
 } from "./characterPresets";
 
 /**
- * CharacterRig.tsx — Sistem Rigging & Animasi Universal Karakter (Prioritas Hadap Depan)
+ * CharacterRig.tsx — Sistem Rigging & Animasi Universal Karakter (Pose dunia dan kamera independen)
  * sesuai standar RIG_SPEC.md (Opsi A: Smooth CPU Depth-Buffered 3D + Phong Normal Smoothing).
  *
  * Fitur utama:
@@ -45,6 +45,8 @@ export interface CharacterRigProps {
   facing?: CharacterRigFacing;
   /** 1 = serong menghadap kanan layar, -1 = serong menghadap kiri layar */
   yawSign?: 1 | -1;
+  headingDeg?: number;
+  camera?: { azimuth: number; elevation: number };
   width?: number;
   height?: number;
   top?: number;
@@ -202,6 +204,8 @@ function renderCharacterRig(
     windStrength: number;
     facing: CharacterRigFacing;
     yawSign: 1 | -1;
+    headingDeg?: number;
+    camera?: CharacterRigProps["camera"];
     scaleMul: number;
     propOverride?: CharacterProp;
     showProp: boolean;
@@ -216,6 +220,7 @@ function renderCharacterRig(
     windStrength,
     facing,
     yawSign,
+    headingDeg, camera,
     scaleMul,
     propOverride,
     showProp,
@@ -258,9 +263,9 @@ function renderCharacterRig(
       : 0x1b1411;
   const browCol = isElderly ? 0xd2d0c9 : 0x241a16;
 
-  // ── Kamera & Orientasi Hadap Depan (+Z menghadap kamera) ──
+  // ── Proyeksi kamera (+Z menghadap kamera) ──
   const charScale = (h / 2.28) * scaleMul * preset.scale;
-  const bodyYaw =
+  const legacyYaw =
     facing === "front"
       ? 0
       : facing === "front_three_quarter"
@@ -268,7 +273,8 @@ function renderCharacterRig(
         : facing === "side"
           ? yawSign * deg(72)
           : 0;
-  const viewPitch = facing === "top" ? 1.12 : deg(6.5);
+  const bodyYaw = (headingDeg === undefined ? legacyYaw : deg(headingDeg)) - deg(camera?.azimuth ?? 0);
+  const viewPitch = camera ? deg(camera.elevation) : facing === "top" ? 1.12 : deg(6.5);
 
   const cosY = cos(bodyYaw);
   const sinY = sin(bodyYaw);
@@ -691,9 +697,9 @@ function renderCharacterRig(
   const isBattle = mode === "battle_topdown";
   const isIdleSpear = mode === "idle_spear";
 
-  // Pada idle_spear, gunakan fase langkah lambat & berwibawa agar f270-f480-f560 memperlihatkan
-  // gerak kaki, lutut, tumit, pinggul, dan kibaran kain yang jelas!
-  const wPhase = opts.walkPhase ?? (isWalk ? frame * 0.14 : frame * 0.056);
+  // Plant both feet while waiting or passing the bowl.
+  const planted = isReceive || isIdleSpear;
+  const wPhase = opts.walkPhase ?? (planted ? 0 : isWalk ? frame * 0.14 : frame * 0.056);
   const breath = sin(frame * 0.075);
   const windAmp = (0.95 + 0.45 * sin(frame * 0.055)) * windStrength;
   const strideAmp = (isWalk ? 24 : 19) * preset.strideStrength;
@@ -713,8 +719,8 @@ function renderCharacterRig(
   const kneeR = deg(8) + liftR * deg(isWalk ? 28 : 24);
 
   // Tumit: heel-strike -> flat -> heel-lift
-  const ankleL = -cos(wPhase) * deg(isWalk ? 19 : 16);
-  const ankleR = -cos(wPhase + PI) * deg(isWalk ? 19 : 16);
+  const ankleL = -cos(wPhase) * deg(planted ? 0 : isWalk ? 19 : 16);
+  const ankleR = -cos(wPhase + PI) * deg(planted ? 0 : isWalk ? 19 : 16);
 
   // Postur sepuh (+10° condong ke depan sumbu X positif = menunduk ke +Z)
   const spineForwardRad = deg(preset.spinePitch + (isBattle ? 8 : 0));
@@ -725,7 +731,7 @@ function renderCharacterRig(
         extrapolateRight: "clamp",
       })
     : 0;
-  const headNod = deg(3) + nodT * deg(7) + sin(frame * 0.04) * deg(2.0);
+  const headNod = deg(isReceive ? 14 : 3) + nodT * deg(7) + sin(frame * 0.04) * deg(2.0);
   const headTurn = sin(frame * 0.032) * deg(4.5);
 
   // Micro-tremor khusus usia >90 thn di Wrist & Forearm
@@ -1397,7 +1403,7 @@ function renderCharacterRig(
         : deg(12)
       : isReceive
         ? poseRole === "companion_offer"
-          ? interpolate(receiveSettleT, [0, 1], [-deg(44) - receiveOfferT * deg(14), -deg(12)])
+          ? interpolate(receiveSettleT, [0, 1], [-deg(36) - receiveOfferT * deg(4), -deg(12)])
           : interpolate(receiveOfferT, [0, 1], [-deg(14), -deg(38)])
         : isWalk && (propOverride ?? preset.defaultProp) === "bowl" && showProp
           ? -deg(36)
@@ -1712,6 +1718,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   windStrength = 1,
   facing = "front_three_quarter",
   yawSign = -1,
+  headingDeg, camera,
   width = 1080,
   height = 740,
   top = 580,
@@ -1743,6 +1750,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
       windStrength,
       facing,
       yawSign,
+      headingDeg, camera,
       scaleMul,
       propOverride,
       showProp,
@@ -1762,6 +1770,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
     windStrength,
     facing,
     yawSign,
+    headingDeg, camera,
     scaleMul,
     propOverride,
     showProp,
