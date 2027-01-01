@@ -36,9 +36,11 @@ import {
  */
 export const Scene06Syahid: React.FC = () => {
   const frame = useCurrentFrame();
-  const camera = frame < 43
-    ? { azimuth: 12, elevation: 36 }
-    : { azimuth: -23, elevation: 3 };
+  const overhead = frame < 32;
+  const rear = frame >= 32 && frame < 57;
+  const camera = overhead ? { azimuth: 5, elevation: 70 }
+    : rear ? { azimuth: 68, elevation: 7 }
+    : { azimuth: -64, elevation: 3 };
   const { fps } = useVideoConfig();
 
   const fadeIn = interpolate(frame, [0, AP7_MOTION.fadeFrames], [0, 1], {
@@ -59,11 +61,8 @@ export const Scene06Syahid: React.FC = () => {
     fps,
     config: AP7_MOTION.springCalm,
   });
-  const battleCamZoom = interpolate(frame, [0, 50, 92], [1.0, 1.16, 1.32], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: AP7_MOTION.easeInOut,
-  });
+  const battleCamZoom = overhead ? 1.06 + frame * 0.004
+    : rear ? 1.38 + (frame - 32) * 0.003 : 1.52 + (frame - 57) * 0.005;
   const camZoom2 = interpolate(frame, [92, 238], [1.08, 1.0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -101,6 +100,19 @@ export const Scene06Syahid: React.FC = () => {
             }}
           />
 
+          {overhead && (
+          <AbsoluteFill style={{ background: "radial-gradient(ellipse at 40% 48%, #e1b477, #a56840 55%, #402c27 92%)" }}>
+            <svg width="1080" height="1920" viewBox="0 0 1080 1920">
+              {Array.from({length: 560}, (_, i) => (
+                <ellipse key={i} cx={(i*373.13)%1080} cy={(i*719.7)%1920}
+                  rx={1+(i%7)} ry={1+(i%3)} opacity={0.06+(i%4)*0.024} fill={i%3 ? "#492d21" : "#ffe4b1"}/>
+              ))}
+              {Array.from({length: 18}, (_,i) => (
+                <path key={i} d={`M -20 ${i*112} q 310 -81 600 0 t 600 -42`} stroke="#ffdfa6" fill="none" strokeWidth={i%3+1} opacity=".13" />
+              ))}
+            </svg>
+          </AbsoluteFill>
+        )}
           {/* Pengiring Ammar (kanan belakang) */}
           <CharacterRig
             preset={CHARACTER_PRESETS.shiffin_ally}
@@ -111,8 +123,8 @@ export const Scene06Syahid: React.FC = () => {
             windStrength={1.25}
             width={620}
             height={580}
-            top={560}
-            left={515 - chargeShift * 0.45}
+            top={overhead ? 345 : 500}
+            left={overhead ? 520 - chargeShift * 0.45 : 615}
           />
 
           {/* Prajurit lawan 1 (kiri belakang) */}
@@ -126,10 +138,11 @@ export const Scene06Syahid: React.FC = () => {
             windStrength={1.2}
             width={620}
             height={580}
-            top={585}
-            left={-65 + chargeShift * 0.55}
+            top={overhead ? 360 : 480}
+            left={overhead ? -65 + chargeShift * 0.55 : -143}
           />
 
+          <AbsoluteFill style={{zIndex: !overhead && !rear ? 2 : 0}}>
           {/* Komandan lawan (kiri depan) */}
           <CharacterRig
             preset={CHARACTER_PRESETS.shiffin_commander}
@@ -141,10 +154,12 @@ export const Scene06Syahid: React.FC = () => {
             windStrength={1.3}
             width={680}
             height={640}
-            top={640}
-            left={-50 + chargeShift * 0.65}
+            top={overhead ? 793 : rear ? 520 : 710}
+            left={overhead ? -102 + chargeShift * 0.65 : rear ? 55 : -21}
+            scaleMul={overhead ? 1 : rear ? 0.96 : 1.1}
           />
 
+          </AbsoluteFill>
           {/* Ammar bin Yasir (kanan depan, maju gagah dengan pedang Shiffin!) */}
           <CharacterRig
             preset={CHARACTER_PRESETS.ammar_elderly}
@@ -155,8 +170,9 @@ export const Scene06Syahid: React.FC = () => {
             windStrength={1.35}
             width={700}
             height={660}
-            top={630}
-            left={430 - chargeShift * 0.65}
+            top={overhead ? 777 : rear ? 702 : 540}
+            left={overhead ? 479 - chargeShift * 0.65 : rear ? 374 : 320}
+            scaleMul={overhead ? 1 : rear ? 1.1 : 1}
           />
 
           <VolumetricLightShafts id="s06-rays" tone="sunset" originX={220} originY={180} intensity={0.2} />

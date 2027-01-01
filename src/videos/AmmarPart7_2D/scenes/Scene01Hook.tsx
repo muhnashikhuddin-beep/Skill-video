@@ -106,7 +106,7 @@ export const Scene01Hook: React.FC = () => {
           width={1080}
           height={700}
           top={605}
-          left={frame < 105 ? 120 - frame * 1.6 : 85 - (frame - 105) * 1.1}
+          left={frame < 105 ? 98 - frame * 1.87 : 108 - (frame - 105) * 1.52}
         />
 
         {/* Aliran partikel angin flow-map */}

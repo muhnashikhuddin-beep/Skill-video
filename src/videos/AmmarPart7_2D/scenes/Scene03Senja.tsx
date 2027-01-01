@@ -32,11 +32,15 @@ import {
  */
 export const Scene03Senja: React.FC = () => {
   const frame = useCurrentFrame();
-  const camera = frame < 88
-    ? { azimuth: -32, elevation: 10 }
-    : frame < 179
-      ? { azimuth: 0, elevation: 8 }
-      : { azimuth: -46, elevation: 5 };
+  // View along the same axis from above, behind Ammar, at hand level,
+  // then from just behind the visitor, looking at Ammar.
+  const overhead = frame < 56;
+  const reverse = !overhead && frame < 103;
+  const portrait = frame >= 177;
+  const camera = overhead ? { azimuth: 8, elevation: 67 }
+    : reverse ? { azimuth: 72, elevation: 7 }
+    : portrait ? { azimuth: -73, elevation: 4 }
+    : { azimuth: 0, elevation: 8 };
   const { fps } = useVideoConfig();
 
   const fadeIn = interpolate(frame, [0, AP7_MOTION.fadeFrames], [0, 1], {
@@ -45,18 +49,10 @@ export const Scene03Senja: React.FC = () => {
   });
   const headerSpring = spring({ frame, fps, config: AP7_MOTION.springCalm });
 
-  const camZoom = interpolate(frame, [0, 140, 260, 306], [1.0, 1.02, 1.08, 1.08], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: AP7_MOTION.easeInOut,
-  });
-
-  const companionLeft = interpolate(frame, [0, 92], [-320, 0], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-    easing: AP7_MOTION.easeOut,
-  });
-  // Projected bowl center at transfer: (541, 909) in both rigs.
+  const camZoom = overhead ? 1.10 + frame * 0.002
+    : reverse ? 1.42 : portrait ? 1.44 + (frame - 177) * 0.001 : 2.06;
+  const companionLeft = -327 * Math.max(0, 1 - frame / 92);
+  // Both projected bowl centers coincide at (538,894) on local frames 125/126.
   const handoffDone = frame >= 126;
 
   return (
@@ -64,7 +60,7 @@ export const Scene03Senja: React.FC = () => {
       <AbsoluteFill
         style={{
           transformOrigin: "540px 980px",
-          transform: `scale(${frame < 88 ? camZoom : frame < 179 ? 1.86 : 1.36})`,
+          transform: `scale(${camZoom})`,
         }}
       >
         <Hejaz place="camp" />
@@ -102,7 +98,21 @@ export const Scene03Senja: React.FC = () => {
         <VolumetricLightShafts id="s03-rays" tone="amber" originX={540} originY={190} intensity={0.18} />
         <EmissiveBloomOrb x={540} y={910} radius={110} color="#FFE09A" intensity={0.42} />
 
+        {overhead && (
+          <AbsoluteFill style={{ background: "radial-gradient(ellipse at 40% 48%, #e1b477, #a56840 55%, #402c27 92%)" }}>
+            <svg width="1080" height="1920" viewBox="0 0 1080 1920">
+              {Array.from({length: 560}, (_, i) => (
+                <ellipse key={i} cx={(i*373.13)%1080} cy={(i*719.7)%1920}
+                  rx={1+(i%7)} ry={1+(i%3)} opacity={0.06+(i%4)*0.024} fill={i%3 ? "#492d21" : "#ffe4b1"}/>
+              ))}
+              {Array.from({length: 18}, (_,i) => (
+                <path key={i} d={`M -20 ${i*112} q 310 -81 600 0 t 600 -42`} stroke="#ffdfa6" fill="none" strokeWidth={i%3+1} opacity=".13" />
+              ))}
+            </svg>
+          </AbsoluteFill>
+        )}
         {/* Open Two-Shot: Sahabat (kiri-depan) menyerahkan mangkuk susu 3D ke Ammar (kanan) */}
+        <AbsoluteFill style={{zIndex: portrait ? 2 : 0}}>
         <CharacterRig
           preset={CHARACTER_PRESETS.young_male}
           mode={frame < 92 ? "walk" : "receive_bowl"}
@@ -114,9 +124,11 @@ export const Scene03Senja: React.FC = () => {
           windStrength={1.0}
           width={760}
           height={720}
-          top={611}
-          left={frame >= 179 ? -38 : companionLeft}
+          top={overhead ? 582 : reverse ? 535 : portrait ? 752 : 611}
+          left={reverse ? 48 + companionLeft * 0.35 : portrait ? -68 : companionLeft}
+          scaleMul={reverse ? 0.91 : portrait ? 1.16 : 1}
         />
+        </AbsoluteFill>
 
         <CharacterRig
           preset={CHARACTER_PRESETS.ammar_elderly}
@@ -129,8 +141,9 @@ export const Scene03Senja: React.FC = () => {
           windStrength={1.1}
           width={780}
           height={730}
-          top={590}
-          left={312}
+          top={overhead ? 564 : reverse ? 733 : portrait ? 566 : 597}
+          left={reverse ? 354 : portrait ? 246 : 333}
+          scaleMul={reverse ? 1.15 : portrait ? 0.98 : 1}
         />
 
         <FlowWindWisps tone="gold" count={22} opacity={0.45} areaTop={520} areaHeight={760} />
