@@ -19,6 +19,11 @@ Arah tubuh mengikuti tujuan gerak atau lawan interaksi. Kamera menentukan apa ya
 - Pijakan memakai target per telapak dan dua ruas kaki. Saat menapak, dasar sandal dan bayangan bersentuhan pada Y=0. Saat berjalan selalu ada minimal satu kaki penopang. Kunci kedua kaki saat berhenti. Untuk Ammar sepuh gunakan kemiringan tulang belakang 24° dan kompensasi leher agar mata tetap mengarah ke lawan.
 - Periksa perpindahan mangkuk pada frame lokal 125 dan 126. Hanya satu mangkuk terlihat, kedua pasang tangan bertemu dan kaki berhenti saat serah terima.
 
+### Tangan, bayangan dan lanskap
+- Gambar empat jari beruas dan satu ibu jari pada masing-masing tangan. Bedakan pose bebas, menggenggam senjata dan menyangga mangkuk. Cek siluet, celah jari, dan visibilitas bibir mangkuk pada frame serah terima.
+- Gabungkan bayangan kontak yang mengikuti kaki dengan bayangan tubuh dan properti pada tanah. Proyeksikan sendi memakai azimut dan elevasi kamera shot aktif.
+- Ganti sisi latar mengikuti arah pandang. Pertahankan kesinambungan lokasi dengan mengulang penanda seperti sungai dan tenda di sudut yang masuk akal. Buat rumput dari bilah meruncing berlapis, disertai bayangan akar dan gerakan angin.
+
 ## 2. Perbanyak Titik & Haluskan Bentuk (Anti Kotak / Anti Kaku)
 
 ### Jika proyek memakai 2D SVG / Canvas:
