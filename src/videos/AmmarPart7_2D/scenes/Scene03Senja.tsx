@@ -50,7 +50,7 @@ export const Scene03Senja: React.FC = () => {
   const headerSpring = spring({ frame, fps, config: AP7_MOTION.springCalm });
 
   const camZoom = overhead ? 1.10 + frame * 0.002
-    : reverse ? 1.42 : portrait ? 1.44 + (frame - 177) * 0.001 : 2.06;
+    : reverse ? 1.42 : portrait ? 1.44 + (frame - 177) * 0.001 : 1.73;
   const companionLeft = -327 * Math.max(0, 1 - frame / 92);
   // Both projected bowl centers coincide at (538,894) on local frames 125/126.
   const handoffDone = frame >= 126;

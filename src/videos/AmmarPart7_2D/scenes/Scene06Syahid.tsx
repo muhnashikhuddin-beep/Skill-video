@@ -62,7 +62,7 @@ export const Scene06Syahid: React.FC = () => {
     config: AP7_MOTION.springCalm,
   });
   const battleCamZoom = overhead ? 1.06 + frame * 0.004
-    : rear ? 1.38 + (frame - 32) * 0.003 : 1.52 + (frame - 57) * 0.005;
+    : rear ? 1.38 + (frame - 32) * 0.003 : 1.42 + (frame - 57) * 0.003;
   const camZoom2 = interpolate(frame, [92, 238], [1.08, 1.0], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
@@ -155,7 +155,7 @@ export const Scene06Syahid: React.FC = () => {
             width={680}
             height={640}
             top={overhead ? 793 : rear ? 520 : 710}
-            left={overhead ? -102 + chargeShift * 0.65 : rear ? 55 : -21}
+            left={overhead ? -102 + chargeShift * 0.65 : rear ? 75 : 10}
             scaleMul={overhead ? 1 : rear ? 0.96 : 1.1}
           />
 
@@ -171,7 +171,7 @@ export const Scene06Syahid: React.FC = () => {
             width={700}
             height={660}
             top={overhead ? 777 : rear ? 702 : 540}
-            left={overhead ? 479 - chargeShift * 0.65 : rear ? 374 : 320}
+            left={overhead ? 479 - chargeShift * 0.65 : rear ? 357 : 283}
             scaleMul={overhead ? 1 : rear ? 1.1 : 1}
           />
 
@@ -182,8 +182,8 @@ export const Scene06Syahid: React.FC = () => {
           {clashBurst > 0.03 && (
             <>
               <EmissiveBloomOrb
-                x={518}
-                y={920}
+                x={515}
+                y={806}
                 radius={105}
                 color="#FFEFA8"
                 intensity={clashBurst * 0.9}
@@ -195,7 +195,7 @@ export const Scene06Syahid: React.FC = () => {
                 style={{
                   position: "absolute",
                   left: "48%",
-                  top: "48%",
+                  top: "42%",
                   transform: "translate(-50%, -50%)",
                   zIndex: 10,
                   pointerEvents: "none",
