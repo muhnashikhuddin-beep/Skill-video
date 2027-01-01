@@ -13,7 +13,8 @@ sed -E 's/Akhirnya, .*mereka/Mereka/' title.ass > "$work/sample.ass"
 awk '{for(a=$1;a<$2;a+=10) print a,(a+10<$2?a+10:$2)}' "$work/ranges" |
 xargs -P "${JOBS:-$(nproc)}" -n2 bash -ec 'set -o pipefail
 "$work/film" 1080 "$0" "$1" 1 30 | ffmpeg -v error -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -filter_threads 1 -an -vf "setpts=PTS+$0,ass=$work/sample.ass,setpts=PTS-STARTPTS" -c:v libx264 -threads 1 -crf 16 -preset veryfast -pix_fmt yuv420p -y "$work/$0.mp4"'
-printf 'file %s\n' "$work"/????.mp4 > "$work/list"
+printf 'file %s\noption ignore_editlist 1\n' "$work"/????.mp4 > "$work/list"
 python3 foley.py "$audio" "$work/mix.wav" "$work/ranges"
-ffmpeg -v error -f concat -safe 0 -i "$work/list" -i "$work/mix.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart -y "$out"
+ffmpeg -v error -f concat -safe 0 -i "$work/list" -i "$work/mix.wav" -map 0:v -map 1:a -vf "settb=1/30,setpts=N" -r 30 -c:v libx264 -preset veryfast -crf 16 -threads 6 -pix_fmt yuv420p -c:a aac -b:a 192k -ar 48000 -movflags +faststart -y "$out"
 test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$out")" = 300
+test "$(ffprobe -v error -select_streams v:0 -show_entries stream=avg_frame_rate,duration -of csv=p=0 "$out")" = "30/1,10.000000"
