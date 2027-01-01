@@ -4,7 +4,7 @@ Animasi 3D vertikal berjudul *Sariyah Nakhlah* dengan [narasi asli](../../../pub
 
 ## Render dari root repositori
 
-Gunakan Linux dengan Bash, GNU g++ (C++17), FFmpeg dan FFprobe, libx264, libass, serta font Inter Bold dan Lora Bold. Sediakan sekitar 2 GB ruang kerja.
+Gunakan Linux dengan Bash, Python 3, GNU g++ (C++17), FFmpeg dan FFprobe, libx264, libass, serta font Inter Bold dan Lora Bold. Sediakan sekitar 2 GB ruang kerja.
 
 ```bash
 cd src/videos/SariyahNahlah
@@ -20,13 +20,13 @@ Hasilnya `Sariyah-Nakhlah.mp4` dengan resolusi 1080 × 1920, 30 fps (smooth styl
 - Untuk mengganti teks dan waktu subtitle, sunting `cue`. Untuk mengubah daftar pesan penutup, sunting `caps.py`. Jalankan `python3 caps.py` dengan Pillow dan fontconfig terpasang. Perintah ini menulis ulang `title.ass`.
 - Jika hanya teks yang berubah, simpan semua potongan `partNN.mp4` lalu jalankan `bash finish` saja. Berkas video hasil render tidak disimpan di Git.
 
-## Pratinjau gerakan 10 detik
+## Pratinjau 30 fps
 
-Dari direktori ini, jalankan `bash preview`. Untuk memilih berkas audio atau video lokal dan nama hasil, gunakan `JOBS=4 bash preview input.mp4 uji.mp4`. Skrip hanya mengambil trek audio pertama dari input. Video berasal dari mesin C++ dan subtitle berasal dari `title.ass`. Hasil standar bernama `Sariyah-Nakhlah-10s.mp4`.
+Jalankan `bash preview` untuk membuat `Sariyah-Nakhlah-R4.mp4`. Untuk mengganti sumber narasi dan nama hasil, gunakan `JOBS=4 bash preview input.mp4 uji.mp4`. Gunakan audio narasi tanpa efek mulai dari awal cerita. Hanya trek audio pertama yang dibaca.
 
-Pratinjau menghasilkan 600 frame pada 60 fps. Setiap frame memakai SSAA 2×2 dan dua sampel waktu pada ±1/8 frame (shutter 180°). Kedua sampel dibatasi pada adegan yang sama. Perintah `render` dan `finish` tetap memakai 30 fps tanpa blur temporal. Argumen opsional setelah fps pada program `film` mengaktifkan blur jika bernilai 1.
+Montase 300 frame pada 1080 × 1920 memakai adegan pembukaan surat, ajakan Abdullah, dan serangan. Batas cuplikan di `preview` memakai nomor frame awal inklusif dan akhir eksklusif. Teks dan efek suara mengikuti waktu film asli. Hanya montase yang memotong kalimat terakhir agar dimulai dari kata “Mereka”.
 
-Gerak rombongan memakai panjang langkah per tokoh. Selama telapak menapak, perpindahan telapak mengimbangi perpindahan tubuh. Saat kaki terangkat, kurva kubik menyambung kecepatan saat lepas dan mendarat. Panggul, bahu, kepala, jubah, dan selendang mengikuti fase yang berbeda. Debu muncul dari posisi tumit saat menapak. Uji batas pergantian kamera pada frame 254/255 dan 496/497 di pratinjau.
+Gerak mulut dan kain dibuat secara prosedural. Uji kontak kaki, arah pandang, pelepasan segel, dan jatuhnya tongkat saat mengubah kamera. Suara angin, kain, kertas, langkah, unta dan busur berasal dari efek suara sintetis dalam `desert.flac` dan `bow.flac`. Sunting waktu dan volume di `foley.py`. Jalankan ulang `bash finish` untuk memperbarui audio jika potongan video sudah tersedia.
 
 ## Uji detail 30 fps
 

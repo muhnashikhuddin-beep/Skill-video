@@ -14,110 +14,110 @@ Style: Note,Inter,40,&H0067CBF7,&H0067CBF7,&H00201B20,&H990F0C13,-1,0,0,0,100,10
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-Dialogue: 0,0:00:00.00,0:00:01.12,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko24}Dari {\ko36}puluhan {\ko36}sariyah
-Dialogue: 0,0:00:01.12,0:00:01.87,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko18}yang {\ko24}pernah {\ko24}diutus
-Dialogue: 0,0:00:01.87,0:00:02.58,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko23}Nabi {\ko38}Muhammad
-Dialogue: 0,0:00:02.58,0:00:04.25,Sub,,0,0,0,,{\pos(526,1450)\fs69\shad0\fad(0,30)}{\ko56}shallallahu {\ko40}‘alaihi {\ko48}wasallam,
-Dialogue: 0,0:00:04.25,0:00:05.30,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko25}ada {\ko30}satu {\ko36}kisah
-Dialogue: 0,0:00:05.30,0:00:06.72,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko31}yang {\ko46}rasanya {\ko46}seperti
-Dialogue: 0,0:00:06.72,0:00:08.29,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko51}misi {\ko85}rahasia.
-Dialogue: 0,0:00:08.29,0:00:10.56,Sub,,0,0,0,,{\pos(526,1450)\fs69\shad0\fad(0,30)}{\ko68}Namanya, {\ko62}Sariyah {\ko68}Nakhlah.
-Dialogue: 0,0:00:11.23,0:00:12.17,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko48}Peristiwanya {\ko33}terjadi
-Dialogue: 0,0:00:12.17,0:00:13.01,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko14}di {\ko27}bulan {\ko31}Rajab,
-Dialogue: 0,0:00:13.01,0:00:14.75,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko44}tahun {\ko44}kedua {\ko62}Hijriah.
-Dialogue: 0,0:00:14.75,0:00:16.92,Sub,,0,0,0,,{\pos(526,1450)\fs59\shad0\fad(0,30)}{\ko26}Tak {\ko31}lama {\ko47}sebelum {\ko42}Perang {\ko42}Badar.
-Dialogue: 0,0:00:16.92,0:00:17.68,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko24}Nabi {\ko42}memanggil
-Dialogue: 0,0:00:17.68,0:00:18.70,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko40}Abdullah {\ko20}bin {\ko28}Jahsy
-Dialogue: 0,0:00:18.70,0:00:20.28,Sub,,0,0,0,,{\pos(526,1450)\fs59\shad0\fad(0,30)}{\ko36}bersama {\ko36}delapan {\ko28}orang {\ko36}sahabat
-Dialogue: 0,0:00:20.28,0:00:22.08,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko40}dari {\ko40}kaum {\ko77}Muhajirin.
-Dialogue: 0,0:00:22.08,0:00:23.00,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko35}Sebelum {\ko45}berangkat,
-Dialogue: 0,0:00:23.00,0:00:23.96,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko27}Nabi {\ko56}menyerahkan
-Dialogue: 0,0:00:23.96,0:00:24.81,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko41}sepucuk {\ko32}surat
-Dialogue: 0,0:00:24.81,0:00:26.54,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko38}yang {\ko62}tersegel {\ko50}rapat.
-Dialogue: 0,0:00:26.54,0:00:27.93,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko66}Pesannya {\ko54}tegas.
-Dialogue: 0,0:00:27.93,0:00:29.32,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko40}“Jangan {\ko27}buka {\ko31}surat {\ko22}ini
-Dialogue: 0,0:00:29.32,0:00:30.38,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko31}sebelum {\ko27}kalian {\ko34}berjalan
-Dialogue: 0,0:00:30.38,0:00:31.89,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko53}selama {\ko32}dua {\ko46}hari.
-Dialogue: 0,0:00:31.89,0:00:32.72,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko36}Setelah {\ko36}dibuka,
-Dialogue: 0,0:00:32.72,0:00:33.96,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko56}jalankan {\ko51}isinya.
-Dialogue: 0,0:00:33.96,0:00:35.31,Sub,,0,0,0,,{\pos(526,1450)\fs65\shad0\fad(0,30)}{\ko23}Tapi {\ko30}jangan {\ko30}pernah {\ko34}memaksa
-Dialogue: 0,0:00:35.31,0:00:37.34,Sub,,0,0,0,,{\pos(526,1450)\fs65\shad0\fad(0,30)}{\ko30}satu {\ko25}pun {\ko45}sahabat {\ko35}untuk {\ko40}ikut.”
-Dialogue: 0,0:00:37.90,0:00:39.48,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko64}Bayangkan {\ko73}suasananya.
-Dialogue: 0,0:00:39.48,0:00:40.88,Sub,,0,0,0,,{\pos(526,1450)\fs61\shad0\fad(0,30)}{\ko30}Bahkan {\ko22}sang {\ko36}komandan {\ko33}sendiri
-Dialogue: 0,0:00:40.88,0:00:41.70,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko22}belum {\ko19}tahu {\ko11}ke {\ko19}mana
-Dialogue: 0,0:00:41.70,0:00:43.38,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko51}mereka {\ko45}harus {\ko51}pergi.
-Dialogue: 0,0:00:43.38,0:00:45.07,Sub,,0,0,0,,{\pos(526,1450)\fs61\shad0\fad(0,30)}{\ko28}Tepat {\ko35}setelah {\ko19}dua {\ko23}hari {\ko42}berjalan,
-Dialogue: 0,0:00:45.07,0:00:46.40,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko42}menjauh {\ko28}dari {\ko46}Madinah,
-Dialogue: 0,0:00:46.40,0:00:47.26,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko35}barulah {\ko39}Abdullah
-Dialogue: 0,0:00:47.26,0:00:48.96,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko60}membuka {\ko47}surat {\ko40}itu.
-Dialogue: 0,0:00:48.96,0:00:50.45,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko48}Ternyata, {\ko36}isinya {\ko44}perintah
-Dialogue: 0,0:00:50.45,0:00:52.13,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko45}menuju {\ko45}Lembah {\ko56}Nakhlah,
-Dialogue: 0,0:00:52.13,0:00:53.55,Sub,,0,0,0,,{\pos(526,1450)\fs69\shad0\fad(0,30)}{\ko14}di {\ko30}antara {\ko30}Makkah {\ko18}dan {\ko30}Thaif,
-Dialogue: 0,0:00:53.55,0:00:54.97,Sub,,0,0,0,,{\pos(526,1450)\fs66\shad0\fad(0,30)}{\ko30}untuk {\ko43}memantau {\ko50}pergerakan
-Dialogue: 0,0:00:54.97,0:00:56.60,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko53}kaum {\ko88}Quraisy.
-Dialogue: 0,0:00:56.60,0:00:57.78,Sub,,0,0,0,,{\pos(526,1450)\fs55\shad0\fad(0,30)}{\ko31}Abdullah {\ko31}langsung {\ko41}menyampaikan
-Dialogue: 0,0:00:57.78,0:00:59.49,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko22}isi {\ko32}surat {\ko22}itu {\ko36}dengan {\ko36}jujur.
-Dialogue: 0,0:00:59.49,0:01:00.46,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko32}“Siapa {\ko24}yang {\ko28}siap,
-Dialogue: 0,0:01:00.46,0:01:01.63,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko50}silakan {\ko50}lanjut.
-Dialogue: 0,0:01:01.63,0:01:02.99,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko29}Siapa {\ko24}yang {\ko33}merasa {\ko33}berat,
-Dialogue: 0,0:01:02.99,0:01:04.50,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko62}silakan {\ko69}pulang.”
-Dialogue: 0,0:01:04.50,0:01:05.65,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko47}Hebatnya, {\ko31}tidak {\ko22}ada
-Dialogue: 0,0:01:05.65,0:01:07.38,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko35}satu {\ko28}pun {\ko35}yang {\ko52}mundur.
-Dialogue: 0,0:01:07.91,0:01:09.02,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko43}Setibanya {\ko14}di {\ko39}Nakhlah,
-Dialogue: 0,0:01:09.02,0:01:10.18,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko32}sebuah {\ko36}kafilah {\ko32}dagang
-Dialogue: 0,0:01:10.18,0:01:11.77,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko63}Quraisy {\ko75}melintas.
-Dialogue: 0,0:01:11.77,0:01:13.51,Sub,,0,0,0,,{\pos(526,1450)\fs56\shad0\fad(0,30)}{\ko48}Kebetulan, {\ko29}salah {\ko37}seorang {\ko37}sahabat
-Dialogue: 0,0:01:13.51,0:01:15.35,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko53}terlihat {\ko58}berkepala {\ko48}gundul,
-Dialogue: 0,0:01:15.35,0:01:16.44,Sub,,0,0,0,,{\pos(526,1450)\fs65\shad0\fad(0,30)}{\ko31}sehingga {\ko34}rombongan {\ko28}Quraisy
-Dialogue: 0,0:01:16.44,0:01:17.86,Sub,,0,0,0,,{\pos(526,1450)\fs62\shad0\fad(0,30)}{\ko34}mengira {\ko31}mereka {\ko31}sedang {\ko27}umrah
-Dialogue: 0,0:01:17.86,0:01:19.76,Sub,,0,0,0,,{\pos(526,1450)\fs68\shad0\fad(0,30)}{\ko27}dan {\ko55}langsung {\ko44}merasa {\ko39}aman.
-Dialogue: 0,0:01:19.76,0:01:21.95,Sub,,0,0,0,,{\pos(526,1450)\fs62\shad0\fad(0,30)}{\ko19}Di {\ko47}sinilah {\ko42}dilema {\ko36}besar {\ko47}muncul.
+Dialogue: 0,0:00:00.00,0:00:01.12,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko24}Dari {\ko36}puluhan {\ko36}sariyah
+Dialogue: 0,0:00:01.12,0:00:01.87,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko18}yang {\ko24}pernah {\ko24}diutus
+Dialogue: 0,0:00:01.87,0:00:02.58,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko23}Nabi {\ko38}Muhammad
+Dialogue: 0,0:00:02.58,0:00:04.25,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko56}shallallahu{\ko40}\N‘alaihi {\ko48}wasallam,
+Dialogue: 0,0:00:04.25,0:00:05.30,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko25}ada {\ko30}satu {\ko36}kisah
+Dialogue: 0,0:00:05.30,0:00:06.72,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko31}yang {\ko46}rasanya {\ko46}seperti
+Dialogue: 0,0:00:06.72,0:00:08.29,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko51}misi {\ko85}rahasia.
+Dialogue: 0,0:00:08.29,0:00:10.56,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko68}Namanya,{\ko62}\NSariyah {\ko68}Nakhlah.
+Dialogue: 0,0:00:11.23,0:00:12.17,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko48}Peristiwanya {\ko33}terjadi
+Dialogue: 0,0:00:12.17,0:00:13.01,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko14}di {\ko27}bulan {\ko31}Rajab,
+Dialogue: 0,0:00:13.01,0:00:14.75,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko44}tahun {\ko44}kedua {\ko62}Hijriah.
+Dialogue: 0,0:00:14.75,0:00:16.92,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko26}Tak {\ko31}lama {\ko47}sebelum{\ko42}\NPerang {\ko42}Badar.
+Dialogue: 0,0:00:16.92,0:00:17.68,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko24}Nabi {\ko42}memanggil
+Dialogue: 0,0:00:17.68,0:00:18.70,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko40}Abdullah {\ko20}bin {\ko28}Jahsy
+Dialogue: 0,0:00:18.70,0:00:20.28,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko36}bersama {\ko36}delapan{\ko28}\Norang {\ko36}sahabat
+Dialogue: 0,0:00:20.28,0:00:22.08,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko40}dari {\ko40}kaum {\ko77}Muhajirin.
+Dialogue: 0,0:00:22.08,0:00:23.00,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko35}Sebelum {\ko45}berangkat,
+Dialogue: 0,0:00:23.00,0:00:23.96,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko27}Nabi {\ko56}menyerahkan
+Dialogue: 0,0:00:23.96,0:00:24.81,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko41}sepucuk {\ko32}surat
+Dialogue: 0,0:00:24.81,0:00:26.54,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko38}yang {\ko62}tersegel {\ko50}rapat.
+Dialogue: 0,0:00:26.54,0:00:27.93,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko66}Pesannya {\ko54}tegas.
+Dialogue: 0,0:00:27.93,0:00:29.32,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko40}“Jangan {\ko27}buka {\ko31}surat {\ko22}ini
+Dialogue: 0,0:00:29.32,0:00:30.38,Sub,,0,0,0,,{\pos(526,1450)\fs81\shad0\fad(0,30)}{\ko31}sebelum {\ko27}kalian {\ko34}berjalan
+Dialogue: 0,0:00:30.38,0:00:31.89,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko53}selama {\ko32}dua {\ko46}hari.
+Dialogue: 0,0:00:31.89,0:00:32.72,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko36}Setelah {\ko36}dibuka,
+Dialogue: 0,0:00:32.72,0:00:33.96,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko56}jalankan {\ko51}isinya.
+Dialogue: 0,0:00:33.96,0:00:35.31,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko23}Tapi {\ko30}jangan{\ko30}\Npernah {\ko34}memaksa
+Dialogue: 0,0:00:35.31,0:00:37.34,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko30}satu {\ko25}pun {\ko45}sahabat{\ko35}\Nuntuk {\ko40}ikut.”
+Dialogue: 0,0:00:37.90,0:00:39.48,Sub,,0,0,0,,{\pos(526,1450)\fs79\shad0\fad(0,30)}{\ko64}Bayangkan {\ko73}suasananya.
+Dialogue: 0,0:00:39.48,0:00:40.88,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko30}Bahkan {\ko22}sang{\ko36}\Nkomandan {\ko33}sendiri
+Dialogue: 0,0:00:40.88,0:00:41.70,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko22}belum {\ko19}tahu {\ko11}ke {\ko19}mana
+Dialogue: 0,0:00:41.70,0:00:43.38,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko51}mereka {\ko45}harus {\ko51}pergi.
+Dialogue: 0,0:00:43.38,0:00:45.07,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko28}Tepat {\ko35}setelah {\ko19}dua{\ko23}\Nhari {\ko42}berjalan,
+Dialogue: 0,0:00:45.07,0:00:46.40,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko42}menjauh {\ko28}dari {\ko46}Madinah,
+Dialogue: 0,0:00:46.40,0:00:47.26,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko35}barulah {\ko39}Abdullah
+Dialogue: 0,0:00:47.26,0:00:48.96,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko60}membuka {\ko47}surat {\ko40}itu.
+Dialogue: 0,0:00:48.96,0:00:50.45,Sub,,0,0,0,,{\pos(526,1450)\fs77\shad0\fad(0,30)}{\ko48}Ternyata, {\ko36}isinya {\ko44}perintah
+Dialogue: 0,0:00:50.45,0:00:52.13,Sub,,0,0,0,,{\pos(526,1450)\fs75\shad0\fad(0,30)}{\ko45}menuju {\ko45}Lembah {\ko56}Nakhlah,
+Dialogue: 0,0:00:52.13,0:00:53.55,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko14}di {\ko30}antara {\ko30}Makkah{\ko18}\Ndan {\ko30}Thaif,
+Dialogue: 0,0:00:53.55,0:00:54.97,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko30}untuk {\ko43}memantau{\ko50}\Npergerakan
+Dialogue: 0,0:00:54.97,0:00:56.60,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko53}kaum {\ko88}Quraisy.
+Dialogue: 0,0:00:56.60,0:00:57.78,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko31}Abdullah {\ko31}langsung{\ko41}\Nmenyampaikan
+Dialogue: 0,0:00:57.78,0:00:59.49,Sub,,0,0,0,,{\pos(526,1450)\fs78\shad0\fad(0,30)}{\ko22}isi {\ko32}surat {\ko22}itu {\ko36}dengan {\ko36}jujur.
+Dialogue: 0,0:00:59.49,0:01:00.46,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko32}“Siapa {\ko24}yang {\ko28}siap,
+Dialogue: 0,0:01:00.46,0:01:01.63,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko50}silakan {\ko50}lanjut.
+Dialogue: 0,0:01:01.63,0:01:02.99,Sub,,0,0,0,,{\pos(526,1450)\fs75\shad0\fad(0,30)}{\ko29}Siapa {\ko24}yang {\ko33}merasa {\ko33}berat,
+Dialogue: 0,0:01:02.99,0:01:04.50,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko62}silakan {\ko69}pulang.”
+Dialogue: 0,0:01:04.50,0:01:05.65,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko47}Hebatnya, {\ko31}tidak {\ko22}ada
+Dialogue: 0,0:01:05.65,0:01:07.38,Sub,,0,0,0,,{\pos(526,1450)\fs83\shad0\fad(0,30)}{\ko35}satu {\ko28}pun {\ko35}yang {\ko52}mundur.
+Dialogue: 0,0:01:07.91,0:01:09.02,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko43}Setibanya {\ko14}di {\ko39}Nakhlah,
+Dialogue: 0,0:01:09.02,0:01:10.18,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko32}sebuah {\ko36}kafilah {\ko32}dagang
+Dialogue: 0,0:01:10.18,0:01:11.77,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko63}Quraisy {\ko75}melintas.
+Dialogue: 0,0:01:11.77,0:01:13.51,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko48}Kebetulan, {\ko29}salah{\ko37}\Nseorang {\ko37}sahabat
+Dialogue: 0,0:01:13.51,0:01:15.35,Sub,,0,0,0,,{\pos(526,1450)\fs74\shad0\fad(0,30)}{\ko53}terlihat {\ko58}berkepala {\ko48}gundul,
+Dialogue: 0,0:01:15.35,0:01:16.44,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko31}sehingga{\ko34}\Nrombongan {\ko28}Quraisy
+Dialogue: 0,0:01:16.44,0:01:17.86,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko34}mengira {\ko31}mereka{\ko31}\Nsedang {\ko27}umrah
+Dialogue: 0,0:01:17.86,0:01:19.76,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko27}dan {\ko55}langsung{\ko44}\Nmerasa {\ko39}aman.
+Dialogue: 0,0:01:19.76,0:01:21.95,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko19}Di {\ko47}sinilah {\ko42}dilema{\ko36}\Nbesar {\ko47}muncul.
 Dialogue: 0,0:01:21.95,0:01:23.10,Sub,,0,0,0,,{\pos(526,1450)\fs71\shad0\fad(0,30)}{\ko20}Hari {\ko16}itu {\ko38}bertepatan {\ko26}dengan
-Dialogue: 0,0:01:23.10,0:01:24.76,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko28}hari {\ko46}terakhir {\ko33}bulan {\ko37}Rajab,
-Dialogue: 0,0:01:24.76,0:01:25.84,Sub,,0,0,0,,{\pos(526,1450)\fs69\shad0\fad(0,30)}{\ko22}bulan {\ko22}haram {\ko19}yang {\ko31}melarang
-Dialogue: 0,0:01:25.84,0:01:27.59,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko92}pertumpahan {\ko60}darah.
-Dialogue: 0,0:01:27.59,0:01:29.50,Sub,,0,0,0,,{\pos(526,1450)\fs59\shad0\fad(0,30)}{\ko28}Para {\ko42}sahabat {\ko54}berdiskusi {\ko42}tegang.
-Dialogue: 0,0:01:29.50,0:01:31.06,Sub,,0,0,0,,{\pos(526,1450)\fs65\shad0\fad(0,30)}{\ko25}Jika {\ko44}dibiarkan {\ko33}sampai {\ko33}malam,
-Dialogue: 0,0:01:31.06,0:01:32.17,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko32}kafilah {\ko17}itu {\ko21}akan {\ko25}masuk
-Dialogue: 0,0:01:32.17,0:01:34.03,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko48}wilayah {\ko43}Makkah {\ko26}dan {\ko43}lolos.
-Dialogue: 0,0:01:34.03,0:01:35.14,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko28}Namun {\ko24}jika {\ko43}diserang,
-Dialogue: 0,0:01:35.14,0:01:36.31,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko31}mereka {\ko42}melanggar {\ko28}batas
-Dialogue: 0,0:01:36.31,0:01:37.99,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko68}bulan {\ko78}haram.
-Dialogue: 0,0:01:37.99,0:01:38.99,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko50}Akhirnya, {\ko37}mereka
-Dialogue: 0,0:01:38.99,0:01:40.67,Sub,,0,0,0,,{\pos(526,1450)\fs61\shad0\fad(0,30)}{\ko63}memberanikan {\ko28}diri {\ko55}menyerang.
-Dialogue: 0,0:01:40.67,0:01:41.72,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko33}Seorang {\ko26}tokoh {\ko33}Quraisy
-Dialogue: 0,0:01:41.72,0:01:43.06,Sub,,0,0,0,,{\pos(526,1450)\fs70\shad0\fad(0,30)}{\ko36}bernama {\ko24}Amru {\ko20}bin {\ko36}Hadrami
-Dialogue: 0,0:01:43.06,0:01:44.65,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko40}tewas {\ko51}terkena {\ko46}panah.
-Dialogue: 0,0:01:44.65,0:01:45.73,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko21}Dua {\ko30}orang {\ko42}ditawan,
-Dialogue: 0,0:01:45.73,0:01:46.70,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko17}dan {\ko31}kafilah {\ko37}dagangnya
-Dialogue: 0,0:01:46.70,0:01:48.11,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko45}dibawa {\ko21}ke {\ko56}Madinah.
-Dialogue: 0,0:01:48.11,0:01:49.06,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko28}Namun {\ko15}di {\ko39}Madinah,
-Dialogue: 0,0:01:49.06,0:01:51.38,Sub,,0,0,0,,{\pos(526,1450)\fs67\shad0\fad(0,30)}{\ko54}respons {\ko36}Nabi {\ko22}di {\ko36}luar {\ko54}dugaan.
-Dialogue: 0,0:01:51.38,0:01:52.95,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko44}Beliau {\ko38}tegas {\ko54}berkata,
+Dialogue: 0,0:01:23.10,0:01:24.76,Sub,,0,0,0,,{\pos(526,1450)\fs77\shad0\fad(0,30)}{\ko28}hari {\ko46}terakhir {\ko33}bulan {\ko37}Rajab,
+Dialogue: 0,0:01:24.76,0:01:25.84,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko22}bulan {\ko22}haram{\ko19}\Nyang {\ko31}melarang
+Dialogue: 0,0:01:25.84,0:01:27.59,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko92}pertumpahan {\ko60}darah.
+Dialogue: 0,0:01:27.59,0:01:29.50,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko28}Para {\ko42}sahabat{\ko54}\Nberdiskusi {\ko42}tegang.
+Dialogue: 0,0:01:29.50,0:01:31.06,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko25}Jika {\ko44}dibiarkan{\ko33}\Nsampai {\ko33}malam,
+Dialogue: 0,0:01:31.06,0:01:32.17,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko32}kafilah {\ko17}itu {\ko21}akan {\ko25}masuk
+Dialogue: 0,0:01:32.17,0:01:34.03,Sub,,0,0,0,,{\pos(526,1450)\fs73\shad0\fad(0,30)}{\ko48}wilayah {\ko43}Makkah {\ko26}dan {\ko43}lolos.
+Dialogue: 0,0:01:34.03,0:01:35.14,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko28}Namun {\ko24}jika {\ko43}diserang,
+Dialogue: 0,0:01:35.14,0:01:36.31,Sub,,0,0,0,,{\pos(526,1450)\fs77\shad0\fad(0,30)}{\ko31}mereka {\ko42}melanggar {\ko28}batas
+Dialogue: 0,0:01:36.31,0:01:37.99,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko68}bulan {\ko78}haram.
+Dialogue: 0,0:01:37.99,0:01:38.99,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko50}Akhirnya, {\ko37}mereka
+Dialogue: 0,0:01:38.99,0:01:40.67,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko63}memberanikan{\ko28}\Ndiri {\ko55}menyerang.
+Dialogue: 0,0:01:40.67,0:01:41.72,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko33}Seorang {\ko26}tokoh {\ko33}Quraisy
+Dialogue: 0,0:01:41.72,0:01:43.06,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko36}bernama {\ko24}Amru{\ko20}\Nbin {\ko36}Hadrami
+Dialogue: 0,0:01:43.06,0:01:44.65,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko40}tewas {\ko51}terkena {\ko46}panah.
+Dialogue: 0,0:01:44.65,0:01:45.73,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko21}Dua {\ko30}orang {\ko42}ditawan,
+Dialogue: 0,0:01:45.73,0:01:46.70,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko17}dan {\ko31}kafilah {\ko37}dagangnya
+Dialogue: 0,0:01:46.70,0:01:48.11,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko45}dibawa {\ko21}ke {\ko56}Madinah.
+Dialogue: 0,0:01:48.11,0:01:49.06,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko28}Namun {\ko15}di {\ko39}Madinah,
+Dialogue: 0,0:01:49.06,0:01:51.38,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko54}respons {\ko36}Nabi{\ko22}\Ndi {\ko36}luar {\ko54}dugaan.
+Dialogue: 0,0:01:51.38,0:01:52.95,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko44}Beliau {\ko38}tegas {\ko54}berkata,
 Dialogue: 0,0:01:52.95,0:01:54.20,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko24}“Aku {\ko28}tidak {\ko56}memerintahkan
-Dialogue: 0,0:01:54.20,0:01:54.99,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko29}kalian {\ko39}berperang
-Dialogue: 0,0:01:54.99,0:01:56.52,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko25}di {\ko48}bulan {\ko61}haram.”
-Dialogue: 0,0:01:56.52,0:01:57.60,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko22}Nabi {\ko32}menolak {\ko39}mengambil
-Dialogue: 0,0:01:57.60,0:01:59.03,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko77}rampasan {\ko47}itu.
-Dialogue: 0,0:01:59.03,0:02:00.20,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko38}Abdullah {\ko19}dan {\ko44}pasukannya
-Dialogue: 0,0:02:00.20,0:02:02.46,Sub,,0,0,0,,{\pos(526,1450)\fs61\shad0\fad(0,30)}{\ko53}langsung {\ko53}diliputi {\ko32}rasa {\ko58}bersalah,
-Dialogue: 0,0:02:02.46,0:02:03.42,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko35}sementara {\ko19}kaum {\ko29}Quraisy
-Dialogue: 0,0:02:03.42,0:02:04.02,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko16}di {\ko36}Makkah
-Dialogue: 0,0:02:04.02,0:02:05.31,Sub,,0,0,0,,{\pos(526,1450)\fs67\shad0\fad(0,30)}{\ko30}gencar {\ko33}menuduh {\ko22}umat {\ko26}Islam
-Dialogue: 0,0:02:05.31,0:02:07.51,Sub,,0,0,0,,{\pos(526,1450)\fs60\shad0\fad(0,30)}{\ko51}merusak {\ko56}kesucian {\ko40}bulan {\ko45}haram.
-Dialogue: 0,0:02:07.51,0:02:09.06,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko16}Di {\ko36}tengah {\ko55}kegelisahan {\ko27}itu,
-Dialogue: 0,0:02:09.06,0:02:09.94,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko44}turunlah {\ko32}wahyu
+Dialogue: 0,0:01:54.20,0:01:54.99,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko29}kalian {\ko39}berperang
+Dialogue: 0,0:01:54.99,0:01:56.52,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko25}di {\ko48}bulan {\ko61}haram.”
+Dialogue: 0,0:01:56.52,0:01:57.60,Sub,,0,0,0,,{\pos(526,1450)\fs76\shad0\fad(0,30)}{\ko22}Nabi {\ko32}menolak {\ko39}mengambil
+Dialogue: 0,0:01:57.60,0:01:59.03,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko77}rampasan {\ko47}itu.
+Dialogue: 0,0:01:59.03,0:02:00.20,Sub,,0,0,0,,{\pos(526,1450)\fs74\shad0\fad(0,30)}{\ko38}Abdullah {\ko19}dan {\ko44}pasukannya
+Dialogue: 0,0:02:00.20,0:02:02.46,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko53}langsung {\ko53}diliputi{\ko32}\Nrasa {\ko58}bersalah,
+Dialogue: 0,0:02:02.46,0:02:03.42,Sub,,0,0,0,,{\pos(526,1450)\fs77\shad0\fad(0,30)}{\ko35}sementara {\ko19}kaum {\ko29}Quraisy
+Dialogue: 0,0:02:03.42,0:02:04.02,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko16}di {\ko36}Makkah
+Dialogue: 0,0:02:04.02,0:02:05.31,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko30}gencar {\ko33}menuduh{\ko22}\Numat {\ko26}Islam
+Dialogue: 0,0:02:05.31,0:02:07.51,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko51}merusak {\ko56}kesucian{\ko40}\Nbulan {\ko45}haram.
+Dialogue: 0,0:02:07.51,0:02:09.06,Sub,,0,0,0,,{\pos(526,1450)\fs74\shad0\fad(0,30)}{\ko16}Di {\ko36}tengah {\ko55}kegelisahan {\ko27}itu,
+Dialogue: 0,0:02:09.06,0:02:09.94,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko44}turunlah {\ko32}wahyu
 Dialogue: 0,0:02:09.94,0:02:12.59,Sub,,0,0,0,,{\pos(526,1450)\fs71\shad0\fad(0,30)}{\ko53}Surah {\ko87}Al-Baqarah {\ko45}ayat {\ko45}217.
-Dialogue: 0,0:02:12.59,0:02:13.54,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko31}Allah {\ko51}menegaskan
-Dialogue: 0,0:02:13.54,0:02:14.99,Sub,,0,0,0,,{\pos(526,1450)\fs58\shad0\fad(0,30)}{\ko25}bahwa {\ko38}berperang {\ko13}di {\ko25}bulan {\ko25}haram
-Dialogue: 0,0:02:14.99,0:02:16.37,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko38}memang {\ko43}perkara {\ko38}besar,
-Dialogue: 0,0:02:16.37,0:02:17.55,Sub,,0,0,0,,{\pos(526,1450)\fs65\shad0\fad(0,30)}{\ko25}namun {\ko45}menghalangi {\ko32}manusia
-Dialogue: 0,0:02:17.55,0:02:18.34,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko20}dari {\ko24}jalan {\ko24}Allah
-Dialogue: 0,0:02:18.34,0:02:19.55,Sub,,0,0,0,,{\pos(526,1450)\fs66\shad0\fad(0,30)}{\ko17}dan {\ko34}mengusir {\ko24}orang {\ko31}beriman
-Dialogue: 0,0:02:19.55,0:02:20.23,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko25}dari {\ko34}Makkah
-Dialogue: 0,0:02:20.23,0:02:22.54,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko40}jauh {\ko47}lebih {\ko47}besar {\ko66}dosanya.
+Dialogue: 0,0:02:12.59,0:02:13.54,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko31}Allah {\ko51}menegaskan
+Dialogue: 0,0:02:13.54,0:02:14.99,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko25}bahwa {\ko38}berperang{\ko13}\Ndi {\ko25}bulan {\ko25}haram
+Dialogue: 0,0:02:14.99,0:02:16.37,Sub,,0,0,0,,{\pos(526,1450)\fs81\shad0\fad(0,30)}{\ko38}memang {\ko43}perkara {\ko38}besar,
+Dialogue: 0,0:02:16.37,0:02:17.55,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko25}namun {\ko45}menghalangi{\ko32}\Nmanusia
+Dialogue: 0,0:02:17.55,0:02:18.34,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko20}dari {\ko24}jalan {\ko24}Allah
+Dialogue: 0,0:02:18.34,0:02:19.55,Sub,,0,0,0,,{\pos(526,1390)\fs77\shad0\fad(0,30)}{\ko17}dan {\ko34}mengusir{\ko24}\Norang {\ko31}beriman
+Dialogue: 0,0:02:19.55,0:02:20.23,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko25}dari {\ko34}Makkah
+Dialogue: 0,0:02:20.23,0:02:22.54,Sub,,0,0,0,,{\pos(526,1450)\fs75\shad0\fad(0,30)}{\ko40}jauh {\ko47}lebih {\ko47}besar {\ko66}dosanya.
 Dialogue: 0,0:02:22.54,0:02:24.08,Sub,,0,0,0,,{\pos(526,1450)\fs71\shad0\fad(0,30)}{\ko45}Seketika, {\ko25}hati {\ko25}para {\ko38}sahabat
-Dialogue: 0,0:02:24.08,0:02:25.32,Sub,,0,0,0,,{\pos(526,1450)\fs72\shad0\fad(0,30)}{\ko44}pun {\ko63}lega.
+Dialogue: 0,0:02:24.08,0:02:25.32,Sub,,0,0,0,,{\pos(526,1450)\fs84\shad0\fad(0,30)}{\ko44}pun {\ko63}lega.
 Dialogue: 0,0:00:00.22,0:00:04.13,Note,,0,0,0,,{\pos(540,187)\fsp8\fad(320,240)}KISAH SIRAH
 Dialogue: 0,0:00:00.22,0:00:04.13,Title,,0,0,0,,{\move(540,277,540,242,0,360)\fs106\fad(320,240)}Sariyah Nakhlah
 Dialogue: 0,0:00:11.30,0:00:16.50,Note,,0,0,0,,{\pos(540,208)\fad(180,160)}MADINAH   /   RAJAB 2 H

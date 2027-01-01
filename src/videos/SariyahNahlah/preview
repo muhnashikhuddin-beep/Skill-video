@@ -2,18 +2,18 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 audio=${1:-../../../public/audio/sariyah nahlah.wav}
-out=${2:-Sariyah-Nakhlah-10s.mp4}
+out=${2:-Sariyah-Nakhlah-R4.mp4}
 test -r "$audio"
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
-export tmp
-g++ -O3 -march=native -ffast-math -std=gnu++17 -Wno-narrowing film.cpp -o "$tmp/film"
-seq 0 59 | xargs -P "${JOBS:-$(nproc)}" -n 1 bash -ec '
- set -o pipefail
- a=$((10*$0))
- "$tmp/film" 1080 "$a" "$((a+10))" 1 60 1 |
- ffmpeg -v error -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 60 -i - -filter_threads 1 -an -c:v libx264 -threads 1 -crf 12 -preset ultrafast -pix_fmt yuv420p -y "$tmp/$(printf "%02d" "$0").mp4"
- echo "Part $0" >&2'
-printf 'file %s\n' "$tmp"/??.mp4 > "$tmp/list"
-ffmpeg -v error -f concat -safe 0 -i "$tmp/list" -i "$audio" -map 0:v -map 1:a -t 10 -vf 'setpts=N/(60*TB),ass=title.ass' -r 60 -c:v libx264 -preset veryfast -crf 16 -pix_fmt yuv420p -c:a aac -b:a 192k -ar 48000 -movflags +faststart -y "$out"
-test "$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 "$out")" = 600
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+export work
+g++ -O3 -march=native -ffast-math -std=gnu++17 -Wno-narrowing film.cpp -o "$work/film"
+printf '1392 1458\n1785 1842\n2960 3137\n' > "$work/ranges"
+sed -E 's/Akhirnya, .*mereka/Mereka/' title.ass > "$work/sample.ass"
+awk '{for(a=$1;a<$2;a+=10) print a,(a+10<$2?a+10:$2)}' "$work/ranges" |
+xargs -P "${JOBS:-$(nproc)}" -n2 bash -ec 'set -o pipefail
+"$work/film" 1080 "$0" "$1" 1 30 | ffmpeg -v error -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -filter_threads 1 -an -vf "setpts=PTS+$0,ass=$work/sample.ass,setpts=PTS-STARTPTS" -c:v libx264 -threads 1 -crf 16 -preset veryfast -pix_fmt yuv420p -y "$work/$0.mp4"'
+printf 'file %s\n' "$work"/????.mp4 > "$work/list"
+python3 foley.py "$audio" "$work/mix.wav" "$work/ranges"
+ffmpeg -v error -f concat -safe 0 -i "$work/list" -i "$work/mix.wav" -map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -ar 48000 -movflags +faststart -y "$out"
+test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 "$out")" = 300

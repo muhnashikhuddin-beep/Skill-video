@@ -25,15 +25,15 @@ def add(a,b,style,x,y,s,fx=r'\fad(180,160)',move=False):
  p=fr'\move({x},{y+35},{x},{y},0,360)' if move else fr'\pos({x},{y})'
  out(f'Dialogue: 0,{tm(a)},{tm(b)},{style},,0,0,0,,{{{p}{fx}}}{s}')
 font=ImageFont.truetype(subprocess.check_output(['fc-match','-f','%{file}','Inter:bold']).decode(),100)
-rows=[(float(a),b) for a,b in (s.strip().split(' ',1) for s in open('cue'))]
+rows=[(float(a),b) for a,b in (s.strip().split(' ',1) for s in open('cue') if s.strip())]
 for (a,s),(b,_) in zip(rows,rows[1:]):
  if s=='-':continue
- size=min(72,int(94000/font.getlength(s)))
- if size<55:
+ size=min(84,int(94000/font.getlength(s)))
+ if size<71:
   words=s.split()
   i=min(range(1,len(words)),key=lambda i:abs(len(' '.join(words[:i]))-len(' '.join(words[i:]))))
   words[i]=r'\N'+words[i]
-  size=67
+  size=77
  else:words=s.split()
  weights=[len(w.replace(r'\N',''))**.72 for w in words]
  duration=int(100*(b-a)*.87)
@@ -41,7 +41,7 @@ for (a,s),(b,_) in zip(rows,rows[1:]):
  for j,w in enumerate(words):
   if j and not w.startswith(r'\N'):line+=' '
   line+=r'{\ko%d}'%round(duration*weights[j]/sum(weights))+w
- add(a,b,'Sub',526,1410 if r'\N' in line else 1450,line,fr'\fs{size}\shad0\fad(0,30)')
+ add(a,b,'Sub',526,1390 if r'\N' in line else 1450,line,fr'\fs{size}\shad0\fad(0,30)')
 add(.22,4.13,'Note',540,187,'KISAH SIRAH',r'\fsp8\fad(320,240)')
 add(.22,4.13,'Title',540,242,'Sariyah Nakhlah',r'\fs106\fad(320,240)',True)
 add(11.3,16.5,'Note',540,208,'MADINAH   /   RAJAB 2 H')
@@ -54,3 +54,4 @@ for j,(a,s) in enumerate([(147.98,'Jaga rahasia yang'+r'\N'+'diamanahkan.'),(149
  y=742+j*241
  add(a,157.37,'Title',133,y-7,'0'+str(j+1),r'\an7\fs77\1c&H53C3FC&\bord1\fad(230,410)',True)
  add(a,157.37,'Sub',283,y,s,r'\an7\fs74\bord1\1c&HACE6FF&\fad(230,410)',True)
+
