@@ -30,21 +30,21 @@ Gunakan skill ini saat membuat, merevisi, atau merender episode video vertikal R
 - **Subtitle Per Kata Bersih (Tanpa Kotak Putih):**
   - Tanpa background putih/kartu, tanpa kata mendatang yang transparan.
   - Hanya kata yang sudah & sedang diucapkan yang tampil (solid 100%).
-  - Di latar gelap/senja/malam: teks `#FFF9EC`, kata aktif `#F7D36C` bergaris bawah, `textShadow: "0 2px 10px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.92)"`.
-  - Di latar kertas terang (hadis): teks `#1E1D1B`, kata aktif `#2C5E4F`, tanpa shadow.
+  - Di latar gelap/senja/malam: teks `#F4C477`, kata aktif `#FFE963` tanpa garis bawah, `textShadow: "0 2px 10px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.92)"`.
+  - Di latar kertas terang (hadis): teks `#1E1D1B`, kata aktif `#2C5E4F`, tanpa shadow dan tanpa garis bawah.
   - Beri margin kanan ekstra (`right: SAFE_ZONE.right + 230`) agar tidak menabrak watermark.
 - **Watermark:** Monogram `MN` (`watermark-mn-light.png` untuk adegan gelap, `watermark-mn-dark.png` untuk kertas terang) + tulisan **`@nashih.muh`** di sampingnya, pojok kanan bawah di atas safe zone bawah.
 
-## 4. Mesin Karakter 3D CPU Depth-Buffered (`Shiffin3D` / Part 6 R10)
+## 4. Mesin Karakter 3D CPU Depth-Buffered (`CharacterRig` / Part 6 R10)
 Acuan kode di repo:
 - `src/videos/AmmarPart6_2D/scenes/Scene06Bilal.tsx`
-- `src/videos/AmmarPart7_2D/components/Shiffin3D.tsx`
+- `src/videos/AmmarPart7_2D/components/CharacterRig.tsx`
 - `src/videos/AmmarPart6_2D/scenes/Hejaz.tsx`
 
 ### Aturan Wajib Karakter & Interaksi
 1. **Deterministik penuh:** semua gerak, kedip mata, riak, dan debu dihitung murni dari `frame` (tanpa `Math.random()`).
 2. **Pijakan & bayangan:** kaki/sandal kulit beveled menapak rata pada bidang lantai `Y=0` dengan *soft contact shadow* bertumpuk.
-3. **Konsistensi tokoh utama:** pertahankan palet & proporsi tokoh utama di seluruh episode (mis. Ammar: jubah krem `0xffedcd`, selendang tosca `0x126363`, sorban putih `0xfff4d9`, sabuk emas `0xd9a650`).
+3. Gunakan preset karakter sesuai usia dan periode di CHARACTER_LIST.md.
 4. **Setiap tokoh pendukung & lawan WAJIB berbeda secara visual:**
    - Bedakan `heightScale` (mis. `0.90–1.07`), `widthScale` (`0.94–1.10`), warna kulit, jubah, trim, gaya janggut (`short` / `full` / `long` / `grey`), `hasLongTail` (ekor selendang panjang vs selempang dada), serta **3 model penutup kepala berbeda**:
      - `turban` (sorban berlapis),
@@ -54,7 +54,7 @@ Acuan kode di repo:
    - Saat narasi menyebut meminta/diberi sesuatu (mis. susu), tampilkan **karakter pembawa 3D** yang berjalan masuk, memegang **objek 3D** (mangkuk kayu berisi susu) di tangannya, dan menyerahkannya langsung ke tangan tokoh utama.
    - Saat narasi perang/pertempuran, tampilkan **barisan pasukan lawan 3D** yang lengkap (tombak, pedang, perisai bundar, pembawa panji) plus pengiring di belakang tokoh utama.
    - Periksa jarak horizontal ujung tombak/pedang agar tepat bertemu di titik benturan (tidak menembus punggung karakter).
-6. **Kamera dinamis multi-sudut:** gunakan transisi *low-angle 3/4 tracking* → *overhead / top-down*, *zoom-in* dramatis pada momen kunci (mis. tangan bergetar), dan *pull-back* penutup.
+6. Arah tubuh mengikuti tujuan gerak atau lawan interaksi. Kamera menentukan apa yang terlihat. Profil penuh, wajah, bahu dan punggung semuanya sah sesuai cerita. Hindari mengunci semua pemain ke satu sudut. Pisahkan headingDeg dari camera.azimuth dan camera.elevation sesuai RIG_SPEC.md. Pertahankan sumbu 180° dan posisi kontak. Periksa potongan dari sudut tinggi ke rendah dan dari dua tokoh ke detail tangan.
 7. **Latar Hijaz berlapis (`Hejaz.tsx`):** gunakan `place` sesuai suasana (`upper`, `lower`, `city`, `badar`, `camp`, `night`) dengan bukit pasir, tenda perkemahan, dan awan yang digeser perlahan.
 
 ## 5. Modul Efek Visual (`VisualFX.tsx`)
