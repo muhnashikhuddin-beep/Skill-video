@@ -22,27 +22,65 @@ int col(V c){return int(clamp(c.x,0.f,255.f))*65536+int(clamp(c.y,0.f,255.f))*25
 V dir(F a){return {sinf(a),0,cosf(a)};}
 struct Pixel{unsigned char r,g,b;};
 struct Frame{
- int w,h; F t,q,u,foc,tw=0; V eye,fw,rt,up,light,haze,zenith,sky,sun,soil; vector<Pixel> im;vector<F> depth;vector<unsigned char> shade;
- bool casting=false; int lod=10;
- Frame(int W,int H):w(W),h(H),im(W*H),depth(W*H),shade(W*H){}
+ int w,h,ss,rw,rh; F t,q,u,foc,tw=0; V eye,fw,rt,up,light,haze,zenith,sky,sun,soil;
+ vector<Pixel> im,out; vector<F> depth; vector<unsigned char> shade;
+ bool casting=false; int lod=22;
+ Frame(int W,int H,int SS=2):w(W),h(H),ss(SS),rw(W*SS),rh(H*SS),im(rw*rh),out(W*H),depth(rw*rh),shade(rw*rh){}
  void cam(V aim,F yaw,F pitch,F r,F zoom=1.16){
- eye=aim+dir(yaw)*(r*cosf(pitch))+Y*(r*sinf(pitch));fw=unit(aim-eye);rt=unit(cross(fw,Y));up=cross(rt,fw);foc=w*zoom;}
- V proj(V p){V a=p-eye;F z=dot(a,fw);if(z<.09)return {0,0,-1};F l=foc/z;return {w*.5f+dot(a,rt)*l,h*.5f-dot(a,up)*l,1/z};}
+ eye=aim+dir(yaw)*(r*cosf(pitch))+Y*(r*sinf(pitch));fw=unit(aim-eye);rt=unit(cross(fw,Y));up=cross(rt,fw);foc=rw*zoom;}
+ V proj(V p){V a=p-eye;F z=dot(a,fw);if(z<.09)return {0,0,-1};F l=foc/z;return {rw*.5f+dot(a,rt)*l,rh*.5f-dot(a,up)*l,1/z};}
  void tri(V a,V b,V c,int ink,int shadow=0){
  if(min({a.z,b.z,c.z})<0)return;
- int l=max(0,(int)ceilf(min({a.x,b.x,c.x}))),r=min(w-1,(int)max({a.x,b.x,c.x}));if(l>r)return;
- int top=max(0,(int)ceilf(min({a.y,b.y,c.y}))),bot=min(h-1,(int)max({a.y,b.y,c.y}));if(top>bot)return;
+ int l=max(0,(int)ceilf(min({a.x,b.x,c.x}))),r=min(rw-1,(int)max({a.x,b.x,c.x}));if(l>r)return;
+ int top=max(0,(int)ceilf(min({a.y,b.y,c.y}))),bot=min(rh-1,(int)max({a.y,b.y,c.y}));if(top>bot)return;
  V d=b-a,e=c-a;F det=d.x*e.y-e.x*d.y;if(fabsf(det)<.0001)return;
  F ax=e.y/det,bx=-d.y/det,ay=-e.x/det,by=d.x/det;
  Pixel color{(unsigned char)(ink>>16),(unsigned char)(ink>>8),(unsigned char)ink};
  for(int y=top;y<=bot;y++){
  F A=ax*(l-a.x)+ay*(y-a.y),B=bx*(l-a.x)+by*(y-a.y);
- for(int x=l,i=y*w+l;x<=r;x++,i++,A+=ax,B+=bx){
+ for(int x=l,i=y*rw+l;x<=r;x++,i++,A+=ax,B+=bx){
  if(A<-.0001||B<-.0001||A+B>1.0001)continue;
  if(shadow){shade[i]=max(int(shade[i]),shadow);continue;}
  F z=a.z+A*d.z+B*e.z;if(z>=depth[i]){im[i]=color;depth[i]=z;}
  }}}
+ void triSmooth(V a,V b,V c,V ca,V cb,V cc){
+ if(min({a.z,b.z,c.z})<0)return;
+ int l=max(0,(int)ceilf(min({a.x,b.x,c.x}))),r=min(rw-1,(int)max({a.x,b.x,c.x}));if(l>r)return;
+ int top=max(0,(int)ceilf(min({a.y,b.y,c.y}))),bot=min(rh-1,(int)max({a.y,b.y,c.y}));if(top>bot)return;
+ V d=b-a,e=c-a;F det=d.x*e.y-e.x*d.y;if(fabsf(det)<.0001)return;
+ F ax=e.y/det,bx=-d.y/det,ay=-e.x/det,by=d.x/det;
+ V dc1=cb-ca,dc2=cc-ca;
+ for(int y=top;y<=bot;y++){
+ F A=ax*(l-a.x)+ay*(y-a.y),B=bx*(l-a.x)+by*(y-a.y);
+ for(int x=l,i=y*rw+l;x<=r;x++,i++,A+=ax,B+=bx){
+ if(A<-.0001||B<-.0001||A+B>1.0001)continue;
+ F z=a.z+A*d.z+B*e.z;if(z>=depth[i]){
+ V colV=ca+dc1*A+dc2*B;
+ im[i]={(unsigned char)clamp(colV.x,0.f,255.f),(unsigned char)clamp(colV.y,0.f,255.f),(unsigned char)clamp(colV.z,0.f,255.f)};
+ depth[i]=z;}
+ }}}
  V floorPt(V p){return proj(p-light*(p.y/light.y));}
+ V shadeVert(V pos,V n,int color,F k=1,F spec=0){
+ F sunlit=max(0.f,dot(n,light));
+ F wrap=max(0.f,(dot(n,light)+.2f)/1.2f);
+ F ambient=.64f+.12f*n.y;
+ V viewDir=unit(eye-pos);
+ F fresnel=powf(1.f-max(0.f,dot(n,viewDir)),3.2f);
+ F rim=fresnel*(.12f*(1.f-.45f*tw)+.07f*sunlit);
+ V tint=V{ambient+.52f*sunlit+.05f*wrap,ambient+.40f*sunlit+.04f*wrap,ambient+.28f*sunlit+.03f*wrap};
+ V C=prod(prod(rgb(color),tint),mix({1,.99f,1},{.55f,.63f,.87f},tw))*k;
+ C=C+sky*rim;
+ if(spec>0){V hV=unit(light+viewDir);F sp=powf(max(0.f,dot(n,hV)),28.f)*spec*(1.f-.6f*tw);C=C+V{255,244,214}*sp;}
+ F fog=sm((len(eye-pos)-9)/42)*.76f;
+ return mix(C,haze,fog);
+ }
+ void faceN(V a,V b,V c,V na,V nb,V nc,int color,F k=1,F spec=0){
+ triSmooth(proj(a),proj(b),proj(c),shadeVert(a,na,color,k,spec),shadeVert(b,nb,color,k,spec),shadeVert(c,nc,color,k,spec));
+ if(casting)tri(floorPt(a),floorPt(b),floorPt(c),0,85);
+ }
+ void quadN(V a,V b,V c,V d,V na,V nb,V nc,V nd,int color,F k=1,F spec=0){
+ faceN(a,b,c,na,nb,nc,color,k,spec);faceN(a,c,d,na,nc,nd,color,k,spec);
+ }
  void face(V a,V b,V c,int color,F k=1){
  V n=unit(cross(b-a,c-a));if(dot(n,eye-a)<0)n=n*-1;
  F sunlit=max(0.f,dot(n,light));F ambient=.665+.105*n.y;
@@ -57,17 +95,35 @@ struct Frame{
  V a=dir(yaw+PI/2)*(size.x*.5),b=Y*(size.y*.5),c=dir(yaw)*(size.z*.5);
  for(int s:{-1,1}){V m=p+c*s;quad(m-a-b,m+a-b,m+a+b,m-a+b,color);m=p+a*s;quad(m-c-b,m+c-b,m+c+b,m-c+b,color);m=p+b*s;quad(m-c-a,m+c-a,m+c+a,m-c+a,color);}
  }
- void tube(V a,V b,F r,F R,int color,int N=0,F flutes=0){
- if(!N)N=lod;V d=unit(b-a),i=unit(cross(d,abs(d.y)>.92f?X:Y)),j=cross(d,i),p=a+i*r,v=b+i*R;
- for(int l=1;l<=N;l++){F g=2*PI*l/N;V normal=(i*cosf(g)+j*sinf(g))*(1+flutes*(l%2));V x=a+normal*r,y=b+normal*R;
- quad(p,x,y,v,color);face(a,x,p,color);face(b,v,y,color);p=x;v=y;}}
- void ball(V p,F x,F y,F z,int color,F yaw=0,int N=0){
- if(!N)N=lod; V i=dir(yaw+PI/2)*x,j=dir(yaw)*z;
- V previous[33],now[33];int m=max(4,N/2);
- for(int k=0;k<=m;k++){F v=PI*(F(k)/m-.5);V center=p+Y*(y*sinf(v));for(int l=0;l<=N;l++){F g=l*2*PI/N;now[l]=center+(i*cosf(g)+j*sinf(g))*cosf(v);if(k&&l)quad(previous[l-1],previous[l],now[l],now[l-1],color);}copy(now,now+N+1,previous);}}
+ void tube(V a,V b,F r,F R,int color,int N=0,F flutes=0,F spec=0){
+ if(!N)N=lod;V d=unit(b-a),i=unit(cross(d,abs(d.y)>.92f?X:Y)),j=cross(d,i);
+ F slope=(r-R)/max(.001f,len(b-a));
+ auto rad=[&](int l){F g=2*PI*l/N;return (i*cosf(g)+j*sinf(g))*(1+flutes*(l%2));};
+ auto nrm=[&](int l){F g=2*PI*l/N;return unit(i*cosf(g)+j*sinf(g)+d*slope);};
+ V p=a+rad(0)*r,v=b+rad(0)*R,np=nrm(0);
+ for(int l=1;l<=N;l++){
+ V rd=rad(l),nx=nrm(l),x=a+rd*r,y=b+rd*R;
+ quadN(p,x,y,v,np,nx,nx,np,color,1,spec);
+ face(a,x,p,color);face(b,v,y,color);
+ p=x;v=y;np=nx;
+ }}
+ void ball(V p,F x,F y,F z,int color,F yaw=0,int N=0,F spec=0){
+ if(!N)N=lod; N=min(N,64);
+ V i=dir(yaw+PI/2),j=dir(yaw);
+ V previous[65],now[65],prevN[65],nowN[65];int m=max(8,N/2);
+ for(int k=0;k<=m;k++){
+ F v=PI*(F(k)/m-.5f),cv=cosf(v),sv=sinf(v);V center=p+Y*(y*sv);
+ for(int l=0;l<=N;l++){
+ F g=l*2*PI/N,cg=cosf(g),sg=sinf(g);
+ now[l]=center+(i*(x*cg)+j*(z*sg))*cv;
+ nowN[l]=unit(i*(cg*cv/max(.001f,x))+j*(sg*cv/max(.001f,z))+Y*(sv/max(.001f,y)));
+ if(k&&l)quadN(previous[l-1],previous[l],now[l],now[l-1],prevN[l-1],prevN[l],nowN[l],nowN[l-1],color,1,spec);
+ }
+ copy(now,now+N+1,previous);copy(nowN,nowN+N+1,prevN);
+ }}
  void ao(V p,F rx,F rz,int alpha=118){
  V a=proj(p),b=proj(p+X*rx);
- for(int k=1;k<=14;k++){F r=2*PI*k/14;V c=proj(p+V{rx*cosf(r),0,rz*sinf(r)});tri(a,b,c,0,alpha);b=c;}}
+ for(int k=1;k<=20;k++){F r=2*PI*k/20;V c=proj(p+V{rx*cosf(r),0,rz*sinf(r)});tri(a,b,c,0,alpha);b=c;}}
  void atmosphere(F evening,F az){
  tw=max(0.f,evening-1);F e=sat(evening);
  sky=mix(rgb(0xffe6b2),rgb(0xffb06a),e);zenith=mix(rgb(0x3f92ae),rgb(0x714d75),e);
@@ -75,41 +131,58 @@ struct Frame{
  light=unit(sun+Y*(1.22-.92*e));sky=mix(sky,rgb(0x876584),tw);zenith=mix(zenith,rgb(0x101f42),tw);soil=mix(soil,rgb(0x574459),tw);haze=mix(sky,rgb(0x9f6757),.31);
  fill(depth.begin(),depth.end(),0);fill(shade.begin(),shade.end(),0);
  V glow=unit(sun+Y*(.34-.21*e));
- for(int y=0;y<h;y++){V line=fw+up*((h*.5-y)/foc)-rt*(w*.5/foc);F ang=line.y;
+ for(int y=0;y<rh;y++){V line=fw+up*((rh*.5f-y)/foc)-rt*(rw*.5f/foc);F ang=line.y;
  V base=mix(sky,zenith,sm(ang*1.7));F range=eye.y/max(.001f,-ang);
- V earth=mix(soil,rgb(0x824535),.2f*sm((y-h*.35)/h));earth=mix(earth,haze,.85f*sm(range/48));
- for(int x=0;x<w;x++){
+ V earth=mix(soil,rgb(0x824535),.2f*sm((y-rh*.35f)/rh));earth=mix(earth,haze,.85f*sm(range/48));
+ for(int x=0;x<rw;x++){
  V d=line+rt*(x/foc);V c;
  if(ang>=0){F s=max(0.f,dot(unit(d),glow));F b=s*s;b*=b;b*=b;b*=b;b*=b;b*=b;
  c=base+V{74,50,20}*(b*(1-tw));if(s>.9982)c=mix(rgb(0xfff2b4),rgb(0xe6ecff),tw);
- if(tw>.6&&randf(x+y*w)>.99955)c=c+V{115,130,140}*tw;
+ if(tw>.6&&randf(x+y*rw)>.99955)c=c+V{115,130,140}*tw;
  }else{
  V p=eye+d*range;F groove=sinf(13*p.z+1.7*sinf(2*p.x)+.4*p.x);
  c=earth+V{1,.8,.6}*(groove*sat(10/range)*3.6f);
  }
- im[y*w+x]={(unsigned char)min(255.f,c.x),(unsigned char)min(255.f,c.y),(unsigned char)min(255.f,c.z)};
+ im[y*rw+x]={(unsigned char)min(255.f,c.x),(unsigned char)min(255.f,c.y),(unsigned char)min(255.f,c.z)};
  }}
  }
  void finish(F dark=0){
- for(int y=0;y<h;y++)for(int x=0;x<w;x++){
- int i=y*w+x;Pixel &p=im[i];F a=0;
- if(depth[i]==0&&x>3&&y>3&&x<w-4&&y<h-4){
- a=(4*shade[i]+shade[i+3]+shade[i-3]+shade[i+w*3]+shade[i-w*3])/2040.f;
+ int d1=ss,d2=ss*2;
+ for(int y=0;y<rh;y++)for(int x=0;x<rw;x++){
+ int i=y*rw+x;Pixel &p=im[i];F a=0;
+ if(depth[i]==0&&x>d2&&y>d2&&x<rw-d2-1&&y<rh-d2-1){
+ int s=(4*shade[i]+2*(shade[i+d1]+shade[i-d1]+shade[i+rw*d1]+shade[i-rw*d1])+shade[i+d2]+shade[i-d2]+shade[i+rw*d2]+shade[i-rw*d2]);
+ a=s/4080.f;
  }
- F yy=F(y)/h,xx=F(x)/w-.5;
+ F yy=F(y)/rh,xx=F(x)/rw-.5f;
  F k=(1-.34*xx*xx-.13*sm((yy-.85)*7)-.58*sm((yy-.662)*5.5)-.18*sm((.22-yy)*5))*(1-dark);
- F grain=-randf(i)*2.5;
+ F grain=-randf(i)*2.0f;
  p.r=max(0.f,p.r*k*(1-a)+grain);p.g=max(0.f,p.g*k*(1-a*.93f)+grain);p.b=max(0.f,p.b*k*(1-a*.63f)+grain);
+ }
+ if(ss==1){out=im;return;}
+ int inv=ss*ss;
+ for(int y=0;y<h;y++)for(int x=0;x<w;x++){
+ int r=0,g=0,b=0;
+ for(int dy=0;dy<ss;dy++)for(int dx=0;dx<ss;dx++){
+ const Pixel &q=im[(y*ss+dy)*rw+(x*ss+dx)];r+=q.r;g+=q.g;b+=q.b;}
+ out[y*w+x]={(unsigned char)(r/inv),(unsigned char)(g/inv),(unsigned char)(b/inv)};
  }}
  void palm(V p,F s){
  V top=p+V{.28f,4,0}*s;
- tube(p,top,.155*s,.104*s,0x845139,9);
- for(int i=0;i<14;i++){V a=mix(p,top,i/15.f);tube(a,a+Y*(s*.08),s*.16,s*.18,0x623e2c,7);}
+ for(int seg=0;seg<5;seg++){
+ F f0=seg/5.f,f1=(seg+1)/5.f;
+ V p0=mix(p,top,f0)+X*(sinf(f0*PI)*.06f*s),p1=mix(p,top,f1)+X*(sinf(f1*PI)*.06f*s);
+ tube(p0,p1,(.155f-.051f*f0)*s,(.155f-.051f*f1)*s,0x845139,18);
+ }
+ for(int i=0;i<16;i++){F f0=i/17.f;V a=mix(p,top,f0)+X*(sinf(f0*PI)*.06f*s);tube(a,a+Y*(s*.08),s*.16,s*.18,0x623e2c,14);}
  for(int i=0;i<13;i++){F g=i*2.4;V d=dir(g),side=dir(g+1.57);F slope=(i%4)*.43;
  auto leaf=[&](F a){return top+(d*(a*(1.8-.32*slope))+Y*((1.85+slope)*a-2.42*a*a)+X*(.13*sin(t*2.1+i)*a*a))*s;};
  int c=(int[]){0x356953,0x628343,0x244f43,0x80944c}[i%4];
- for(int k=0;k<8;k++){F a=k*.125;V v=leaf(a),m=leaf(a+.125);F l=.28*s*sinf(PI*(a+.07));
- for(int j:{-1,1}){V e=side*(l*j)+d*(l*.82)-Y*(l*.65);quad(v,m,m+e,v+e-d*(l*.22),c,j==1?1:.83);}}
+ for(int k=0;k<14;k++){F a=k/14.f,a1=(k+1)/14.f;V v=leaf(a),m=leaf(a1);F l=.28*s*sinf(PI*(a+.07)),l1=.28*s*sinf(PI*(a1+.07));
+ V tan0=unit(m-v);
+ for(int j:{-1,1}){V e=side*(l*j)+d*(l*.82)-Y*(l*.65),e1=side*(l1*j)+d*(l1*.82)-Y*(l1*.65);
+ V n0=unit(cross(tan0,e)*(j==1?1.f:-1.f)+Y*.35f);
+ quadN(v,m,m+e1,v+e-d*(l*.22),n0,n0,n0,n0,c,j==1?1:.83f);}}
  }
  }
  void house(V p,F size,int i){
@@ -131,31 +204,46 @@ struct Frame{
  V r=dir(a+1.57),f=dir(a);
  for(int k:{-1,1}){
  V b=p+r*(k*2.35),c=p+r*(k*.66)+Y*1.97;
- for(int i=-4;i<4;i++){V v=f*(i*.4),z=f*((i+1)*.4);quad(b+v,b+z,c+z,c+v,i%3?color:0xdeaf79);}
- for(int j:{-1,1}){tube(c+f*(j*1.6),b+f*(j*2.5)+r*(k*.8),.017,.017,0x48312c,5);tube(c+f*(j*1.6),c+f*(j*1.6)-Y*1.97,.052,.06,0x493331,6);
+ for(int i=-8;i<8;i++){V v=f*(i*.2f),z=f*((i+1)*.2f);quad(b+v,b+z,c+z,c+v,(i/2)%3?color:0xdeaf79);}
+ for(int j:{-1,1}){tube(c+f*(j*1.6),b+f*(j*2.5)+r*(k*.8),.017,.017,0x48312c,10);tube(c+f*(j*1.6),c+f*(j*1.6)-Y*1.97,.052,.06,0x493331,12);
  face(c+f*(j*1.6),b+f*(j*1.6),b+f*(j*1.6)-r*(k*1.7),color);}
  }quad(p+V{0,1.97,0}+r*.66+f*1.6,p+Y*1.97-r*.66+f*1.6,p+Y*1.97-r*.66-f*1.6,p+Y*1.97+r*.66-f*1.6,color);
  }
  void shrub(V p,F s,int seed){
  ao(p,s*.19,s*.105,75);
- for(int j=0;j<22;j++){F a=2.4*j;V f=dir(a),v=dir(a+1.57)*(.021*s),b=p+f*(.068*s);
+ for(int j=0;j<24;j++){F a=2.4*j;V f=dir(a),v=dir(a+1.57)*(.021*s),b=p+f*(.068*s);
  V tip=b+(f*(.23*randf(seed+j))+Y*(.11+.23*randf(j+seed*39))+X*(.034*sinf(t*2+j*.62)))*s;
  V m=mix(b,tip,.56)+Y*(.062*s);
- int c=(int[]){0x666331,0x9d8638,0xd4ae5a,0x7c823c}[j%4];quad(b-v,b+v,m+v,m-v,c);face(m-v,m+v,tip,c,1.21);}
+ V nb=unit(Y+f*.3f),nm=unit(Y+f*.6f);
+ int c=(int[]){0x666331,0x9d8638,0xd4ae5a,0x7c823c}[j%4];
+ quadN(b-v,b+v,m+v,m-v,nb,nb,nm,nm,c);
+ faceN(m-v,m+v,tip,nm,nm,unit(Y+f),c,1.21);}
  }
  void land(int place,V focus={}){
  casting=false;
- // stratified mountain walls and foothills
+ // smooth sculpted mountain walls and foothills
+ const int MA=140,MR=5;
  for(int layer=0;layer<3;layer++){
  F dist=46-layer*12;
- auto point=[&](int i,int j){
- F angle=i*(2*PI/70);F top=2.3+randf((i%70)+layer*139+place*87)*4+2.6*cosf(5*angle+place);
  F m=(layer==0?1.43:layer==1?1:.53);
- return dir(angle)*(dist+(j==1?-2.8:j==0?-6.3:0))+Y*(j==0?-.25:j==1?top*.57*m:top*m);};
- for(int i=0;i<70;i++)for(int j=0;j<2;j++){
- V a=point(i,j),b=point(i+1,j),c=point(i+1,j+1),e=point(i,j+1);
- int ink=(int[]){0x946779,0xa35d45,0xb96940}[layer];face(a,b,c,ink,.88);face(a,c,e,ink,1.05);}
- }
+ auto hfn=[&](F angle){
+  F s=2.8f+1.8f*cosf(5*angle+place)+1.15f*sinf(9*angle+place*1.7f)+.75f*cosf(15*angle-place*.9f)+.45f*sinf(23*angle+layer*2.1f);
+  return max(.8f,s)*m;
+ };
+ auto pt=[&](int i,int j){
+  F angle=i*(2*PI/MA);F top=hfn(angle);F fj=F(j)/MR;
+  F r=dist-6.3f*(1.f-fj)*(1.f-fj);
+  F y=-.25f+(top+.25f)*powf(fj,.82f);
+  return dir(angle)*r+Y*y;
+ };
+ auto nrm=[&](int i,int j){
+  V p0=pt(i,j),px=pt(i+1,j)-pt(i-1,j),py=pt(i,min(MR,j+1))-pt(i,max(0,j-1));
+  V n=unit(cross(py,px));if(dot(n,eye-p0)<0)n=n*-1;return n;
+ };
+ int ink=(int[]){0x946779,0xa35d45,0xb96940}[layer];
+ for(int i=0;i<MA;i++)for(int j=0;j<MR;j++){
+  quadN(pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1),nrm(i,j),nrm(i+1,j),nrm(i+1,j+1),nrm(i,j+1),ink,1.f);
+ }}
  if(place==1||place==4){
  casting=true;
  for(int k:{-1,1})for(int j=0;j<6;j++){
@@ -168,7 +256,7 @@ struct Frame{
  V p{F(k*(4.8+2.4*b+(place==3?1:0))),0,z};
  if(dot(p-eye,fw)<1.7)continue;
  F height=place==2?.26+b*1.12:.58+3.45*b;
- for(int a=0;a<3;a++)tube(p+Y*(a*height*.31),p+Y*((a+1)*height*.31),2.25-a*.39,1.98-a*.42,(int[]){0xb56641,0x995137,0xc97846}[a],7);
+ for(int a=0;a<3;a++)tube(p+Y*(a*height*.31),p+Y*((a+1)*height*.31),2.25-a*.39,1.98-a*.42,(int[]){0xb56641,0x995137,0xc97846}[a],24);
  }
  casting=true;
  if(place==2){tent({-4,0,-4},.4,0x82432c);tent({3,0,-6},-.38,0x553838);palm({-2.4,0,-5},1.14);}
@@ -178,7 +266,7 @@ struct Frame{
  for(int i=0;i<410;i++){
  V p{(randf(i*73)-.5f)*12,0,(randf(i*37+1)-.5f)*30};if(dot(p-eye,fw)<.25)continue;
  F s=.009+.088*randf(i+17);if(fabs(p.x)<1.65)s*=.24;
- ao(p,s*1.6,s,60);ball(p,s,s*.6,s*.76,i%2?0xc58a59:0xa8714b,i,5);
+ ao(p,s*1.6,s,60);ball(p,s,s*.6,s*.76,i%2?0xc58a59:0xa8714b,i,10);
  if(i%7==0&&fabs(p.x)>1.42)shrub(p,.67+randf(i)*.65,i);
  }
  casting=true;
@@ -187,16 +275,17 @@ struct Frame{
  F x=.185+.126*opened,z=.117+.086*opened;
  auto Q=[&](F i,F j,F y=0){return p+r*i+f*j+Y*(y+.002*sin(i*17+q*2)*opened-.42*j*opened);};
  quad(Q(-x,-z),Q(x,-z),Q(x,z),Q(-x,z),0xffe0a2);
- for(int k:{-1,1})tube(Q(-x,k*z),Q(x,k*z),.011,.011,0xce9652,10);
- if(opened<.5){tube(p-f*z,p+f*z,.008,.008,0x744129,8);tube(p+Y*.008,p+Y*.026,.044,.04,0x9e2820,13);}
+ for(int k:{-1,1})tube(Q(-x,k*z),Q(x,k*z),.011,.011,0xce9652,16);
+ if(opened<.5){tube(p-f*z,p+f*z,.008,.008,0x744129,12);tube(p+Y*.008,p+Y*.026,.044,.04,0x9e2820,24,0,.25f);}
  else for(int j=-3;j<4;j++)for(int i=-5;i<6;i++)if(randf(i*49+j)>.25){
- F a=i*.044,b=j*.036;tube(Q(a,b,.004),Q(a+.035,b+.009*randf(i),.004),.003,.003,0x644029,4);}
+ F a=i*.044,b=j*.036;tube(Q(a,b,.004),Q(a+.035,b+.009*randf(i),.004),.003,.003,0x644029,6);}
  }
  // Wardrobe, leg constraints and action-dependent hands.
  enum Act{REST,WALK,CARRY,READ,SAY,POINT,BOW,SAD,GREET,PRAY,RUN,LOOK,SHOOT,BARE};
  void man(int id,V p,F yaw,int act,F phase=0,F amt=1){
  if(dot(p-eye,fw)<.15)return;
- lod=len(eye-p)>6?7:12;
+ F dist=len(eye-p);
+ lod=dist>9?14:dist>4.5?22:32;
  bool walk=act==WALK||act==RUN||act==CARRY;
  bool read=act==READ;F step=phase*PI;
  F size=id==0?1.03:.94+.1*randf(id+2);
@@ -220,41 +309,43 @@ struct Frame{
  tube(H,knee,.106,.091,cloth);tube(knee,foot,.081,.05,0x94613c);
  tube(knee,mix(knee,foot,.72),.088,.061,cloth);
  tube(mix(knee,foot,.57),mix(knee,foot,.68),.081,.07,sash);
- ball(foot+f*.046-Y*.052,.071,.027,.157,0x43291e,yaw);
+ ball(foot+f*.046-Y*.052,.071,.027,.157,0x43291e,yaw,0,.08f);
  ball(foot+f*.049-Y*.021,.062,.035,.125,skin,yaw);
- tube(foot+f*.064-Y*.008,foot+f*.112-Y*.008,.042,.04,0x643820,10);
+ tube(foot+f*.064-Y*.008,foot+f*.112-Y*.008,.042,.04,0x643820,max(14,lod/2));
  ao({foot.x,0,foot.z},.16,.127,lift>.04?38:126);
  }
- tube(A(0,-.388,.031),A(0,.095,0),.291,.172,cloth,20,.069);
- tube(A(0,.056,0),A(0,.45,0),.18,.238,cloth,18,.046);
- tube(A(0,.446,0),A(0,.567,0),.238,.09,cloth,18);
- tube(A(0,.05,0),A(0,.124,0),.197,.196,0x694028,18);
+ tube(A(0,-.388,.031),A(0,.095,0),.291,.172,cloth,max(28,lod),.042f);
+ tube(A(0,.056,0),A(0,.45,0),.18,.238,cloth,max(26,lod),.028f);
+ tube(A(0,.446,0),A(0,.567,0),.238,.09,cloth,max(26,lod));
+ tube(A(0,.05,0),A(0,.124,0),.197,.196,0x694028,max(26,lod),0,.08f);
  box(A(0,.092,.199),{.092,.061,.021},0xda9d49,yaw);
- V cape=A(-.196,.47,-.071);
- for(int i=1;i<=9;i++){
- V v=A(-.193-.055*sin(i*.29),.47-i*.092,-.106-i*(walk?.07:.032)+.042*sinf(3*t-i*.66+id));
- quad(cape-r*.067,cape+r*.067,v+r*.067,v-r*.067,sash);cape=v;}
- tube(A(-.16,.49,.16),A(.126,.27,.158),.065,.061,sash,10);
- tube(A(.126,.27,.158),A(.174,.129,.048),.062,.054,sash);
- tube(A(0,.5,0),A(0,.573,0),.191,.147,sash,15);
+ auto capePt=[&](int i){return i==0?A(-.196,.47,-.071):A(-.193-.055*sin(i*.16f),.47-i*.052f,-.106-i*(walk?.039f:.018f)+.042*sinf(3*t-i*.37f+id));};
+ V cape=capePt(0),cn0=unit(cross(r,capePt(1)-cape));if(dot(cn0,eye-cape)<0)cn0=cn0*-1;
+ for(int i=1;i<=16;i++){
+ V v=capePt(i),vnext=capePt(i+1);
+ V cn1=unit(cross(r,vnext-cape));if(dot(cn1,eye-v)<0)cn1=cn1*-1;
+ quadN(cape-r*.067,cape+r*.067,v+r*.067,v-r*.067,cn0,cn0,cn1,cn1,sash);cape=v;cn0=cn1;}
+ tube(A(-.16,.49,.16),A(.126,.27,.158),.065,.061,sash,max(16,lod));
+ tube(A(.126,.27,.158),A(.174,.129,.048),.062,.054,sash,max(16,lod));
+ tube(A(0,.5,0),A(0,.573,0),.191,.147,sash,max(22,lod));
  F headYaw=yaw+.12*sin(t*1.63+id)+(act==LOOK?.32*sin(q*2.6):0);
  V hf=dir(headYaw),hr=dir(headYaw+PI/2);F nod=read?.35:act==SAD?.46:act==PRAY?-.19:act==SAY?.09*sin(q*5):.033*sin(t*2);
  V hc=A(0,.704,.023)+f*(nod*.095);
  auto B=[&](F x,F y,F z){return hc+hr*x+Y*(y*cosf(nod)-z*sinf(nod))+hf*(z*cosf(nod)+y*sinf(nod));};
- ball(hc,.153,.2,.163,skin,headYaw,16);
- ball(B(0,-.102,.037),.146,.126,.15,hair,headYaw,14);
- ball(B(0,-.152,.085),.104,.101,.102,hair,headYaw,12);
+ ball(hc,.153,.2,.163,skin,headYaw,max(26,lod));
+ ball(B(0,-.102,.037),.146,.126,.15,hair,headYaw,max(22,lod));
+ ball(B(0,-.152,.085),.104,.101,.102,hair,headYaw,max(18,lod));
  for(int k:{-1,1}){
- ball(B(.15*k,-.012,0),.028,.044,.028,skin,headYaw,8);
- ball(B(.062*k,.014,.149),.017,.016-.013*powf(max(0.f,cosf(t*2.7+id)),110),.012,0x291a1a,headYaw,8);
- tube(B(.03*k,.047,.156),B(.094*k,.053,.124),.009,.008,hair,7);}
- ball(B(0,-.017,.162),.028,.039,.031,skin,headYaw,9);
+ ball(B(.15*k,-.012,0),.028,.044,.028,skin,headYaw,14);
+ ball(B(.062*k,.014,.149),.017,.016-.013*powf(max(0.f,cosf(t*2.7+id)),110),.012,0x291a1a,headYaw,14,.35f);
+ tube(B(.03*k,.047,.156),B(.094*k,.053,.124),.009,.008,hair,10);}
+ ball(B(0,-.017,.162),.028,.039,.031,skin,headYaw,14);
  if(id!=3){
- ball(B(0,.143,0),.206,.133,.205,turban,headYaw,16);
+ ball(B(0,.143,0),.206,.133,.205,turban,headYaw,max(28,lod));
  for(int i=0;i<3;i++){
  V m=B(0,.094+i*.038,0),v=unit(Y+hr*(i==1?.17:-.12));
- tube(m-v*.025,m+v*.026,.204-i*.004,.21-i*.005,i==1?sash:turban,18);}
- }else ball(B(0,.082,0),.151,.134,.155,skin,headYaw,16);
+ tube(m-v*.025,m+v*.026,.204-i*.004,.21-i*.005,i==1?sash:turban,max(28,lod));}
+ }else ball(B(0,.082,0),.151,.134,.155,skin,headYaw,max(26,lod));
  V page=A(0,read?.367:.24,.42);
  if(read||act==CARRY)letter(page,r,f,read?amt:0);
  V bow=A(.04,.39,.514);
@@ -272,25 +363,25 @@ struct Frame{
  ball(shoulder,.105,.114,.108,cloth,yaw);tube(shoulder,elbow,.112,.082,cloth);ball(elbow,.086,.088,.09,cloth,yaw);
  tube(elbow,hand,.068,.038,skin);tube(elbow,mix(elbow,hand,.704),.09,.066,cloth);
  tube(mix(elbow,hand,.595),mix(elbow,hand,.716),.081,.074,sash);
- V palm=unit(hand-elbow);ball(hand,.049,.056,.05,skin,yaw,9);
+ V palm=unit(hand-elbow);ball(hand,.049,.056,.05,skin,yaw,max(14,lod/2));
  V side=unit(cross(palm,r));if(len(side)<.4)side=f;
  for(int i=0;i<4;i++){
  V b=hand+side*((i-1.5)*.022),v=b+palm*(.07+.007*sin(i));
  if(read||act==CARRY)v=b+Y*.041-r*(.037*k);
- tube(b,v,.012,.011,skin,6);tube(v,v-r*(k*.018)+palm*.016,.011,.009,skin,6);}
- tube(hand,hand-r*(k*.039)+Y*.043,.019,.013,skin,7);
+ tube(b,v,.012,.011,skin,10);tube(v,v-r*(k*.018)+palm*.016,.011,.009,skin,10);}
+ tube(hand,hand-r*(k*.039)+Y*.043,.019,.013,skin,12);
  }
  if(act==SHOOT){
  V string=A(-.13,.51,.059+.405*amt);
  for(int k:{-1,1}){V m=bow+Y*(k*.39)-f*.064,b=bow+Y*(k*.67)-f*.18;
- tube(bow,m,.023,.016,0x562c18);tube(m,b,.016,.008,0x673319);tube(b,string,.004,.004,0xeed6ae,5);}
+ tube(bow,m,.023,.016,0x562c18);tube(m,b,.016,.008,0x673319);tube(b,string,.004,.004,0xeed6ae,8);}
  V arrow=string+f*amt*4;tube(arrow,arrow+f*.73,.009,.008,0x47251c);tube(arrow+f*.73,arrow+f*.79,.026,0,0x45403b);}
  }
  void camel(V p,F yaw,F phase,int id){
- lod=9;V f=dir(yaw),r=dir(yaw+PI/2);
+ lod=len(eye-p)>9?14:24;V f=dir(yaw),r=dir(yaw+PI/2);
  int fur=(int[]){0xb8753c,0xcf9255,0x925735}[id%3],trim=id%2?0x9a392b:0x20605a;
  auto a=[&](F x,F y,F z){return p+r*x+Y*(y+.031*sin(phase*PI))+f*z;};
- ball(a(0,1.34,0),.414,.485,.995,fur,yaw,16);ball(a(0,1.72,-.09),.363,.51,.528,fur,yaw,15);
+ ball(a(0,1.34,0),.414,.485,.995,fur,yaw,28);ball(a(0,1.72,-.09),.363,.51,.528,fur,yaw,26);
  for(int k:{-1,1})for(int j:{-1,1}){
  F u=fmodf(phase+100+(k==1?1:0)+(j==1?.22:0),2),lift=max(0.f,u-1.f);
  V top=a(.227*k,1.27,j*.611),foot=p+r*(.238*k)+f*(j*.65+.38*(u<1?1-2*u:-cosf(PI*lift)))+Y*(.065+.119*sin(PI*lift));
@@ -299,8 +390,8 @@ struct Frame{
  ball(foot+f*.053,.088,.065,.141,0x5b3824,yaw);ao({foot.x,0,foot.z},.16,.14);}
  V neck=a(0,1.32,1.05),head=a(0,2.16+.076*sin(phase*PI),1.49);
  tube(a(0,1.42,.51),neck,.34,.203,fur);ball(neck,.211,.21,.211,fur);tube(neck,head,.193,.123,fur);
- ball(head,.133,.158,.209,fur,yaw,14);ball(head+f*.196-Y*.033,.117,.099,.147,fur,yaw,12);
- for(int k:{-1,1}){ball(head+r*(k*.116)+f*.064+Y*.04,.02,.026,.028,0x221913);
+ ball(head,.133,.158,.209,fur,yaw,24);ball(head+f*.196-Y*.033,.117,.099,.147,fur,yaw,20);
+ for(int k:{-1,1}){ball(head+r*(k*.116)+f*.064+Y*.04,.02,.026,.028,0x221913,yaw,12,.3f);
  tube(head+r*(.082*k)+Y*.091,head+r*(k*.122)+Y*.22-f*.053,.041,.017,fur);
  tube(head+f*.174+r*(k*.125),head-f*.113+r*(k*.134),.013,.013,trim);
  tube(head+f*.174+r*(k*.125),a(k*.4,1.57,.06),.009,.009,0x56361f);
@@ -308,7 +399,7 @@ struct Frame{
  for(int h:{-1,1})box(a(k*.394,1.45+.29*h,-.066),{.18,.046,1.24},0xe4b769,yaw);
  box(a(k*.5,1.49,-.06),{.316,.431,.75},0xa46336,yaw);
  for(int m:{-1,1})box(a(k*.505,1.49,-.06+m*.208),{.334,.452,.056},0x533320,yaw);}
- tube(head+f*.178-Y*.126,head+f*.178+Y*.07,.123,.11,trim,12);
+ tube(head+f*.178-Y*.126,head+f*.178+Y*.07,.123,.11,trim,20);
  tube(a(0,1.39,-.916),a(.124*sin(phase*PI),.64,-1.094),.036,.02,fur);
  }
  void caravan(F d,int n){
@@ -369,7 +460,7 @@ struct Frame{
  for(int j=0;j<4;j++)man(j,{(j-1.43f)*.95f,0,d+j*.62f},PI,RUN,q*2.63+j*.62);break;}
  case 28:set({.06,1.31,.1},1.22+.26*v,.076,2.7,3,.88);man(2,{},0,SHOOT,0,sm((q-1.54)/.24));break;
  case 29:{set({0,.48,0},.6,.58,2.83-.59*v,3,.97);
- F k=sm(q/.82);ball({.28f-.43f*k,.21f+1.4f*(1-k),0},.217,.14,.222,0x983a29,q);ao({-.16,0,0},.23,.23);tube({-.74,.027,.45},{.21,.017,.37},.018,.012,0x472517);goods({.7,0,-.87},0);break;}
+ F k=sm(q/.82);ball({.28f-.43f*k,.21f+1.4f*(1-k),0},.217,.14,.222,0x983a29,q,24);ao({-.16,0,0},.23,.23);tube({-.74,.027,.45},{.21,.017,.37},.018,.012,0x472517,12);goods({.7,0,-.87},0);break;}
  case 30:set({0,1,0},-.38+.35*v,.45,7.53,1,.31);for(int j=0;j<4;j++)man((int[]){0,9,10,5}[j],{j*.41f-.79f,0,1.69f-q*.92f+j*.69f},PI,WALK,q*1.93+j);camel({1.1f,0,4-q*.92f},PI,q*1.21,2);break;
  case 31:case 33:case 35:case 42:{
  set({0,1.24,0},s==33?-.42+.31*v:.28-.39*v,.085,s==31?4.2-1.02*v:2.83-.43*v,1,s==42?.39:.72);
@@ -387,4 +478,4 @@ struct Frame{
  finish(s==43?.64*sm(q/.67):0);
  }
 };
-int main(int argc,char**argv){int w=atoi(argv[1]),h=w*16/9,start=atoi(argv[2]),end=atoi(argv[3]),jump=atoi(argv[4]);Frame r(w,h);for(int i=start;i<end;i+=jump){r.t=i/30.f;r.shoot();fwrite(r.im.data(),3,w*h,stdout);}}
+int main(int argc,char**argv){int w=atoi(argv[1]),h=w*16/9,start=atoi(argv[2]),end=atoi(argv[3]),jump=atoi(argv[4]);F fps=argc>5?atof(argv[5]):60.f;Frame r(w,h,2);for(int i=start;i<end;i+=jump){r.t=i/fps;r.shoot();fwrite(r.out.data(),3,w*h,stdout);}}

@@ -1,0 +1,81 @@
+name: Render SariyahNahlah 60fps
+
+on:
+  workflow_dispatch:
+    inputs:
+      output_name:
+        description: 'Nama file output MP4 (tanpa ekstensi .mp4)'
+        required: true
+        type: string
+        default: 'Sariyah-Nakhlah-60fps'
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OUTPUT_NAME: ${{ github.event.inputs.output_name || 'Sariyah-Nakhlah-60fps' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install system dependencies (g++, ffmpeg, fonts, python3-pil)
+        timeout-minutes: 5
+        env:
+          DEBIAN_FRONTEND: noninteractive
+        run: |
+          APT_OPTS="-o Acquire::http::Timeout=20 -o Acquire::https::Timeout=20 -o Acquire::Retries=2 -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
+          sudo -E apt-get $APT_OPTS update -qq
+          sudo -E apt-get $APT_OPTS install -y -qq --no-install-recommends \
+            g++ \
+            ffmpeg \
+            fontconfig \
+            fonts-inter \
+            fonts-lora \
+            python3-pil || \
+          sudo -E apt-get $APT_OPTS install -y -qq --no-install-recommends \
+            g++ \
+            ffmpeg \
+            fontconfig \
+            python3-pil
+
+      - name: Render SariyahNahlah 60fps ke MP4
+        run: |
+          case "$OUTPUT_NAME" in
+            ""|*/*|*..*)
+              echo "Invalid output_name: $OUTPUT_NAME" >&2
+              exit 1
+              ;;
+          esac
+          cd src/videos/SariyahNahlah
+          bash render
+          bash finish "${OUTPUT_NAME}.mp4"
+          mkdir -p ../../../out
+          mv "${OUTPUT_NAME}.mp4" "../../../out/${OUTPUT_NAME}.mp4"
+
+      - name: Verify MP4 output specifications
+        run: |
+          ffprobe -v error -show_streams -of json "out/${OUTPUT_NAME}.mp4" > out/streams.json
+          python3 - <<'PY'
+          import json
+          from fractions import Fraction
+          streams = {s["codec_type"]: s for s in json.load(open("out/streams.json"))["streams"]}
+          v = streams["video"]
+          assert (v["width"], v["height"], v["codec_name"], v["pix_fmt"]) == (1080, 1920, "h264", "yuv420p"), v
+          assert Fraction(v["avg_frame_rate"]) == 60, v["avg_frame_rate"]
+          assert "audio" in streams and streams["audio"]["codec_name"] == "aac", streams.get("audio")
+          print("OK:", v["width"], v["height"], v["avg_frame_rate"], v["duration"])
+          PY
+
+      - name: Upload artifact MP4
+        uses: actions/upload-artifact@v4
+        with:
+          name: sariyah-nahlah-60fps-mp4
+          path: out/${{ env.OUTPUT_NAME }}.mp4
+          if-no-files-found: error
+          retention-days: 7
