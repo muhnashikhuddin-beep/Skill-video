@@ -1,6 +1,6 @@
 # CHARACTER_LIST — Registri Karakter Seri Sejarah Islam
 
-> Wajib cek file ini dan [`characterPresets.ts`](file:///home/antigravity/muhnashikhuddin-beep/Skill-video/src/videos/AmmarPart7_2D/components/characterPresets.ts) sebelum membuat adegan baru. Gunakan preset yang sudah ada agar wajah, usia, dan busana konsisten antar-episode.
+> Wajib cek file ini dan [`characterPresets.ts`](src/videos/AmmarPart7_2D/components/characterPresets.ts) sebelum membuat adegan baru. Gunakan preset yang sudah ada agar wajah, usia, dan busana konsisten antar-episode.
 
 | Nama Tokoh | ID Preset | Ciri Visual Utama | Episode Pertama |
 | --- | --- | --- | --- |

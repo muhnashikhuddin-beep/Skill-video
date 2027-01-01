@@ -1,26 +1,22 @@
-# RIG_SPEC: Sistem Rigging & Animasi Universal Karakter (Prioritas Hadap Depan)
+# RIG_SPEC: Sistem Rigging & Animasi Universal Karakter (Pose dan Kamera)
 
 Instruksi untuk Agent:
 1. Periksa apakah komponen karakter di proyek Remotion ini memakai **2D SVG/Canvas** atau **3D Three.js (`@remotion/three`)**.
 2. Refactor seluruh karakter balok/kotak menjadi **1 komponen rig universal (`CharacterRig.tsx`)** dan **1 file profil karakter (`characterPresets.ts`)** sesuai spesifikasi di bawah ini.
-3. **PRIORITAS SUDUT KAMERA:** Tampilkan karakter **sesering mungkin menghadap depan (`front` atau `front_three_quarter`)** ke arah penonton. Hindari pose menyamping penuh 90° (`side_left` / `side_right`).
+3. Arah tubuh mengikuti tujuan gerak atau lawan interaksi. Kamera menentukan apa yang terlihat. Profil penuh, wajah, bahu dan punggung semuanya sah sesuai cerita. Hindari mengunci semua pemain ke satu sudut.
 4. JANGAN mengubah audio narasi, timing, subtitle, badge utama, maupun slide editorial (04/07–07/07) yang sudah rapi.
 5. Ganti SEMUA karakter manusia di setiap adegan (tokoh utama, tokoh perempuan, penyodor mangkuk, hingga prajurit) agar memakai `CharacterRig.tsx`—tidak boleh ada karakter kotak lama yang tersisa.
 
 ---
 
-## 1. Aturan Arah Hadap & Komposisi Kamera (Wajib Hadap Depan)
+## 1. Arah tubuh dan kamera
 
-- **Default wajib `facing: 'front'` (0° menghadap kamera) atau `'front_three_quarter'` (±15°–25° serong ke kamera):**
-  - Minimal **80–90% durasi adegan karakter** harus menghadap ke penonton agar ekspresi wajah, jenggot/khimar, baju zirah, dan wibawa tokoh terbaca jelas.
-  - DILARANG menggunakan profil samping penuh (`side_left` / `side_right` 90°) sebagai pose standar berjalan, berdiri, atau berbicara.
-- **Adegan Interaksi 2 Tokoh (misal menyodorkan mangkuk susu di Scene 03/07):**
-  - Jangan dibuat saling berhadapan 90° menyamping.
-  - Gunakan komposisi **Open Two-Shot (`front_three_quarter`)**: tokoh utama (`ammar_elderly`) tetap menghadap **front / serong ±15° ke kamera**, sementara tokoh pendamping (`companion_bowl`) berada sedikit di samping-depan (serong ±30° atau *over-the-shoulder* tepi layar) sehingga wajah Ammar tetap tampak penuh ke penonton saat tersenyum menerima mangkuk.
-- **Adegan Berjalan & Maju Perang:**
-  - Arahkan karakter berjalan **maju ke arah kamera** (`front` dengan efek mendekat perlahan) atau **diagonal menuju depan-kiri/depan-kanan** (`front_three_quarter`), bukan berjalan mendatar dari kiri ke kanan layar seperti game 2D lama.
+Arah tubuh mengikuti tujuan gerak atau lawan interaksi. Kamera menentukan apa yang terlihat. Profil penuh, wajah, bahu dan punggung semuanya sah sesuai cerita. Hindari mengunci semua pemain ke satu sudut.
 
----
+- Part 7 memakai headingDeg dalam derajat dunia (+90 ke kanan dan −90 ke kiri). Berikan satu camera berisi azimuth dan elevation untuk semua rig pada shot. Sudut relatif = headingDeg − camera.azimuth. Nilai facing hanya untuk kompatibilitas.
+- Tetapkan arah tubuh saat kamera berganti. Atur posisi layar dan kedalaman sesuai perspektif setiap shot. Pertahankan kiri dan kanan antar-cut. Jangan mengandalkan zoom untuk mengubah sudut.
+- Scene 01 ikuti perjalanan lalu potong ke serong rendah. Scene 02 mendekat ke tangan. Scene 03 gunakan dua tokoh, detail penyerahan lalu sisi bahu pemberi. Scene 06 mulai dari sudut tinggi kemudian mendekat ke benturan.
+- Periksa perpindahan mangkuk pada frame lokal 125 dan 126. Hanya satu mangkuk terlihat, kedua pasang tangan bertemu dan kaki berhenti saat serah terima.
 
 ## 2. Perbanyak Titik & Haluskan Bentuk (Anti Kotak / Anti Kaku)
 
@@ -37,7 +33,7 @@ Instruksi untuk Agent:
 
 ### Jika proyek memakai 3D Three.js (`@remotion/three`):
 - Wajib matikan shading kotak: set **`flatShading: false`** pada seluruh material tubuh, pakaian, dan kain.
-- Posisikan kamera default di depan karakter (`+Z` menghadap wajah) dengan rotasi tubuh `rotation.y` antara `-0.35 rad` sampai `+0.35 rad` (±20°).
+- Tentukan posisi kamera dari tujuan shot dan sumbu interaksi.
 - Naikkan jumlah segmen geometri agar siluet organik:
   - Lengan & kaki: gunakan **`CapsuleGeometry(radius, length, 8, 24)`** atau silinder meruncing dengan `radialSegments: 24`.
   - Titik sendi (bahu, siku, lutut, tumit): pasang **`SphereGeometry(r, 16, 16)`** pada tiap pivot.
