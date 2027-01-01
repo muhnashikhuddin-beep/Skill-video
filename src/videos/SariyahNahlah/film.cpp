@@ -419,43 +419,82 @@ struct Frame{
  }
  void land(int place,V focus={}){
  casting=false;
- // displaced & sculpted mountain walls and foothills
- const int MA=140,MR=5;
+ // Broken ridgelines with spurs extending into the valley.
+ bool makkah=place==4,madinah=place==1;
  for(int layer=0;layer<3;layer++){
- F dist=46-layer*12;
- F m=(layer==0?1.43:layer==1?1:.53);
- auto hfn=[&](F angle){
-  F s=2.6f+1.8f*cosf(5*angle+place)+1.15f*sinf(9*angle+place*1.7f)+.75f*cosf(15*angle-place*.9f);
-  F disp=fbm2(cosf(angle)*3.5f+layer*4.1f,sinf(angle)*3.5f+place*2.3f)*1.9f;
-  return max(.8f,s+disp)*m;
- };
- auto pt=[&](int i,int j){
-  F angle=i*(2*PI/MA);F top=hfn(angle);F fj=F(j)/MR;
-  F r=dist-6.3f*(1.f-fj)*(1.f-fj)-fbm2(angle*6.f,fj*4.f+layer)*.75f*sinf(fj*PI);
-  F y=-.25f+(top+.25f)*powf(fj,.82f);
-  return dir(angle)*r+Y*y;
- };
- auto nrm=[&](int i,int j){
-  V p0=pt(i,j),px=pt(i+1,j)-pt(i-1,j),py=pt(i,min(MR,j+1))-pt(i,max(0,j-1));
-  V n=unit(cross(py,px));if(dot(n,eye-p0)<0)n=n*-1;return n;
- };
- int ink=(int[]){0x946779,0xa35d45,0xb96940}[layer];
- for(int i=0;i<MA;i++)for(int j=0;j<MR;j++){
-  quadN(pt(i,j),pt(i+1,j),pt(i+1,j+1),pt(i,j+1),nrm(i,j),nrm(i+1,j),nrm(i+1,j+1),nrm(i,j+1),ink,1.f);
- }}
- if(place==1||place==4){
+  const int N=288,H=12;
+  V ridge[N+1][H+1];
+  for(int i=0;i<=N;i++){
+   F g=(i%N)*2*PI/N;
+   F x=cosf(g),z=sinf(g),seed=layer*7+place;
+   F summit=fbm2(5*x+seed,5*z+4)+.3f*fbm2(18*x+seed,18*z);
+   F top=(2+6.6f*powf(summit,1.5f))*(1.24f-layer*.24f)*(makkah?1.44f:madinah?.63f:1);
+   for(int j=0;j<=H;j++){
+    F u=j/F(H),rib=fbm2(x*15+seed+u,z*15+u*3);
+    F d=42-layer*10-(1-u)*(4+8*rib)-2*sm(u)*rib;
+    ridge[i][j]=dir(g)*d+Y*(u*top+1.6f*(rib-.55f)*sinf(u*PI)-.34f);
+   }
+  }
+  for(int i=0;i<N;i++)for(int j=0;j<H;j++){
+   V a=ridge[i][j],b=ridge[i+1][j],c=ridge[i+1][j+1],d=ridge[i][j+1];
+   int stone=(int[]){0x856478,0x985c4b,0x834b3a}[layer];
+   F tone=.8f+.22f*j/H+.075f*randf(i/3);
+   face(a,b,c,stone,tone);face(a,c,d,stone,tone+.035f);
+  }
+ }
  casting=true;
- for(int k:{-1,1})for(int j=0;j<6;j++){
- V p{4.5f*k,0,j*4.f-11};if(dot(p-eye,fw)>2)house(p,3.56,j+(k+1)*2+place);}
- for(int k:{-1,1})for(int j:{-8,-2,6}){V p{2.52f*k,0,F(j+k)};if(dot(p-eye,fw)>1.7)palm(p,.96+randf(j)*.44);}
- for(int j=-2;j<=2;j++)house({j*3.9f,0,-15},3.5,j+4);
+ if(madinah){
+  // Low courtyard compounds and groves with staggered lanes.
+  for(int k:{-1,1})for(int j=0;j<5;j++){
+   F z=-12+j*5.7f+k*.82f;
+   V p{(4.65f+.65f*randf(j))*k,0,z};
+   house(p,3.35f,j+2*k+3);
+   box(p+V{-.96f*k,.49f,2.22f},{1.98f,.98f,2.36f},0xb97c4c);
+   for(int m=0;m<(j%2==0?2:1);m++)palm(p+V{(-1.89f+2.39f*m)*k,0,1.94f+.78f*randf(j*3+k)},.94f+.55f*randf(j*3+m+k));
+   for(int m=0;m<9;m++)shrub(p+V{-2.17f*k,0,m*.54f-1.52f},1.37f,m+5*j);
+  }
+  for(int i=-5;i<=5;i++)palm({i*1.87f+randf(i)*1.1f,0,-14+3*randf(i)},.7f+.54f*randf(i+23));
+ }else if(makkah){
+  // Denser hillside quarter, stone foundations, shade awnings.
+  for(int k:{-1,1})for(int j=0;j<8;j++){
+   F z=-13+3.54f*j+.26f*k;
+   V p{(4.02f+.34f*randf(j))*k,0,z};
+   house(p,3.5f,j+2*k+4);
+   V wall=p-X*(1.77f*k);
+   box(wall+Y*.84f,{.09,1.68,.9},0x553528);
+   for(int l:{-1,1})box(wall+Z*(l*1.15f)+Y*1.47f,{.1,.55,.45},0x513731);
+   if((j+2*k+5)%3==1)continue;
+   box(p+Y*.27f,{3.58f,.54f,3.58f},0x81563f);
+   if(j%3!=1)house(p+Y*(2.46f+1.4f*randf(3*((j+2*k+4)%4))),3.14f,j+1);
+   V a=p-X*(1.78f*k)+Y*2.29f,b=a-X*(1.04f*k)-Y*.43f;
+   for(int n=0;n<9;n++){
+    V q=Z*(n*.32f-1.44f);
+    quad(a+q,b+q,b+q+Z*.32f,a+q+Z*.32f,n%2?(j%2?0x753e30:0x966048):0xdeac72);
+   }
+   for(int l:{-1,1})tube(b+Z*(1.43f*l),b+Z*(1.43f*l)-Y*1.87f,.034,.04,0x553024,9);
+   house(p+X*(3.6f*k)+Y*2.3f,3.62f,j+3);
+   box(p+X*(3.6f*k)+Y*1.18f,{3.7f,2.38f,3.7f},0x765141);
+  }
+  for(int j=-2;j<=2;j++)house({j*3.54f,0,-15},3.5f,j+3);
  }else{
- for(int k:{-1,1})for(int j=0;j<18;j++){
- F z=j*1.95-17;F b=randf(j*7+k+place*42);
- V p{F(k*(4.8+2.4*b+(place==3?1:0))),0,z};
- if(dot(p-eye,fw)<1.7)continue;
- F height=place==2?.26+b*1.12:.58+3.45*b;
- for(int a=0;a<3;a++)tube(p+Y*(a*height*.31),p+Y*((a+1)*height*.31),2.25-a*.39,1.98-a*.42,(int[]){0xb56641,0x995137,0xc97846}[a],24,0,0,MAT_BUMP_ROCK);
+ casting=false;
+ for(int k:{-1,1})for(int j=0;j<22;j++){
+  F z=j*1.6f-17,b=randf(j*7+k+place*42);
+  V p{F(k*(5.32+2*b+(place==3?1:0))),0,z};
+  F h=place==2?.25f+b:.84f+2.56f*b;
+  for(int l=0;l<3;l++){
+   V o=p+X*(k*l*.86f)+Z*(.43f*l);
+   auto edge=[&](int i,int r){
+    F a=2*PI*(i%13)/13,v=r*.25f;
+    return o+dir(a)*((2.36f-1.49f*v)*(.74f+.43f*randf(i%13+19*j+21*l)))+
+       Y*(h*v*(.47f+.31f*l+.18f*randf(i%13+37*j))-.13f)+X*(k*v*.78f);
+   };
+   for(int i=0;i<13;i++)for(int r=0;r<4;r++){
+    int hue=(int[]){0x854430,0xb36542,0xa25737,0xc3764b}[r];
+    quad(edge(i,r),edge(i+1,r),edge(i+1,r+1),edge(i,r+1),hue);
+    if(r==3)face(edge(i,4),edge(i+1,4),o+Y*(h*(.65f+.32f*l))+X*(k*.78f),hue);
+   }
+  }
  }
  casting=true;
  if(place==2){tent({-4,0,-4},.4,0x82432c);tent({3,0,-6},-.38,0x553838);palm({-2.4,0,-5},1.14);}
@@ -466,7 +505,7 @@ struct Frame{
  V p{(randf(i*73)-.5f)*12,0,(randf(i*37+1)-.5f)*30};if(dot(p-eye,fw)<.25)continue;
  F s=.009+.088*randf(i+17);if(fabs(p.x)<1.65)s*=.24;
  ao(p,s*1.6,s,60);drawMesh(rockMeshes[i%3],p,i*1.1f,s);
- if(i%7==0&&fabs(p.x)>1.42)shrub(p,.67+randf(i)*.65,i);
+ if(!makkah&&i%7==0&&fabs(p.x)>1.42)shrub(p,.67+randf(i)*.65,i);
  }
  casting=true;
  }
@@ -500,6 +539,7 @@ struct Frame{
  V hip=p+Y*(size*(.874+breath-(walk?.034*(.5+.5*cosf(2*step-.53f)):0)))+r*sway;
  V torso=unit(Y+f*lean-r*(sway*.64f));
  auto A=[&](F x,F y,F z){return hip+(r*(x+z*twist*sm(y*2))+torso*y+f*(z-x*twist*sm(y*2)))*size;};
+ V joints[2],ankles[2];
  for(int k:{-1,1}){
  F a=fmodf(phase+(k==1?0:1)+100,2),s=max(0.f,a-1.f);
  // World-space stance, then Hermite swing with matching velocities at both ends.
@@ -509,12 +549,13 @@ struct Frame{
  V foot=p+r*(k*.115)+f*travel+Y*(.079+lift);
  V H=hip+r*(k*.105),axis=unit(foot-H);
  V knee=mix(H,foot,.5)+unit(f-axis*dot(f,axis))*sqrtf(max(.001f,.427f*.427f*size*size-dot(H-foot,H-foot)*.25f));
+ joints[k>0]=knee;ankles[k>0]=foot;
  ball(knee,.09,.092,.09,cloth,yaw);tube(H,knee,.106,.091,cloth);tube(knee,foot,.081,.05,0x94613c);
  tube(knee,mix(knee,foot,.72),.088,.061,cloth);
  tube(mix(knee,foot,.57),mix(knee,foot,.68),.081,.07,sash);
  ball(foot+f*.046-Y*.052,.071,.027,.157,0x43291e,yaw,0,.08f);
  ball(foot+f*.049-Y*.021,.062,.035,.125,skin,yaw);
- tube(foot+f*.064-Y*.008,foot+f*.112-Y*.008,.042,.04,0x643820,max(14,lod/2));
+ tube(foot+f*.064-Y*.024,foot+f*.112-Y*.024,.042,.04,0x643820,max(14,lod/2));
  ao({foot.x,0,foot.z},.16,.127,int(130-102*sm(lift/.105f)));
  if(walk && a<.92f){
   // Contact point remains stationary as the puff expands behind the heel.
@@ -535,46 +576,147 @@ struct Frame{
  }
  }
  int cmat=dist<7.5f?MAT_BUMP_CLOTH:MAT_STD;
- // Skin overlapping robe rings to pelvis and alternating thighs.
- auto hem=[&](F u){
-  F wave=walk?cosf(step-.4f*u):0;
-  return A(.018f*u*sinf(3*t+id-u),.095f-.483f*u,.03f*u+.038f*u*wave*wave);
- };
- auto width=[](F u){return .172f+.124f*u;};
- for(int j=0;j<6;j++){
-  F u=j/6.f,v=(j+1)/6.f;
-  tube(hem(u),hem(v),width(u),width(v),cloth,32,.025f,0,cmat);
+ // A continuous garment follows the envelope of both knees and shins.
+ const int sides=48;
+ V rings[16][sides];
+ for(int j=0;j<=15;j++){
+  F u=j/15.f, y=hip.y+(.095f-.69f*u)*size;
+  F front=.175f,back=.174f;
+  for(int k=0;k<2;k++){
+   V a=joints[k],b=ankles[k];
+   V c=y>a.y?mix(a,hip,sat((y-a.y)/(hip.y-a.y))):mix(a,b,sat((a.y-y)/(a.y-b.y)));
+   F z=dot(c-hip,f);front=max(front,z+.16f);back=max(back,.15f-z);
+  }
+  for(int i=0;i<sides;i++){
+   F g=i*2*PI/sides,x=sinf(g),z=cosf(g);
+   F fold=1+(.014f+.024f*u)*sinf(10*g+.54f*sinf(4*g+id)+u*.65f*sinf(t*3+id));
+   F v=sm(u*1.62f);
+   F depth=.18f*(1-v)+v*((z>0?front:back)+.04f*u);
+   rings[j][i]=hip+r*((.175f+.11f*sm(u*1.5f)+.019f*u)*x*fold)+
+    f*(depth*z*fold)+Y*(y-hip.y+u*u*(.011f*cosf(5*g+t*3)+.027f*abs(cosf(step))*z*z));
+  }
+ }
+ auto normal=[&](int i,int j){return unit(cross(rings[j][(i+1)%sides]-rings[j][(i+sides-1)%sides],rings[max(0,j-1)][i]-rings[min(15,j+1)][i]));};
+ for(int j=0;j<15;j++)for(int i=0;i<sides;i++){
+  int k=(i+1)%sides;
+  quadN(rings[j][i],rings[j][k],rings[j+1][k],rings[j+1][i],normal(i,j),normal(k,j),normal(k,j+1),normal(i,j+1),cloth,j==14?.84f:1.f);
  }
  tube(A(0,.056,0),A(0,.45,0),.18,.238,cloth,max(26,lod),.028f,0,cmat);
  tube(A(0,.446,0),A(0,.567,0),.238,.09,cloth,max(26,lod),0,0,cmat);
  tube(A(0,.05,0),A(0,.124,0),.197,.196,0x694028,max(26,lod),0,.08f);
  box(A(0,.092,.199),{.092,.061,.021},0xda9d49,yaw);
- auto capePt=[&](int i){return i==0?A(-.196,.47,-.071):A(-.193-.055*sin(i*.16f)+.004*i*sinf(3.8*t+id-i*.24)+(walk?.003*i*sinf(step-i*.12):0),.47-i*.052f,-.106-i*(walk?.031f:.018f)+.004*i*sinf(3*t-i*.37f+id));};
+ // Anchor the cloth in the collar, then route over the shoulder.
+ auto capePt=[&](int i){
+  F u=i/16.f;
+  return A(-.109f-.055f*sm(u*4)+.038f*u*sinf(t*3-u*4+id),.553f-.96f*u,
+   -.119f-.153f*sm(u*5)-u*(walk?.29f:.112f)+.043f*u*sinf(t*4-u*5+id));
+ };
  V cape=capePt(0),cn0=unit(cross(r,capePt(1)-cape));if(dot(cn0,eye-cape)<0)cn0=cn0*-1;
  for(int i=1;i<=16;i++){
  V v=capePt(i),vnext=capePt(i+1);
  V cn1=unit(cross(r,vnext-cape));if(dot(cn1,eye-v)<0)cn1=cn1*-1;
- quadN(cape-r*.067,cape+r*.067,v+r*.067,v-r*.067,cn0,cn0,cn1,cn1,sash);cape=v;cn0=cn1;}
- tube(A(-.16,.49,.16),A(.126,.27,.158),.065,.061,sash,max(16,lod));
- tube(A(.126,.27,.158),A(.174,.129,.048),.062,.054,sash,max(16,lod));
+ auto edge=[&](int n){return r*.067f+f*(.042f*sinf(n*.21f));};
+ quadN(cape-edge(i-1),cape+edge(i-1),v+edge(i),v-edge(i),cn0,cn0,cn1,cn1,sash);
+ tube(cape-edge(i-1),v-edge(i),.005,.005,sash,6);
+ tube(cape+edge(i-1),v+edge(i),.005,.005,sash,6);cape=v;cn0=cn1;}
+ // Follow the chest surface from shoulder to belt.
+ auto sashPt=[&](F u,F v){
+  F y=.527f-.423f*u+.033f*v;
+  F a=-.87f+1.81f*u+.25f*v;
+  F radius=.204f+.057f*sm(y*2.4f)-.028f*sm((y-.45f)*10)+.006f*cosf(v*4);
+  return A(radius*sinf(a),y,radius*cosf(a));
+ };
+ for(int i=0;i<26;i++)for(int j=0;j<8;j++){
+  F u=i/26.f,U=(i+1)/26.f,v=j*.25f-1,Vv=v+.25f;
+  quad(sashPt(u,v),sashPt(U,v),sashPt(U,Vv),sashPt(u,Vv),sash,j==0||j==7?1.22f:1);
+ }
+ // Carry the band over the shoulder and join its full width to the tail.
+ auto shoulderBand=[&](F u,F v){
+  V start=sashPt(0,v),end=capePt(0)+r*(.067f*v);
+  V crown=A(-.167f+.072f*v,.623f-.026f*v,.014f);
+  return mix(mix(start,crown,u),mix(crown,end,u),u);
+ };
+ for(int i=0;i<16;i++)for(int j=0;j<8;j++){
+  F u=i/16.f,U=(i+1)/16.f,v=j*.25f-1,Vv=v+.25f;
+  quad(shoulderBand(u,v),shoulderBand(U,v),shoulderBand(U,Vv),shoulderBand(u,Vv),sash);
+ }
  tube(A(0,.5,0),A(0,.573,0),.191,.147,sash,max(22,lod));
  F headYaw=yaw-.36f*twist+.12*sin(t*1.63+id)+(act==LOOK?.32*sin(q*2.6):0);
  V hf=dir(headYaw),hr=dir(headYaw+PI/2);F nod=read?.35:act==SAD?.46:act==PRAY?-.19:act==SAY?.09*sin(q*5):.033*sin(t*2);
  V hc=A(0,.704,.023)+f*(nod*.095);
  auto B=[&](F x,F y,F z){return hc+hr*x+Y*(y*cosf(nod)-z*sinf(nod))+hf*(z*cosf(nod)+y*sinf(nod));};
  ball(hc,.153,.2,.163,skin,headYaw,max(26,lod));
- ball(B(0,-.102,.037),.146,.126,.15,hair,headYaw,max(22,lod));
- ball(B(0,-.152,.085),.104,.101,.102,hair,headYaw,max(18,lod));
+ // Facial hair follows the jaw. Vary tip, density, hue and grey streaks per actor.
+ hair=(int[]){0x36201c,0x512e21,0x24191a,0x55453b,0x322426,0x633f2c,0x332623,0x45332c,0x2a2021}[id%9];
+ F beard=(F[]){.189,.125,.215,.137,.179,.11,.194,.151,.118}[id%9];
+ F taper=(F[]){.39,.17,.68,.32,.28,.54}[id%6];
+ auto jaw=[&](F a,F v,F bump=0.f){
+  F x=sinf(a),z=cosf(a),edge=powf(abs(x),1.6f);
+  F base=-.069f+.059f*edge+.008f*cosf(a*9);
+  F y=base-v*beard*(1-.41f*edge)+.005f*v*sinf(a*13);
+  F w=1-taper*v*v-.22f*sm((v-.79f)*5)+.014f*sinf(20*a-3*v);
+  return B(x*(.144f*w+bump),y,.026f+.075f*v+z*((.147f-.036f*v)*w+bump));
+ };
+ ball(B(0,-.113,.048),.137,.098,.121,hair,headYaw,24);
+ int count=dist<4?128:52;
+ for(int i=0;i<count;i++){
+  F a=-1.79f+3.58f*i/count,b=-1.79f+3.58f*(i+1)/count;
+  F tone=.79f+.36f*randf(811*id+i);
+  if((id==3||id==7)&&randf(i+61)>.68f)tone=1.95f;
+  for(int l=0;l<6;l++){
+   F u=l/6.f,v=(l+1)/6.f;
+   quad(jaw(a,u),jaw(b,u),jaw(b,v),jaw(a,v),hair,tone);
+  }
+  if(dist<6){
+   F off=randf(i*21+id)*.004f;
+   V prev=jaw(a,.05f,off);
+   for(int l=1;l<=5;l++){
+    F v=l*.2f;V tip=jaw(a+.017f*sinf(8*v+i),v,off)-Y*(.016f*v*v*randf(i));
+    V side=hr*(.0025f*cosf(a))-hf*(.0025f*sinf(a));
+    face(prev-side,prev+side,tip,hair,tone*1.25f);prev=tip;
+   }
+  }
+ }
  for(int k:{-1,1}){
- ball(B(.15*k,-.012,0),.028,.044,.028,skin,headYaw,14);
- ball(B(.062*k,.014,.149),.017,.016-.013*powf(max(0.f,cosf(t*2.7+id)),110),.012,0x291a1a,headYaw,14,.35f);
- tube(B(.03*k,.047,.156),B(.094*k,.053,.124),.009,.008,hair,10);}
+  ball(B(.15*k,-.012,0),.028,.044,.028,skin,headYaw,14);
+  F blink=1-.975f*powf(max(0.f,cosf(t*1.87f+id)),155);
+  // Almond shaped lids with separate sclera, iris, pupil and corneal highlight.
+  auto lid=[&](F u,F v){
+   F x=k*(.061f+.031f*u),y=.014f+.002f*u+blink*v*(1-u*u);
+   return B(x,y,.164f*sqrtf(1-x*x/.02341f)+.009f*(1-u*u));
+  };
+  for(int i=0;i<16;i++){
+   F u=i/8.f-1,v=u+.125f;
+   quad(lid(u,-.013),lid(v,-.013),lid(v,.017),lid(u,.017),0xffeed5);
+   tube(lid(u,.017),lid(v,.017),.0024,.0024,0x382020,6);
+  }
+  V center=lid(.025,.001)+hf*.001f;
+  if(blink>.18f){
+   ball(center,.014,.015*blink,.004,0x44251a,headYaw,16);
+   ball(center+hf*.002f,.010,.011*blink,.004,0x905527,headYaw,12);
+   ball(center+hf*.005f,.007,.009*blink,.003,0x1c1011,headYaw,12);
+   ball(center+hf*.008f-hr*.004f+Y*(.005f*blink),.0036,.0036*blink,.002,0xfff6d9,headYaw,10);
+  }
+  tube(B(.027*k,.045,.16),B(.068*k,.055,.148),.007,.009,hair,10);
+  tube(B(.068*k,.055,.148),B(.102*k,.043,.119),.009,.003,hair,10);
+  tube(B(.002*k,-.047,.173),B(.066*k,-.072,.165),.012,.008,hair,12);
+ }
  ball(B(0,-.017,.162),.028,.039,.031,skin,headYaw,14);
  if(id!=3){
- ball(B(0,.143,0),.206,.133,.205,turban,headYaw,max(28,lod),0,cmat);
- for(int i=0;i<3;i++){
- V m=B(0,.094+i*.038,0),v=unit(Y+hr*(i==1?.17:-.12));
- tube(m-v*.025,m+v*.026,.204-i*.004,.21-i*.005,i==1?sash:turban,max(28,lod),0,0,cmat);}
+  // Closed crown and overlapping fabric rolls in head coordinates.
+  ball(B(0,.147,0),.183,.133,.183,turban,headYaw,40);
+  for(int j=0;j<5;j++){
+   auto point=[&](F g,F a){
+    F height=.108f+.031f*j+.017f*sinf(g+.22f*j+id*.2f);
+    F radius=.193f-.003f*j-.003f*j*j+.024f*cosf(a);
+    return B(radius*sinf(g),height+.031f*sinf(a),radius*cosf(g));
+   };
+   for(int i=0;i<52;i++)for(int h=0;h<10;h++){
+    F g=i*2*PI/52,G=(i+1)*2*PI/52,a=h*2*PI/10,b=(h+1)*2*PI/10;
+    auto n=[&](F z,F v){return unit(point(z,v)-point(z,v+PI));};
+    quadN(point(g,a),point(G,a),point(G,b),point(g,b),n(g,a),n(G,a),n(G,b),n(g,b),j==1?sash:turban,.93f+.07f*cosf(a));
+   }
+  }
  }else ball(B(0,.082,0),.151,.134,.155,skin,headYaw,max(26,lod));
  V page=A(0,read?.367:.24,.42);
  if(read||act==CARRY)letter(page,r,f,read?amt:0);
@@ -650,6 +792,25 @@ struct Frame{
  man(0,{},angle,act);}
  void goods(V p,F a){drawMesh(crateMesh,p,a,1.f);}
  F centerTime=0;
+ // Silent visual review. Paired views share the same camera and sun.
+ void review(){
+  t=centerTime;q=t;u=0;
+  int shot=int(t/2);F v=sm((t-2*shot)*.5f);
+  if(shot<2){
+   int id=shot==0?0:1;
+   cam({0,id==0?1.64f:1.56f,0},-.45f+.92f*v,.046f,1.01f,1.23f);
+   atmosphere(.29f,.75f);land(3);man(id,{},0,REST);
+  }else if(shot==2){
+   V p=Z*(.93f*(t-5));
+   cam(p+Y*.9f,1.92f-1.43f*v,.06f,1.92f,1.19f);
+   atmosphere(.45f,.62f);land(0);man(2,p,0,WALK,p.z/.476f);
+  }else{
+   cam({0,1.95f,-4},.13f-.16f*v,.19f-.06f*v,10-2*v,1.05f);
+   atmosphere(.32f,.87f);land(shot==3?4:1);
+   for(int i=-1;i<2;i++)man(i+2,{i*.68f,0,-4.f+(t-shot*2)*.94f+.55f*i},0,WALK,(t-shot*2)*.94f/.476f+.47f*i);
+  }
+  finish();
+ }
  void shoot(){
  static constexpr F cuts[]={0,4.25,8.28,11.22,16.9,22.08,27.89,31.88,37.88,39.48,43.37,46.4,48.96,52.1,56.58,59.49,61.62,64.49,67.9,71.76,75.4,79.74,81.94,84.75,87.56,89.48,94.02,97.98,100.66,102.62,104.62,108.1,111.38,112.95,116.49,119,122.44,127.49,129.04,132.56,136.35,139.15,142.5,145.48,157.5};
  int s=upper_bound(begin(cuts),end(cuts),centerTime)-cuts-1;
@@ -717,10 +878,10 @@ int main(int argc,char**argv){
  vector<Pixel> first(w*h);
  for(int i=start;i<end;i+=jump){
   r.centerTime=i/fps;
-  r.t=r.centerTime-(blur?.125f/fps:0);r.shoot();
+  r.t=r.centerTime-(blur?.125f/fps:0);if(argc>7 && string(argv[7])=="review")r.review();else r.shoot();
   if(blur){
    first.swap(r.out);
-   r.t=r.centerTime+.125f/fps;r.shoot();
+   r.t=r.centerTime+.125f/fps;if(argc>7 && string(argv[7])=="review")r.review();else r.shoot();
    for(int j=0;j<w*h;j++){
     auto &a=r.out[j],b=first[j];
     a.r=(a.r+b.r+1)/2;a.g=(a.g+b.g+1)/2;a.b=(a.b+b.b+1)/2;

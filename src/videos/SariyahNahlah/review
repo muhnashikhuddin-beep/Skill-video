@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+# Five paired detail views, independent of the narrated episode.
+set -euo pipefail
+cd "$(dirname "$0")"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+export work
+g++ -O3 -march=native -ffast-math -std=gnu++17 -Wno-narrowing film.cpp -o "$work/film"
+seq 0 29 | xargs -P "${JOBS:-$(nproc)}" -n 1 bash -ec '
+ set -o pipefail
+ a=$((10*$0))
+ "$work/film" 1080 "$a" "$((a+10))" 1 30 0 review |
+ ffmpeg -v error -f rawvideo -pix_fmt rgb24 -s 1080x1920 -r 30 -i - -filter_threads 1 -an -c:v libx264 -threads 1 -crf 12 -preset ultrafast -pix_fmt yuv420p -y "$work/$(printf "%02d" "$0").mp4"
+ echo "Part $0" >&2'
+printf 'file %s\n' "$work"/??.mp4 > "$work/list"
+cat > "$work/labels.ass" <<'END'
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Caption,Inter,66,&H0099DFFF,&H0099DFFF,&H0011212C,&H77071318,-1,0,0,0,100,100,0,0,1,2,2,2,22,22,214,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.00,0:00:02.00,Caption,,0,0,0,,Sorban dan mata
+Dialogue: 0,0:00:02.00,0:00:04.00,Caption,,0,0,0,,Bentuk dan tekstur jenggot
+Dialogue: 0,0:00:04.00,0:00:06.00,Caption,,0,0,0,,Gerak jubah saat berjalan
+Dialogue: 0,0:00:06.00,0:00:08.00,Caption,,0,0,0,,Makkah
+Dialogue: 0,0:00:08.00,0:00:10.00,Caption,,0,0,0,,Madinah
+END
+out=${1:-Sariyah-Nakhlah-Detail.mp4}
+ffmpeg -v error -f concat -safe 0 -i "$work/list" -vf "setpts=N/(30*TB),ass=$work/labels.ass" -r 30 -an -c:v libx264 -preset veryfast -crf 16 -pix_fmt yuv420p -movflags +faststart -y "$out"
+test "$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 "$out")" = 300

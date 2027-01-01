@@ -27,3 +27,9 @@ Dari direktori ini, jalankan `bash preview`. Untuk memilih berkas audio atau vid
 Pratinjau menghasilkan 600 frame pada 60 fps. Setiap frame memakai SSAA 2×2 dan dua sampel waktu pada ±1/8 frame (shutter 180°). Kedua sampel dibatasi pada adegan yang sama. Perintah `render` dan `finish` tetap memakai 30 fps tanpa blur temporal. Argumen opsional setelah fps pada program `film` mengaktifkan blur jika bernilai 1.
 
 Gerak rombongan memakai panjang langkah per tokoh. Selama telapak menapak, perpindahan telapak mengimbangi perpindahan tubuh. Saat kaki terangkat, kurva kubik menyambung kecepatan saat lepas dan mendarat. Panggul, bahu, kepala, jubah, dan selendang mengikuti fase yang berbeda. Debu muncul dari posisi tumit saat menapak. Uji batas pergantian kamera pada frame 254/255 dan 496/497 di pratinjau.
+
+## Uji detail 30 fps
+
+Jalankan `bash review` untuk menghasilkan `Sariyah-Nakhlah-Detail.mp4` tanpa narasi. Lima pengambilan gambar masing-masing dua detik memperlihatkan wajah dua tokoh, langkah dari samping, lalu Makkah dan Madinah dengan kamera dan matahari yang sama. Tata kota adalah interpretasi artistik. Mode ini hanya untuk pemeriksaan model. Urutan film dan narasi asli tetap di `bash render` dan `bash finish`.
+
+Dalam `film.cpp`, lokasi 1 adalah Madinah dan lokasi 4 adalah Makkah. Pada mode cerita, periksa juga adegan 3, 5, 15, 36, dan 40 saat memperbarui model.
