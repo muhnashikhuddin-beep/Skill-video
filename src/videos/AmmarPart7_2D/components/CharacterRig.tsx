@@ -198,6 +198,7 @@ function renderCharacterRig(
   fps: number,
   opts: {
     headroom?: number;
+    cast?: CanvasRenderingContext2D;
     preset: CharacterConfig;
     mode: CharacterRigMode;
     walkPhase?: number;
@@ -773,11 +774,11 @@ function renderCharacterRig(
   };
   const legLG = legAt(1), legRG = legAt(-1);
   const pShadow = project([0, 0, 0]);
-  drawGroundShadow(pShadow[0], pShadow[1], charScale * 0.48, charScale * (0.09 + abs(sinP) * 0.23), 0.4);
+  drawGroundShadow(pShadow[0], pShadow[1], charScale * 0.48, charScale * (0.09 + abs(sinP) * 0.23), 0.27);
   for (const leg of [legLG, legRG]) {
     for (let i = 0; i <= 8; i++) {
       const q = project([leg.ankle.o[0], 0, leg.ankle.o[2] - 0.08 + i * 0.032]);
-      drawGroundShadow(q[0], q[1], charScale * 0.105, charScale * (0.036 + abs(sinP) * 0.075), 0.86 * exp(-leg.lift * 19));
+      drawGroundShadow(q[0], q[1], charScale * 0.105, charScale * (0.036 + abs(sinP) * 0.075), 0.78 * exp(-leg.lift * 23));
     }
   }
 
@@ -1481,7 +1482,46 @@ function renderCharacterRig(
     smoothEllipsoid(wrist.o, 0.040, 0.040, 0.038, skinCol, m3Identity(), 16, 8);
 
     const handCenter = add(hand.o, [isSpearHand ? tremorShift : 0, 0, 0]);
-    smoothEllipsoid(handCenter, 0.041, 0.046, 0.037, skinCol, hand.m, 18, 9);
+    // Palm and finger pads use separate volumes so the gaps survive close shots.
+    const bowlPose = (isReceive && (poseRole !== "companion_offer" || frame < 169)) ||
+      (isWalk && propOverride === "bowl");
+    const armed = isSpearHand && showProp && ["sword", "spear"].includes(propOverride ?? preset.defaultProp ?? "spear");
+    if (bowlPose) {
+      smoothEllipsoid(handCenter, 0.039, 0.043, 0.057, skinCol, m3Identity(), 20, 10);
+      for (let i=0; i<4; i++) {
+        const y = 0.041 - i * 0.025;
+        const span = [0.087,0.096,0.088,0.07][i];
+        const side = sideSign * (0.039 - 0.006*i);
+        const a = add(handCenter,[side*0.60,y*0.76,-0.008]);
+        const b = add(handCenter,[side,y,span*0.48]);
+        const c = add(handCenter,[side*0.76,y+0.003,span*0.84]);
+        const d = add(handCenter,[side*0.35,y+0.009,span]);
+        smoothCapsule(a,b,0.014,0.012,skinWarm,12);
+        smoothCapsule(b,c,0.012,0.0105,skinCol,12);
+        smoothCapsule(c,d,0.0105,0.0095,skinCol,12);
+        smoothEllipsoid(d,0.009,0.01,0.01,skinCol,m3Identity(),10,6);
+      }
+      const thumb = add(handCenter,[sideSign*0.035,0.065,0.005]);
+      smoothCapsule(handCenter,thumb,0.023,0.016,skinCol,14);
+      smoothCapsule(thumb,add(thumb,[-sideSign*0.026,0.009,0.034]),0.016,0.013,skinWarm,14);
+    } else if (!armed) {
+      smoothEllipsoid(handCenter,0.03,0.057,0.049,skinCol,hand.m,18,9);
+      for (let i=0; i<4; i++) {
+        const z = 0.036 - i*0.024;
+        const length = [0.099,0.108,0.10,0.084][i];
+        const a = bonePt(hand,[0,-0.029,z]);
+        const b = bonePt(hand,[-sideSign*0.007,-length*0.72,z*1.09]);
+        const c = bonePt(hand,[-sideSign*0.027,-length,z*1.08]);
+        smoothCapsule(a,b,0.014,0.0115,skinCol,12);
+        smoothCapsule(b,c,0.0115,0.0098,skinWarm,12);
+        smoothEllipsoid(c,0.01,0.01,0.01,skinCol,m3Identity(),10,6);
+      }
+      const t = bonePt(hand,[-sideSign*0.027,-0.008,0.055]);
+      smoothCapsule(handCenter,t,0.021,0.016,skinCol,12);
+      smoothCapsule(t,bonePt(hand,[-sideSign*0.04,-0.05,0.063]),0.016,0.012,skinWarm,12);
+    } else {
+      smoothEllipsoid(handCenter,0.043,0.05,0.034,skinCol,hand.m,18,9);
+    }
 
     return { shoulder, elbow, wrist, hand, handCenter };
   };
@@ -1492,16 +1532,48 @@ function renderCharacterRig(
   // ── 8. PropSocket — Tombak / Pedang / Perisai / Mangkuk Susu ──
   const prop = propOverride ?? preset.defaultProp ?? "spear";
 
+  // Project joint positions on the ground in world space, then use the shot camera.
+  const cast = opts.cast;
+  const sun = deg(camera?.azimuth ?? 0);
+  const shadowLine = (a: V,b: V,radius:number) => {
+    if (!cast) return;
+    const contact = (p:V) => {
+      const v = toView(p);
+      const x = v[0] + p[1]*(0.67*cos(sun)+0.32*sin(sun));
+      const z = -v[1]*sinP+v[2]*cosP + p[1]*(0.67*sin(sun)-0.32*cos(sun));
+      const k = charScale / (1 - 0.095*z*cosP);
+      return [centerX+x*k, groundY+z*k*max(0.15,sinP)];
+    };
+    const u=contact(a), v=contact(b);
+    cast.strokeStyle="#36202a";
+    cast.lineCap="round";
+    cast.lineWidth=2*charScale*radius;
+    cast.beginPath();
+    cast.moveTo(u[0],u[1]); cast.lineTo(v[0],v[1]); cast.stroke();
+  };
+  for (const leg of [legLG,legRG]) {
+    shadowLine(leg.ankle.o,leg.knee.o,0.057);
+    shadowLine(leg.knee.o,PelvisG.o,0.095);
+  }
+  shadowLine(PelvisG.o,SpineUpG.o,0.185);
+  shadowLine(SpineUpG.o,HeadG.o,0.115);
+  shadowLine(HeadG.o,bonePt(HeadG,[0,0.09,0]),0.145);
+  for (const arm of [armL,armR]) {
+    shadowLine(arm.shoulder.o,arm.elbow.o,0.072);
+    shadowLine(arm.elbow.o,arm.handCenter,0.052);
+  }
   const drawFingersWrap = (gripPt: V, axisDir: V) => {
     const fFwd = unit(cross([1, 0, 0], axisDir));
     const fLat = unit(cross(axisDir, fFwd));
     for (let fIdx = 0; fIdx < 4; fIdx++) {
-      const yOff = (fIdx - 1.5) * 0.020;
+      const yOff = (fIdx - 1.5) * 0.025;
       const base = add(gripPt, mul(axisDir, yOff));
-      const knuckle = add(base, add(mul(fLat, 0.026), mul(fFwd, 0.004)));
-      const mid = add(base, add(mul(fLat, 0.004), mul(fFwd, 0.028)));
-      const tip = add(base, add(mul(fLat, -0.022), mul(fFwd, 0.016)));
-      smoothCapsule(knuckle, mid, 0.011, 0.010, skinCol, 12);
+      const knuckle = add(base, add(mul(fLat, 0.038), mul(fFwd, 0.004)));
+      const mid = add(base, add(mul(fLat, 0.004), mul(fFwd, 0.04)));
+      const tip = add(base, add(mul(fLat, -0.032), mul(fFwd, 0.016)));
+      smoothCapsule(add(base,mul(fFwd,-0.012)),knuckle,0.015,0.013,skinWarm,12);
+      smoothEllipsoid(knuckle,0.013,0.012,0.013,skinCol,m3Identity(),12,6);
+      smoothCapsule(knuckle, mid, 0.013, 0.011, skinCol, 12);
       smoothCapsule(mid, tip, 0.010, 0.0085, skinWarm, 12);
     }
     const thumbBase = add(gripPt, add(mul(axisDir, 0.040), mul(fLat, -0.024)));
@@ -1520,6 +1592,7 @@ function renderCharacterRig(
     const neckPos = add(grip, mul(sDir, 0.72));
     const tipPos = add(grip, mul(sDir, 1.01));
 
+    shadowLine(buttPos,tipPos,0.016);
     const bs = project([buttPos[0], 0, buttPos[2]]);
     drawGroundShadow(bs[0], bs[1], charScale * 0.085, charScale * 0.022, 0.42);
 
@@ -1607,6 +1680,7 @@ function renderCharacterRig(
       1.0,
       { shininess: 48, specStrength: 0.44 }
     );
+    shadowLine(pommel,bladeTip,0.024);
     drawFingersWrap(grip, swDir);
 
     smoothCapsule(guardPos, bladeMid, 0.030, 0.026, steelCol, 14, 0.35, {
@@ -1620,7 +1694,8 @@ function renderCharacterRig(
       rimStrength: 0.28,
     });
   } else if (showProp && (isReceive || isWalk) && prop === "bowl") {
-    const bowlCenter = add(mix(armL.handCenter, armR.handCenter, 0.5), [0, 0.018, 0.03]);
+    const bowlCenter = add(mix(armL.handCenter, armR.handCenter, 0.5), [0, 0.064, 0.03]);
+    shadowLine(bowlCenter,add(bowlCenter,[0,0.035,0]),0.10);
     smoothLathe(
       bowlCenter,
       m3Identity(),
@@ -1631,12 +1706,13 @@ function renderCharacterRig(
         { y: 0.05, r: 0.14 },
         { y: 0.05, r: 0.128 },
       ],
-      0x8f5630,
-      26,
+      0xb56b38,
+      32,
       0,
       1,
       { shininess: 22, specStrength: 0.14 }
     );
+    smoothLathe(bowlCenter,m3Identity(),[{y:0.036,r:0.14},{y:0.047,r:0.144},{y:0.052,r:0.13}],0xd89c58,32);
     smoothEllipsoid(
       add(bowlCenter, [0, 0.042, 0]),
       0.126,
@@ -1697,6 +1773,7 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   const frame = frameOverride ?? currentFrame;
   const canvasRef = React.useRef<HTMLCanvasElement>(null);
 
+  const shadowRef = React.useRef<HTMLCanvasElement>(null);
   const rw = Math.round(width * 1.15);
   const headroom = 184;
   const rh = Math.round(height * 1.15) + headroom;
@@ -1704,9 +1781,15 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   React.useLayoutEffect(() => {
     const ctx = canvasRef.current?.getContext("2d");
     if (!ctx) return;
+    const cast = shadowRef.current?.getContext("2d") ?? undefined;
+    if (cast) {
+      cast.setTransform(1,0,0,1,0,0);
+      cast.clearRect(0,0,cast.canvas.width,cast.canvas.height);
+      cast.setTransform(0.5,0,0,0.5,310,-rh*0.22);
+    }
     const img = ctx.createImageData(rw, rh);
     renderCharacterRig(img.data, rw, rh, frame, fps, {
-      headroom,
+      headroom, cast,
       preset,
       mode,
       walkPhase,
@@ -1743,6 +1826,11 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
   ]);
 
   return (
+    <>
+    <canvas ref={shadowRef} width={Math.ceil(rw/2)+620} height={Math.ceil(rh*0.78)}
+      style={{position:"absolute",pointerEvents:"none",left:left-620/1.15,
+        top:top-160+rh*0.44/1.15,width:(Math.ceil(rw/2)+620)*2/1.15,
+        height:Math.ceil(rh*0.78)*2/1.15,opacity:0.31,filter:"blur(5px)"}} />
     <canvas
       ref={canvasRef}
       width={rw}
@@ -1756,5 +1844,6 @@ export const CharacterRig: React.FC<CharacterRigProps> = ({
         pointerEvents: "none",
       }}
     />
+    </>
   );
 };
