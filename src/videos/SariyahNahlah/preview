@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 audio=${1:-../../../public/audio/sariyah nahlah.wav}
-out=${2:-Sariyah-Nakhlah-R4.mp4}
+out=${2:-Sariyah-Nakhlah-R5.mp4}
 test -r "$audio"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

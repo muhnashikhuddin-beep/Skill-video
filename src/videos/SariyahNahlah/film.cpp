@@ -551,7 +551,7 @@ struct Frame{
   tube(flap(.17,-.124),flap(.17,.124),.004,.004,0xb87d41,10);
  }
  F pull=sm(opened/.26f);
- V wax=page(.219f*pull,.06f*pull,.015f+.078f*sinf(PI*pull)-.037f*pull);
+ V wax=page(.219f*pull,-.128f*sm((opened-.14f)/.135f),.021f+.078f*sinf(PI*pull));
  if(pull<1)tube(wax,wax+Y*.017,.039*(1-sm((pull-.88)/.12)),.038*(1-sm((pull-.88)/.12)),0xab3022,22,0,.27f);
  }
  // Blended joint rings for sleeves, trousers and animal necks.
@@ -595,15 +595,28 @@ struct Frame{
  bool gait=walk&&act!=RUN;
  F sway=walk?.034f*sinf(step-.32f):.009f*sinf(t*1.8f+id);
  F twist=walk?.105f*cosf(step-.22f):.016f*sinf(t*1.4f+id);
- F lean=act==SAD?.25:act==LOOK?.22:act==RUN?.28:walk?.062+.012*cosf(2*step):.045;
+ F lean=act==SAD?.25:act==LOOK?.22:act==RUN?.165:walk?.062+.012*cosf(2*step):.045;
  // Lowest just after heel strike, highest over the supporting leg.
  F height=gait?.906f-.018f*cosf(2*step-.69f):.874f-(walk?.034f*powf(cosf(step),2):0);
  lean+=drop*.92f+grief*.055f-relief*.04f;
- if(act==RUN)height=.85f-.048f*cosf(2*step-.94f);
+ if(act==RUN)height=.874f-.026f*cosf(2*step-1.76f);
  height-=.56f*drop;
  V hip=p+Y*(size*(height+breath*.52f))+r*sway;
  V torso=unit(Y+f*lean-r*(sway*.56f));
  auto A=[&](F x,F y,F z){return hip+(r*(x+z*twist*sm(y*2))+torso*y+f*(z-x*twist*sm(y*2)))*size;};
+ if(act==FALL){
+  // The same shaft flies in, then follows the upper torso into the kneel.
+  V anchor=A(.112f,.357f,.115f);
+  V shaft=unit(r*.88f+f*.53f+Y*(.095f+.38f*drop));
+  V point=anchor+shaft*(1.72f*(1-sat(q/.22f)));
+  V tail=point+shaft*.694f;
+  tube(point,tail,.012,.011,0x351d12,14);
+  tube(point+Y*.008f,tail+Y*.008f,.004,.004,0xdfaa60,8);
+  tube(tail-shaft*.158f,tail,.015,.014,0x992e19,12);
+  V vane=unit(Y-shaft*dot(shaft,Y));
+  for(int k:{-1,1})
+   quad(tail-shaft*.145f,tail-shaft*.036f,tail-shaft*.013f+vane*(k*.042f),tail-shaft*.095f+vane*(k*.037f),0xffe6b2);
+ }
  V joints[2],ankles[2];
  for(int k:{-1,1}){
  F a=phase+(k==1?0:1);a-=2*floorf(a*.5f);
@@ -617,13 +630,14 @@ struct Frame{
         +.855f*sm((a-1.29f)/.665f);
   lift=.064f*sm((a-1.2f)/.23f)*(1-sm((a-1.43f)/.57f));
  }else if(act==RUN){
-  F u=sat((a-.76f)/1.24f);
-  travel=.7f*(.35f-a+2*sm(u));lift=.24f*sm(u*2.8f)*(1-sm((u-.36f)/.64f));
-  pitch=-.93f*sinf(PI*u)+.19f*sm((u-.72f)/.28f)*(1-sm((u-.93f)/.07f));
+  F u=sat((a-.72f)/1.28f);
+  travel=stride*(.293f-a+2*sm(u));
+  lift=.135f*sm(u*2.65f)*(1-sm((u-.35f)/.65f));
+  pitch=-.76f*sm((a-.43f)/.54f)*(1-sm((a-1.02f)/.79f))+.09f*(1-sm(a/.14f)+sm((a-1.79f)/.21f));
  }
  V along=f*cosf(pitch)+Y*sinf(pitch),upFoot=Y*cosf(pitch)-f*sinf(pitch);
  F pivot=pitch>0?heelZ:toeZ;
- V base=p+r*(k*(gait?.078f:.115f))+f*travel+Y*lift;
+ V base=p+r*(k*(act==RUN?.063f:gait?.078f:.115f))+f*travel+Y*lift;
  V sole=base+(f-along)*pivot,foot=sole+upFoot*.079f;
  V H=hip+r*(k*.098f)+f*(gait?.026f*k*cosf(step):0)+Y*(gait?.002f*k*sinf(step-.4f):0);
  V axis=unit(foot-H);
@@ -862,14 +876,24 @@ struct Frame{
  V shoulder=A(k*.207,.435-.012*k*twist,0),hand=A(k*.261,-.122+.053*swing*swing,.069+(walk?.206*swing:.035*sin(t*2+id)));
  if(read||act==CARRY)hand=page+r*(k*(.168+.11*(read?amt:0)))-Y*.026;
  if(act==CARRY&&pass>0)hand=mix(hand,A(k*.25,.21,.35),sm((pass-.57f)/.4f));
- if(read&&k==1&&amt<1)hand=mix(hand,page+r*(.219f*sm(amt/.26f))+Y*(.046f+.078f*sinf(PI*sm(amt/.26f))),1-sm((amt-.24f)/.5f));
+ if(read){
+  // Grip the near edge outside the swept area of each leaf.
+  F angle=PI*sm((amt-(k==1?.26f:.48f))/(k==1?.54f:.52f));
+  F edge=.17f+.174f*max(0.f,-cosf(angle));
+  hand=page+r*(k*(edge+.018f))-f*.15f+Y*.055f;
+  if(k==1){
+   F pull=sm(amt/.26f);
+   V seal=page+r*(.219f*pull)-f*.034f+Y*(.072f+.078f*sinf(PI*pull));
+   hand=mix(seal,hand,sm((amt-.14f)/.135f));
+  }
+ }
  if(act==SAY&&k==1)hand=A(.235+.12*sinf(q*3),.32+.14*sin(q*3.4),.37+.08*sinf(q*2));
  if(act==SAY&&k==-1)hand=A(-.24,.09+.11*sin(q*3+id),.29);
  if(act==REST&&id%3==1&&k==1)hand=A(.02,.17+.013f*sinf(t*3),.24);
  if(act==SAD)hand=A(k*.055,.089,.26);
  if(act==CAPTIVE)hand=A(k*.052,.076,.262);
  if(act==FALL)hand=A(k*.255,.025,.28);
- if(act==RUN)hand=A(k*.258,.19+.143*swing,.12+.345*swing);
+
  if(act==POINT&&k==1)hand=A(.228,.492+.052*sin(q*2),.577);
  if(act==GREET&&k==1)hand=A(-.04,.411,.243);
  if(act==PRAY)hand=A(k*.156,.418+.024*sin(3*t),.349);
@@ -877,6 +901,12 @@ struct Frame{
  if(act==SHOOT)hand=k==1?bow:nock;
  V axis=unit(hand-shoulder),hint=r*(k*.55)-Y*.9-f*.47;
  V elbow=mix(shoulder,hand,.49)+unit(hint-axis*dot(axis,hint))*sqrtf(max(.001f,.315f*.315f-dot(hand-shoulder,hand-shoulder)*.25f));
+ if(act==RUN){
+  F drive=-k*cosf(step-.54f);
+  F humerus=-.31f+.65f*drive,forearm=humerus+1.53f+.10f*drive;
+  elbow=shoulder+(f*sinf(humerus)-Y*cosf(humerus)+r*(k*.12f))*(.306f*size);
+  hand=elbow+(f*sinf(forearm)-Y*cosf(forearm)-r*(k*(.13f+.18f*drive)))*(.288f*size);
+ }
  if(act==WALK){
   F upper=.354f*swing-.16f,fore=upper+.38f+.115f*swing;
   elbow=shoulder+(f*sinf(upper)-Y*cosf(upper)+r*(k*.17f))*(.307f*size);
@@ -889,6 +919,18 @@ struct Frame{
  if(act==CAPTIVE)tube(mix(elbow,hand,.82),mix(elbow,hand,.96),.059,.055,0x603d24);
  V wrist=hand;
  V palm=unit(hand-elbow);ball(hand,.049,.056,.05,skin,yaw,max(14,lod/2));
+ if(read){
+  V reach=unit(f-r*(k*.37f));
+  for(int i=0;i<4;i++){
+   V root=hand+r*((i-1.5f)*.019f*k);
+   V joint=root+reach*(.056f-.004f*abs(i-1))+Y*.024f;
+   V tip=joint+reach*.033f-Y*.027f;
+   tube(root,joint,.012,.011,skin,10);tube(joint,tip,.011,.009,skin,10);
+   ball(tip,.009,.009,.009,skin);
+  }
+  tube(hand,hand-r*(k*.061f)+f*.028f,.021,.013,skin,12);
+  continue;
+ }
  V side=unit(cross(palm,r));if(len(side)<.4)side=f;
  for(int i=0;i<4;i++){
  V b=hand+side*((i-1.5)*.022),v=b+palm*(.07+.007*sin(i));
@@ -1030,18 +1072,19 @@ struct Frame{
   man(1,{-.86,0,.67},1.66,LOOK);break;}
  case 25:set({1,1,-.4},-.23+.36*v,.48,8.53-1.32*v,5,1.42);caravan(2+q*1.16,3);break;
  case 26:set({0,1.24,.8},1.12+.43*v,.28,4.82,3,.99);man(0,{},0,POINT);man(1,{.74,0,1.93},3.59,SAY);man(4,{-.69,0,1.71},2.82,REST);break;
- case 27:{F d=-q*1.84;set({0,.9f,d},2.49-.54*v,.085,4.74,3,.88);
- for(int j=0;j<4;j++)man(j,{(j-1.43f)*.95f,0,d+j*.49f+.34f*randf(j)},PI,RUN,q*2.63+j*.62);break;}
+ case 27:{F d=-q*2.65f;set({0,.96f,d+.06f},1.97f-.18f*v,.066f,3.84f,3,.88);
+ for(int j=0;j<3;j++){
+   F stride=.91f+.085f*randf(7+j);
+   man(j,{.78f-j*1.05f,0,d+(j==0?0.f:j==1?1.24f:-.98f)},PI,RUN,-d/stride+j*.71f,1,stride);
+  }break;}
  case 28:{
   set({-.02,1.35,.31},1.35+.19*v,.04,2.06-.32*v,3,.83,1.04);
   man(2,{},0,SHOOT,0,sat((q-1.59)/.33));break;}
  case 29:{
   // Match direction of the arrow. The merchant drops his staff and sinks to his knees.
-  set({.15f,.96f-.41f*v,0},-.93f+.23f*v,.16f+.2f*v,2.96f,3,.89f,.75f);
+  set({.247f,1.04f-.39f*v,0},-.14f+.09f*v,.13f+.18f*v,2.55f,3,.89f,.75f);
   goods({1.04f,0,-.9f},.19f);
-  man(11,{},.27f,FALL);
-  F flight=sat(q/.22f);V tip{2.1f-2.1f*flight,1.17f,.02f};
-  if(q<.22f)tube(tip+X*.68f,tip,.011,.009,0x593720,10);
+  man(11,{},.56f,FALL);
   F turn=sm((q-.27f)/.68f)*1.56f;
   V bottom{-.29f,.036f,.21f};
   tube(bottom,bottom+(Y*cosf(turn)+Z*sinf(turn))*1.32f,.023,.032,0x694329,13);
