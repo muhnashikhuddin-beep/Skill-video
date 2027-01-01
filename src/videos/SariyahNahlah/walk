@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+# Full-speed side and front three-quarter gait study, independent of the narrated episode.
+set -euo pipefail
+cd "$(dirname "$0")"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+export work
+g++ -O3 -march=native -ffast-math -std=gnu++17 -Wno-narrowing film.cpp -o "$work/film"
+seq 0 29 | xargs -P "${JOBS:-$(nproc)}" -n 1 bash -ec '
+ set -o pipefail
+ a=$((10*$0))
+ "$work/film" 720 "$a" "$((a+10))" 1 30 0 walk |
+ ffmpeg -v error -f rawvideo -pix_fmt rgb24 -s 720x1280 -r 30 -i - -filter_threads 1 -an -c:v libx264 -threads 1 -crf 12 -preset ultrafast -pix_fmt yuv420p -y "$work/$(printf "%02d" "$0").mp4"
+ echo "Part $0" >&2'
+printf 'file %s\n' "$work"/??.mp4 > "$work/list"
+out=${1:-Sariyah-Nakhlah-Langkah.mp4}
+ffmpeg -v error -f concat -safe 0 -i "$work/list" -vf "setpts=N/(30*TB)" -r 30 -an -c:v libx264 -preset veryfast -crf 15 -pix_fmt yuv420p -movflags +faststart -y "$out"
+test "$(ffprobe -v error -select_streams v -show_entries stream=nb_frames -of csv=p=0 "$out")" = 300

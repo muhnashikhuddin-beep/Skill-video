@@ -520,7 +520,7 @@ struct Frame{
  }
  // Wardrobe, leg constraints and action-dependent hands.
  enum Act{REST,WALK,CARRY,READ,SAY,POINT,BOW,SAD,GREET,PRAY,RUN,LOOK,SHOOT,BARE};
- void man(int id,V p,F yaw,int act,F phase=0,F amt=1,F stride=.476f){
+ void man(int id,V p,F yaw,int act,F phase=0,F amt=1,F stride=.578f){
  if(dot(p-eye,fw)<.15)return;
  F dist=len(eye-p);
  lod=dist>9?14:dist>4.5?22:32;
@@ -533,33 +533,56 @@ struct Frame{
  int wrap[]={0xffeecb,0xc19b6c,0x904733,0x3f6764,0xe0b26b,0xe8d4a7,0xb88352,0xfdeccd,0x803632,0x942f35,0x513242,0xb25833,0xc17b49};
  int skin=(int[]){0xc07d52,0x945738,0xb9774c,0x7c432e,0xd7986b}[id%5],cloth=robe[id%13],sash=scarf[id%13],turban=wrap[id%13],hair=0x332324;
  F breath=.006f*sinf(t*(2.25f+.4f*randf(id))+id);
- F sway=walk?.032f*sinf(step-.12f):.009f*sinf(t*1.8f+id);
- F twist=walk?.105f*cosf(step-.24f):.016f*sinf(t*1.4f+id);
- F lean=act==SAD?.25:act==LOOK?.22:act==RUN?.28:walk?.105:.045;
- V hip=p+Y*(size*(.874+breath-(walk?.034*(.5+.5*cosf(2*step-.53f)):0)))+r*sway;
- V torso=unit(Y+f*lean-r*(sway*.64f));
+ bool gait=walk&&act!=RUN;
+ F sway=walk?.034f*sinf(step-.32f):.009f*sinf(t*1.8f+id);
+ F twist=walk?.105f*cosf(step-.22f):.016f*sinf(t*1.4f+id);
+ F lean=act==SAD?.25:act==LOOK?.22:act==RUN?.28:walk?.062+.012*cosf(2*step):.045;
+ // Lowest just after heel strike, highest over the supporting leg.
+ F height=gait?.906f-.018f*cosf(2*step-.69f):.874f-(walk?.034f*powf(cosf(step),2):0);
+ V hip=p+Y*(size*(height+breath*.52f))+r*sway;
+ V torso=unit(Y+f*lean-r*(sway*.56f));
  auto A=[&](F x,F y,F z){return hip+(r*(x+z*twist*sm(y*2))+torso*y+f*(z-x*twist*sm(y*2)))*size;};
  V joints[2],ankles[2];
  for(int k:{-1,1}){
- F a=fmodf(phase+(k==1?0:1)+100,2),s=max(0.f,a-1.f);
- // World-space stance, then Hermite swing with matching velocities at both ends.
- F reach=act==RUN?.35f:stride*.5f;
- F travel=walk?reach*(1-2*a+4*sm(s)):k*.084;
- F lift=walk?(act==RUN?.172:.109)*16*s*s*(1-s)*(1-s):0;
- V foot=p+r*(k*.115)+f*travel+Y*(.079+lift);
- V H=hip+r*(k*.105),axis=unit(foot-H);
- V knee=mix(H,foot,.5)+unit(f-axis*dot(f,axis))*sqrtf(max(.001f,.427f*.427f*size*size-dot(H-foot,H-foot)*.25f));
+ F a=phase+(k==1?0:1);a-=2*floorf(a*.5f);
+ F travel=k*.084f,lift=0,pitch=0;
+ // The planted contact stays fixed for 60% of a cycle. Rotate about heel, then toe.
+ F heelZ=-.076f,toeZ=.175f;
+ if(gait){
+  F swing=sm((a-1.2f)/.8f);
+  travel=stride*(.49f-a+2*swing);
+  pitch=.225f*(1-sm(a/.18f))-.63f*sm((a-.86f)/.40f)
+        +.855f*sm((a-1.29f)/.665f);
+  lift=.064f*sm((a-1.2f)/.23f)*(1-sm((a-1.43f)/.57f));
+ }else if(act==RUN){
+  F u=max(0.f,a-1);travel=.35f*(1-2*a+4*sm(u));lift=.172f*16*u*u*(1-u)*(1-u);
+ }
+ V along=f*cosf(pitch)+Y*sinf(pitch),upFoot=Y*cosf(pitch)-f*sinf(pitch);
+ F pivot=pitch>0?heelZ:toeZ;
+ V base=p+r*(k*(gait?.078f:.115f))+f*travel+Y*lift;
+ V sole=base+(f-along)*pivot,foot=sole+upFoot*.079f;
+ V H=hip+r*(k*.098f)+f*(gait?.026f*k*cosf(step):0)+Y*(gait?.002f*k*sinf(step-.4f):0);
+ V axis=unit(foot-H);
+ F bone=.427f*size;
+ V knee=mix(H,foot,.5f)+unit(f-axis*dot(f,axis))*sqrtf(max(.00012f,bone*bone-dot(H-foot,H-foot)*.25f));
  joints[k>0]=knee;ankles[k>0]=foot;
- ball(knee,.09,.092,.09,cloth,yaw);tube(H,knee,.106,.091,cloth);tube(knee,foot,.081,.05,0x94613c);
- tube(knee,mix(knee,foot,.72),.088,.061,cloth);
- tube(mix(knee,foot,.57),mix(knee,foot,.68),.081,.07,sash);
- ball(foot+f*.046-Y*.052,.071,.027,.157,0x43291e,yaw,0,.08f);
- ball(foot+f*.049-Y*.021,.062,.035,.125,skin,yaw);
- tube(foot+f*.064-Y*.024,foot+f*.112-Y*.024,.042,.04,0x643820,max(14,lod/2));
- ao({foot.x,0,foot.z},.16,.127,int(130-102*sm(lift/.105f)));
+ int pants=col(rgb(cloth)*.80f);ball(knee,.094,.1,.098,pants,yaw);tube(H,knee,.081,.094,pants);tube(knee,foot,.081,.05,0x94613c);
+ tube(knee,mix(knee,foot,.81),.092,.057,pants);
+ tube(mix(knee,foot,.70),mix(knee,foot,.795),.067,.061,sash);
+ // Sandal and ankle share a pitched frame so toe-off also bends the knee.
+ auto shoe=[&](F x,F y,F z){return sole+r*x+upFoot*y+along*z;};
+ for(int i=0;i<28;i++){
+  auto rim=[&](int j,F h){F g=2*PI*j/28;return shoe(.065f*sinf(g),h,.0495f+.1255f*cosf(g));};
+  quad(rim(i,0),rim(i+1,0),rim(i+1,.026),rim(i,.026),0x49291b);
+  face(sole,rim(i,0),rim(i+1,0),0x362319);
+  face(sole+upFoot*.026,rim(i,.026),rim(i+1,.026),0x563423);
+ }
+ tube(shoe(0,.062,-.026),shoe(0,.058,.143),.041,.033,skin,16);
+ tube(shoe(0,.061,.062),shoe(0,.061,.101),.044,.041,0x724327,18);
+ V contact=base+f*(pitch<-.05f?.135f:0.f);
+ ao({contact.x,0,contact.z},.095,.119,int(126-101*sm(lift/.05f)));
  if(walk && a<.92f){
-  // Contact point remains stationary as the puff expands behind the heel.
-  V heel=foot-Y*(.079f+lift)-f*.08f;
+  V heel=base-f*.076f;
   for(int j=0;j<5;j++){
    F age=a/.92f, seed=randf(71*id+j+10*k);
    V pw=heel+r*((seed-.5f)*(.08f+.27f*age))-f*(age*randf(j+id)*.24f)+Y*(.015f+.13f*age*seed);
@@ -580,20 +603,24 @@ struct Frame{
  const int sides=48;
  V rings[16][sides];
  for(int j=0;j<=15;j++){
-  F u=j/15.f, y=hip.y+(.095f-.69f*u)*size;
-  F front=.175f,back=.174f;
+  F u=j/15.f,y=hip.y+(.095f-(.442f)*u)*size;
+  // Sample each leg independently. Keep a fabric bridge between the two knees.
+  F zLeg[2];
   for(int k=0;k<2;k++){
    V a=joints[k],b=ankles[k];
-   V c=y>a.y?mix(a,hip,sat((y-a.y)/(hip.y-a.y))):mix(a,b,sat((a.y-y)/(a.y-b.y)));
-   F z=dot(c-hip,f);front=max(front,z+.16f);back=max(back,.15f-z);
+   F d=y-a.y;
+   V c=d>0?mix(a,hip,sat(d/(hip.y-a.y))):mix(a,b,sat(-d/(a.y-b.y)));
+   zLeg[k]=dot(c-hip,f);
   }
   for(int i=0;i<sides;i++){
    F g=i*2*PI/sides,x=sinf(g),z=cosf(g);
-   F fold=1+(.014f+.024f*u)*sinf(10*g+.54f*sinf(4*g+id)+u*.65f*sinf(t*3+id));
-   F v=sm(u*1.62f);
-   F depth=.18f*(1-v)+v*((z>0?front:back)+.04f*u);
-   rings[j][i]=hip+r*((.175f+.11f*sm(u*1.5f)+.019f*u)*x*fold)+
-    f*(depth*z*fold)+Y*(y-hip.y+u*u*(.011f*cosf(5*g+t*3)+.027f*abs(cosf(step))*z*z));
+   F fold=1+(.016f+.026f*u)*sinf(10*g+.54f*sinf(4*g+id)+u*.65f*sinf(t*3+id));
+   F v=sm(u*1.4f);
+   F local=zLeg[0]+(zLeg[1]-zLeg[0])*sm(.5f+x*1.25f);
+   F advance=local*.76f+.24f*(z>0?max(zLeg[0],zLeg[1]):min(zLeg[0],zLeg[1]));
+   F dz=advance*v*.83f+(.18f+.011f*v)*z*fold;
+   F ripple=u*u*(.008f*cosf(5*g+t*3)+.023f*x*cosf(step-.65f)+.036f*sm(local*3));
+   rings[j][i]=hip+r*((.19f+.073f*v)*x*fold)+f*dz+Y*(y-hip.y+ripple);
   }
  }
  auto normal=[&](int i,int j){return unit(cross(rings[j][(i+1)%sides]-rings[j][(i+sides-1)%sides],rings[max(0,j-1)][i]-rings[min(15,j+1)][i]));};
@@ -733,6 +760,11 @@ struct Frame{
  if(act==SHOOT)hand=k==1?bow:A(-.13,.51,.059+.405*amt);
  V axis=unit(hand-shoulder),hint=r*(k*.55)-Y*.9-f*.47;
  V elbow=mix(shoulder,hand,.49)+unit(hint-axis*dot(axis,hint))*sqrtf(max(.001f,.315f*.315f-dot(hand-shoulder,hand-shoulder)*.25f));
+ if(act==WALK){
+  F upper=.354f*swing-.16f,fore=upper+.38f+.115f*swing;
+  elbow=shoulder+(f*sinf(upper)-Y*cosf(upper)+r*(k*.17f))*(.307f*size);
+  hand=elbow+(f*sinf(fore)-Y*cosf(fore)+r*(k*.074f))*(.292f*size);
+ }
  ball(shoulder,.105,.114,.108,cloth,yaw);tube(shoulder,elbow,.112,.082,cloth,0,0,0,cmat);ball(elbow,.086,.088,.09,cloth,yaw);
  tube(elbow,hand,.068,.038,skin);tube(elbow,mix(elbow,hand,.704),.09,.066,cloth,0,0,0,cmat);
  tube(mix(elbow,hand,.595),mix(elbow,hand,.716),.081,.074,sash);
@@ -777,12 +809,12 @@ struct Frame{
  }
  void caravan(F d,int n){
  for(int i=n-1;i>=0;i--){F x=d-i*3.74;camel({x,0,-.53f},1.57,x/.76,i);
- if(i<3)man(9+i,{x+1.338f,0,.604},1.57,WALK,x/.476);}
+ if(i<3)man(9+i,{x+1.338f,0,.604},1.57,WALK,x/.578);}
  }
  void troop(F d,bool back=false){
  for(int i=0;i<9;i++){
  int row=(i+1)/2;F x=i==0?0:(i%2?-.77:.77);F z=d+row*1.48;
- F stride=.45f+.07f*randf(123+i);
+ F stride=.55f+.058f*randf(123+i);
  V p{x+.125f*(randf(i+31)-.5f),0,z};
  if(back)p.z=-z;
  if(dot(p-eye,fw)>.51)man(i,p,back?0:PI,i==0?CARRY:WALK,-z/stride+.53*i,1,stride);}
@@ -793,6 +825,15 @@ struct Frame{
  void goods(V p,F a){drawMesh(crateMesh,p,a,1.f);}
  F centerTime=0;
  // Silent visual review. Paired views share the same camera and sun.
+ void walkStudy(){
+  q=t;u=t/10;
+  V p=Z*((t-5)*.99f);
+  F angle=t<5?1.5707963f:.63f;
+  cam(p+Y*.91f+Z*.04f,angle,.047f,1.93f,1.25f);
+  atmosphere(.38f,.88f);land(0);
+  man(2,p,0,WALK,t*.99f/.578f);
+  finish();
+ }
  void review(){
   t=centerTime;q=t;u=0;
   int shot=int(t/2);F v=sm((t-2*shot)*.5f);
@@ -803,11 +844,11 @@ struct Frame{
   }else if(shot==2){
    V p=Z*(.93f*(t-5));
    cam(p+Y*.9f,1.92f-1.43f*v,.06f,1.92f,1.19f);
-   atmosphere(.45f,.62f);land(0);man(2,p,0,WALK,p.z/.476f);
+   atmosphere(.45f,.62f);land(0);man(2,p,0,WALK,p.z/.578f);
   }else{
    cam({0,1.95f,-4},.13f-.16f*v,.19f-.06f*v,10-2*v,1.05f);
    atmosphere(.32f,.87f);land(shot==3?4:1);
-   for(int i=-1;i<2;i++)man(i+2,{i*.68f,0,-4.f+(t-shot*2)*.94f+.55f*i},0,WALK,(t-shot*2)*.94f/.476f+.47f*i);
+   for(int i=-1;i<2;i++)man(i+2,{i*.68f,0,-4.f+(t-shot*2)*.94f+.55f*i},0,WALK,(t-shot*2)*.94f/.578f+.47f*i);
   }
   finish();
  }
@@ -851,7 +892,7 @@ struct Frame{
  case 28:set({.06,1.31,.1},1.22+.26*v,.076,2.7,3,.88);man(2,{},0,SHOOT,0,sm((q-1.54)/.24));break;
  case 29:{set({0,.48,0},.6,.58,2.83-.59*v,3,.97);
  F k=sm(q/.82);ball({.28f-.43f*k,.21f+1.4f*(1-k),0},.217,.14,.222,0x983a29,q,24);ao({-.16,0,0},.23,.23);tube({-.74,.027,.45},{.21,.017,.37},.018,.012,0x472517,12);goods({.7,0,-.87},0);break;}
- case 30:set({0,1,0},-.38+.35*v,.45,7.53,1,.31);for(int j=0;j<4;j++)man((int[]){0,9,10,5}[j],{j*.41f-.79f,0,1.69f-q*.92f+j*.69f},PI,WALK,q*1.93+j);camel({1.1f,0,4-q*.92f},PI,q*1.21,2);break;
+ case 30:set({0,1,0},-.38+.35*v,.45,7.53,1,.31);for(int j=0;j<4;j++)man((int[]){0,9,10,5}[j],{j*.41f-.79f,0,1.69f-q*.92f+j*.69f},PI,WALK,q*(.92f/.578f)+j);camel({1.1f,0,4-q*.92f},PI,q*1.21,2);break;
  case 31:case 33:case 35:case 42:{
  set({0,1.24,0},s==33?-.42+.31*v:.28-.39*v,.085,s==31?4.2-1.02*v:2.83-.43*v,1,s==42?.39:.72);
  man(0,{},0,s==42?PRAY:s==31?REST:SAD);
@@ -878,10 +919,10 @@ int main(int argc,char**argv){
  vector<Pixel> first(w*h);
  for(int i=start;i<end;i+=jump){
   r.centerTime=i/fps;
-  r.t=r.centerTime-(blur?.125f/fps:0);if(argc>7 && string(argv[7])=="review")r.review();else r.shoot();
+  r.t=r.centerTime-(blur?.125f/fps:0);if(argc>7 && string(argv[7])=="walk")r.walkStudy();else if(argc>7 && string(argv[7])=="review")r.review();else r.shoot();
   if(blur){
    first.swap(r.out);
-   r.t=r.centerTime+.125f/fps;if(argc>7 && string(argv[7])=="review")r.review();else r.shoot();
+   r.t=r.centerTime+.125f/fps;if(argc>7 && string(argv[7])=="walk")r.walkStudy();else if(argc>7 && string(argv[7])=="review")r.review();else r.shoot();
    for(int j=0;j<w*h;j++){
     auto &a=r.out[j],b=first[j];
     a.r=(a.r+b.r+1)/2;a.g=(a.g+b.g+1)/2;a.b=(a.b+b.b+1)/2;
