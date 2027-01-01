@@ -1,0 +1,5 @@
+set -eo pipefail
+printf 'file %s\n' part??.mp4 >list.txt
+ffmpeg -v error -f concat -safe 0 -i list.txt -c copy -y silent.mp4
+test "$(ffprobe -v error -select_streams v:0 -show_entries stream=nb_frames -of csv=p=0 silent.mp4)" = "4722"
+ffmpeg -v error -progress progress -threads 3 -i silent.mp4 -i "../../../public/audio/sariyah nahlah.wav" -filter_threads 2 -vf "ass=title.ass,fade=t=out:st=156.9:d=0.5" -af "apad=pad_dur=4" -c:v libx264 -threads 8 -preset veryfast -crf 18 -pix_fmt yuv420p -c:a aac -b:a 144k -ar 48000 -movflags +faststart -y "${1:-Sariyah-Nakhlah.mp4}"
