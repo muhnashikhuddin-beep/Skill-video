@@ -481,11 +481,11 @@ struct Frame{
  }
  // Wardrobe, leg constraints and action-dependent hands.
  enum Act{REST,WALK,CARRY,READ,SAY,POINT,BOW,SAD,GREET,PRAY,RUN,LOOK,SHOOT,BARE};
- void man(int id,V p,F yaw,int act,F phase=0,F amt=1){
+ void man(int id,V p,F yaw,int act,F phase=0,F amt=1,F stride=.476f){
  if(dot(p-eye,fw)<.15)return;
  F dist=len(eye-p);
  lod=dist>9?14:dist>4.5?22:32;
- bool walk=act==WALK||act==RUN||act==CARRY;
+ bool walk=act==WALK||act==RUN||(act==CARRY&&stride>0);
  bool read=act==READ;F step=phase*PI;
  F size=id==0?1.03:.94+.1*randf(id+2);
  V f=dir(yaw),r=dir(yaw+PI*.5);
@@ -493,33 +493,63 @@ struct Frame{
  int scarf[]={0x106864,0x533434,0xf1ce8f,0x995433,0x334f5b,0x823431,0x54394c,0x374b5a,0x364f44,0xc78041,0x8f3335,0x5a3336,0x593933};
  int wrap[]={0xffeecb,0xc19b6c,0x904733,0x3f6764,0xe0b26b,0xe8d4a7,0xb88352,0xfdeccd,0x803632,0x942f35,0x513242,0xb25833,0xc17b49};
  int skin=(int[]){0xc07d52,0x945738,0xb9774c,0x7c432e,0xd7986b}[id%5],cloth=robe[id%13],sash=scarf[id%13],turban=wrap[id%13],hair=0x332324;
- F breath=.008*sin(t*3.3+id),sway=walk?.027*sin(step):.008*sin(t*1.8+id);
+ F breath=.006f*sinf(t*(2.25f+.4f*randf(id))+id);
+ F sway=walk?.032f*sinf(step-.12f):.009f*sinf(t*1.8f+id);
+ F twist=walk?.105f*cosf(step-.24f):.016f*sinf(t*1.4f+id);
  F lean=act==SAD?.25:act==LOOK?.22:act==RUN?.28:walk?.105:.045;
- V hip=p+Y*(size*(.882+breath-(walk?.027*abs(cosf(step)):0)))+r*sway;
- V torso=unit(Y+f*lean);
- auto A=[&](F x,F y,F z){return hip+(r*x+torso*y+f*z)*size;};
+ V hip=p+Y*(size*(.874+breath-(walk?.034*(.5+.5*cosf(2*step-.53f)):0)))+r*sway;
+ V torso=unit(Y+f*lean-r*(sway*.64f));
+ auto A=[&](F x,F y,F z){return hip+(r*(x+z*twist*sm(y*2))+torso*y+f*(z-x*twist*sm(y*2)))*size;};
  for(int k:{-1,1}){
  F a=fmodf(phase+(k==1?0:1)+100,2),s=max(0.f,a-1.f);
- F reach=act==RUN?.35:.238,travel=walk?reach*(a<=1?1-2*a:-cosf(PI*s)):k*.084;
- F lift=walk?(act==RUN?.172:.109)*sinf(PI*s):0;
+ // World-space stance, then Hermite swing with matching velocities at both ends.
+ F reach=act==RUN?.35f:stride*.5f;
+ F travel=walk?reach*(1-2*a+4*sm(s)):k*.084;
+ F lift=walk?(act==RUN?.172:.109)*16*s*s*(1-s)*(1-s):0;
  V foot=p+r*(k*.115)+f*travel+Y*(.079+lift);
  V H=hip+r*(k*.105),axis=unit(foot-H);
  V knee=mix(H,foot,.5)+unit(f-axis*dot(f,axis))*sqrtf(max(.001f,.427f*.427f*size*size-dot(H-foot,H-foot)*.25f));
- tube(H,knee,.106,.091,cloth);tube(knee,foot,.081,.05,0x94613c);
+ ball(knee,.09,.092,.09,cloth,yaw);tube(H,knee,.106,.091,cloth);tube(knee,foot,.081,.05,0x94613c);
  tube(knee,mix(knee,foot,.72),.088,.061,cloth);
  tube(mix(knee,foot,.57),mix(knee,foot,.68),.081,.07,sash);
  ball(foot+f*.046-Y*.052,.071,.027,.157,0x43291e,yaw,0,.08f);
  ball(foot+f*.049-Y*.021,.062,.035,.125,skin,yaw);
  tube(foot+f*.064-Y*.008,foot+f*.112-Y*.008,.042,.04,0x643820,max(14,lod/2));
- ao({foot.x,0,foot.z},.16,.127,lift>.04?38:126);
+ ao({foot.x,0,foot.z},.16,.127,int(130-102*sm(lift/.105f)));
+ if(walk && a<.92f){
+  // Contact point remains stationary as the puff expands behind the heel.
+  V heel=foot-Y*(.079f+lift)-f*.08f;
+  for(int j=0;j<5;j++){
+   F age=a/.92f, seed=randf(71*id+j+10*k);
+   V pw=heel+r*((seed-.5f)*(.08f+.27f*age))-f*(age*randf(j+id)*.24f)+Y*(.015f+.13f*age*seed);
+   V pt=proj(pw); if(pt.z<=0)continue;
+   F rad=foc*pt.z*(.022f+.075f*age);
+   for(int y=max(0,int(pt.y-rad));y<min(rh,int(pt.y+rad+1));y++)
+   for(int x=max(0,int(pt.x-rad));x<min(rw,int(pt.x+rad+1));x++){
+    int n=y*rw+x;if(depth[n]!=0)continue;
+    F m=sat(1-((x-pt.x)*(x-pt.x)+(y-pt.y)*(y-pt.y))/(rad*rad));
+    F v=.33f*m*m*sm(age*6)*(1-sm(age));auto &px=im[n];
+    px.r+=(sky.x-px.r)*v;px.g+=(sky.y-px.g)*v;px.b+=(sky.z-px.b)*v;
+   }
+  }
+ }
  }
  int cmat=dist<7.5f?MAT_BUMP_CLOTH:MAT_STD;
- tube(A(0,-.388,.031),A(0,.095,0),.291,.172,cloth,max(28,lod),.042f,0,cmat);
+ // Skin overlapping robe rings to pelvis and alternating thighs.
+ auto hem=[&](F u){
+  F wave=walk?cosf(step-.4f*u):0;
+  return A(.018f*u*sinf(3*t+id-u),.095f-.483f*u,.03f*u+.038f*u*wave*wave);
+ };
+ auto width=[](F u){return .172f+.124f*u;};
+ for(int j=0;j<6;j++){
+  F u=j/6.f,v=(j+1)/6.f;
+  tube(hem(u),hem(v),width(u),width(v),cloth,32,.025f,0,cmat);
+ }
  tube(A(0,.056,0),A(0,.45,0),.18,.238,cloth,max(26,lod),.028f,0,cmat);
  tube(A(0,.446,0),A(0,.567,0),.238,.09,cloth,max(26,lod),0,0,cmat);
  tube(A(0,.05,0),A(0,.124,0),.197,.196,0x694028,max(26,lod),0,.08f);
  box(A(0,.092,.199),{.092,.061,.021},0xda9d49,yaw);
- auto capePt=[&](int i){return i==0?A(-.196,.47,-.071):A(-.193-.055*sin(i*.16f),.47-i*.052f,-.106-i*(walk?.039f:.018f)+.042*sinf(3*t-i*.37f+id));};
+ auto capePt=[&](int i){return i==0?A(-.196,.47,-.071):A(-.193-.055*sin(i*.16f)+.004*i*sinf(3.8*t+id-i*.24)+(walk?.003*i*sinf(step-i*.12):0),.47-i*.052f,-.106-i*(walk?.031f:.018f)+.004*i*sinf(3*t-i*.37f+id));};
  V cape=capePt(0),cn0=unit(cross(r,capePt(1)-cape));if(dot(cn0,eye-cape)<0)cn0=cn0*-1;
  for(int i=1;i<=16;i++){
  V v=capePt(i),vnext=capePt(i+1);
@@ -528,7 +558,7 @@ struct Frame{
  tube(A(-.16,.49,.16),A(.126,.27,.158),.065,.061,sash,max(16,lod));
  tube(A(.126,.27,.158),A(.174,.129,.048),.062,.054,sash,max(16,lod));
  tube(A(0,.5,0),A(0,.573,0),.191,.147,sash,max(22,lod));
- F headYaw=yaw+.12*sin(t*1.63+id)+(act==LOOK?.32*sin(q*2.6):0);
+ F headYaw=yaw-.36f*twist+.12*sin(t*1.63+id)+(act==LOOK?.32*sin(q*2.6):0);
  V hf=dir(headYaw),hr=dir(headYaw+PI/2);F nod=read?.35:act==SAD?.46:act==PRAY?-.19:act==SAY?.09*sin(q*5):.033*sin(t*2);
  V hc=A(0,.704,.023)+f*(nod*.095);
  auto B=[&](F x,F y,F z){return hc+hr*x+Y*(y*cosf(nod)-z*sinf(nod))+hf*(z*cosf(nod)+y*sinf(nod));};
@@ -550,7 +580,8 @@ struct Frame{
  if(read||act==CARRY)letter(page,r,f,read?amt:0);
  V bow=A(.04,.39,.514);
  for(int k:{-1,1}){
- V shoulder=A(k*.207,.435,0),hand=A(k*.261,-.115,.093+(walk?.228*k*sinf(step):.035*sin(t*2+id)));
+ F swing=walk?-k*cosf(step-.29f):0;
+ V shoulder=A(k*.207,.435-.012*k*twist,0),hand=A(k*.261,-.122+.053*swing*swing,.069+(walk?.206*swing:.035*sin(t*2+id)));
  if(read||act==CARRY)hand=page+r*(k*(.168+.11*(read?amt:0)))-Y*.026;
  if(act==SAY&&k==1)hand=A(.253,.32+.121*sin(q*4),.417);
  if(act==POINT&&k==1)hand=A(.228,.492+.052*sin(q*2),.577);
@@ -609,24 +640,27 @@ struct Frame{
  void troop(F d,bool back=false){
  for(int i=0;i<9;i++){
  int row=(i+1)/2;F x=i==0?0:(i%2?-.77:.77);F z=d+row*1.48;
- V p{x+.087f*sinf(z*1.35+i),0,z};
+ F stride=.45f+.07f*randf(123+i);
+ V p{x+.125f*(randf(i+31)-.5f),0,z};
  if(back)p.z=-z;
- if(dot(p-eye,fw)>.51)man(i,p,back?0:PI,i==0?CARRY:WALK,-z/.476+.53*i);}
+ if(dot(p-eye,fw)>.51)man(i,p,back?0:PI,i==0?CARRY:WALK,-z/stride+.53*i,1,stride);}
  }
  void group(int act,F angle=0){
  for(int i=1;i<=8;i++){F a=-1.13+.322*(i-1);V p=dir(a)*(2.17f+i%2*.51f);man(i,p,PI+a,act==SAY&&i==4?GREET:REST);}
  man(0,{},angle,act);}
  void goods(V p,F a){drawMesh(crateMesh,p,a,1.f);}
+ F centerTime=0;
  void shoot(){
- F cuts[]={0,4.25,8.28,11.22,16.9,22.08,27.89,31.88,37.88,39.48,43.37,46.4,48.96,52.1,56.58,59.49,61.62,64.49,67.9,71.76,75.4,79.74,81.94,84.75,87.56,89.48,94.02,97.98,100.66,102.62,104.62,108.1,111.38,112.95,116.49,119,122.44,127.49,129.04,132.56,136.35,139.15,142.5,145.48,157.5};
- int s=upper_bound(begin(cuts),end(cuts),t)-cuts-1;q=t-cuts[s];u=sat(q/(cuts[s+1]-cuts[s]));F v=sm(u);
+ static constexpr F cuts[]={0,4.25,8.28,11.22,16.9,22.08,27.89,31.88,37.88,39.48,43.37,46.4,48.96,52.1,56.58,59.49,61.62,64.49,67.9,71.76,75.4,79.74,81.94,84.75,87.56,89.48,94.02,97.98,100.66,102.62,104.62,108.1,111.38,112.95,116.49,119,122.44,127.49,129.04,132.56,136.35,139.15,142.5,145.48,157.5};
+ int s=upper_bound(begin(cuts),end(cuts),centerTime)-cuts-1;
+ t=clamp(t,cuts[s],cuts[s+1]);q=t-cuts[s];u=sat(q/(cuts[s+1]-cuts[s]));F v=sm(u)*.72f+.28f*u;
  auto set=[&](V aim,F yaw,F pitch,F range,int loc,F ev,F az=3.85f,F zoom=1.16f){cam(aim,yaw,pitch,range,zoom);atmosphere(ev,az);land(loc);};
  auto road=[&](F yaw,F pitch,F dist,F ev,int loc=0){F d=-2-q*.93;set({0,.88f,d+1.24f},yaw,pitch,dist,loc,ev);troop(d);};
  auto council=[&](F angle,F height,F range,int act,F ev,int loc=3){set({0,1.064,.6},angle,height,range,loc,ev);group(act);};
  auto single=[&](F angle,F height,F range,int act,int loc,F ev){set({0,1.29,0},angle,height,range,loc,ev);man(0,{},.09,act);};
  switch(s){
  case 0:{F d=-1.5-q*.91;set({0,.38f,d+2.93f},.33-.35*v,1.56-.61*v,14-6*v,0,.72);troop(d);break;}
- case 1:road(.29+.27*v,.26-.15*v,6.3-1.9*v,.64);break;
+ case 1:road(.29+.27*v,.26-.15*v,6.75-1.48*v,.64);break;
  case 2:road(2.52-.36*v,.35,7.8-1.14*v,.54,3);break;
  case 3:set({0,1.55,-3},.18-.26*v,.52-.22*v,9-3*v,1,.23);troop(-3-q*.65);break;
  case 4:council(2.92+.42*v,.44-.19*v,6.12-.68*v,SAY,.26,1);break;
@@ -635,7 +669,7 @@ struct Frame{
  F hy=close?(s==11?1.31:1.17):1.26;
  V aim{0,hy,close?.422f:.03f};
  set(aim,close?(s==11?1.91f:.22f)-.38*v:(s==6?.46f:2.47f)+.34*v,close?(s==11?1.42:.94+.28*v):.17,close?1.34-.36*v:3.22-.58*v,s==5||s==6?1:2,s==7?1.82:.42);
- man(0,{},0,s==11?READ:CARRY,0,open);break;}
+ man(0,{},0,s==11?READ:CARRY,0,open,0);break;}
  case 8:road(1.83,.35,5.65,.72);break;
  case 10:road(3.52+.51*v,.26,6.46-1.21*v,.32);break;
  case 12:council(2.61+.57*v,.34,5.02,READ,.43,2);break;
@@ -673,4 +707,25 @@ struct Frame{
  finish(s==43?.64*sm(q/.67):0);
  }
 };
-int main(int argc,char**argv){int w=atoi(argv[1]),h=w*16/9,start=atoi(argv[2]),end=atoi(argv[3]),jump=atoi(argv[4]);F fps=argc>5?atof(argv[5]):30.f;Frame r(w,h,2);for(int i=start;i<end;i+=jump){r.t=i/fps;r.shoot();fwrite(r.out.data(),3,w*h,stdout);}}
+int main(int argc,char**argv){
+ if(argc<5)return 2;
+ int w=atoi(argv[1]),h=w*16/9,start=atoi(argv[2]),end=atoi(argv[3]),jump=atoi(argv[4]);
+ F fps=argc>5?atof(argv[5]):30.f;
+ bool blur=argc>6 && atoi(argv[6])==1;
+ if(w<9||start<0||jump<=0||fps<=0||end>157.5f*fps)return 2;
+ Frame r(w,h,2);
+ vector<Pixel> first(w*h);
+ for(int i=start;i<end;i+=jump){
+  r.centerTime=i/fps;
+  r.t=r.centerTime-(blur?.125f/fps:0);r.shoot();
+  if(blur){
+   first.swap(r.out);
+   r.t=r.centerTime+.125f/fps;r.shoot();
+   for(int j=0;j<w*h;j++){
+    auto &a=r.out[j],b=first[j];
+    a.r=(a.r+b.r+1)/2;a.g=(a.g+b.g+1)/2;a.b=(a.b+b.b+1)/2;
+   }
+  }
+  if(fwrite(r.out.data(),3,w*h,stdout)!=size_t(w*h))return 1;
+ }
+}
