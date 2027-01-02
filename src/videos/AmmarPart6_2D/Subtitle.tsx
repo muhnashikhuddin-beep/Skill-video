@@ -15,7 +15,6 @@ import { AP6_TRANSCRIPT } from "./transcript";
  * - Pada adegan senja dan malam: teks #F4C477 + kata aktif #FFE963
  *   dengan bayangan gelap tegas agar mudah terbaca di HP.
  * - Pada adegan terang dan kertas: teks #1E1D1B + kata aktif #2C5E4F.
- * Memberi jarak kanan aman agar tidak bertabrakan dengan watermark [MN] @nashih.muh.
  */
 export const Subtitle: React.FC = () => {
   const frame = useCurrentFrame();

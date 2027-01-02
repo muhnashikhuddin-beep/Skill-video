@@ -97,7 +97,6 @@ export const AmmarPart6_2D: React.FC = () => {
       {/* Subtitle progresif per kata (otomatis disembunyikan saat lafaz Arab & EndCard) */}
       <Subtitle />
 
-      {/* Watermark monogram MN asli pojok kanan bawah (opacity 0.35 sesuai 2d-edukasi.md) */}
       <Watermark />
     </AbsoluteFill>
   );
