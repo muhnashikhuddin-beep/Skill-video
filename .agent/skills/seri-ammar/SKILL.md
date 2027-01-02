@@ -5,6 +5,14 @@ description: Gunakan untuk membuat atau merevisi seri video vertikal Ammar bin Y
 
 # Seri Ammar bin Yasir
 
+## Standar animasi Ammar R15 untuk Part 6, Part 7 dan lanjutan
+
+- Render vertikal 1080 × 1920 pada 30 fps. Pertahankan rekaman, urutan narasi, teks Arab, terjemahan dan rujukan. Gunakan animasi 3D sepanjang video, termasuk selama kutipan dan penutup. Hilangkan tasyjir dan kartu statis. Letakkan kutipan dan rujukan di atas adegan bergerak tanpa menutup wajah. Aturan ini mendahului petunjuk kartu dan ilustrasi lama di bawah.
+- Gunakan satu monogram MN asli melalui `src/components/AmmarWatermark.tsx`. Titik tengahnya tepat di tengah layar, lebar sepertiga kanvas (360 px di 1080 px), tinggi proporsional, transparansi 90% (opacity 0.10). Tanpa nama akun, tanpa logo sudut. Terapkan sekali di lapisan layar setelah gerakan kamera. Jika merakit lewat FFmpeg, gunakan PNG transparan asli, skala 360:-1 pada Full HD, colorchannelmixer=aa=0.10 dan overlay=(W-w)/2:(H-h)/2. Mulai dari gambar bersih agar logo tidak bertumpuk.
+- Saat tangan di dada, arahkan telapak ke kain. Bedakan empat jari beruas dengan panjang bervariasi dan ibu jari yang terpisah. Rilekskan tangan yang turun. Periksa pergelangan dari depan dan samping, kontak kedua tangan dengan mangkuk, genggaman tombak dan perpindahan properti. Hindari jari menembus jenggot atau pakaian.
+- Jangan tampilkan tubuh, tangan atau bayangan Nabi ﷺ. Fokuskan kamera pada Ammar saat menerima pesan. Di Badar, tampilkan Umayyah sebagai tawanan tanpa senjata yang dilindungi Abdurrahman bin Auf. Hindari menetapkan pemberi pukulan terakhir tanpa rujukan.
+- Cek awal, pertengahan, akhir dan kedua sisi setiap perpindahan adegan. Pastikan posisi MN tetap, audio sinkron dan penutup bergerak. Komposisi Remotion lama yang masih memakai kartu perlu disesuaikan sebelum dijadikan master 3D.
+
 ## Animasi Remotion Part 7
 Arah tubuh mengikuti tujuan gerak atau lawan interaksi. Kamera menentukan apa yang terlihat. Profil penuh, wajah, bahu dan punggung semuanya sah sesuai cerita. Hindari mengunci semua pemain ke satu sudut. Ikuti RIG_SPEC.md dan remotion-sejarah-2d3d untuk shot dan rig. Gunakan subtitle per kata amber/kuning pada latar gelap dan arang/hijau pada kertas. Tanpa putih, kotak atau garis bawah. Ketentuan ini berlaku khusus subtitle Part 7, terpisah dari gaya judul dan lafaz Arab.
 
@@ -21,7 +29,7 @@ Ikuti versi akhir Part 1 dan Part 2. Jika pengguna meminta revisi satu bagian, p
 - Gunakan 1080 × 1920, 30 fps. Pilih gambar sesuai peristiwa dari unggahan pengguna, public/images/ammar/part1/ dan public/scenes/. Periksa isi gambar sebelum menetapkan tokoh. Gunakan gerak kamera lembut dan transisi silang sekitar 10 frame di jeda narasi.
 - Saat tokoh lama kembali, gunakan aset asli. Untuk Bilal, gunakan public/images/bilal/part1/06-iman-tak-tergoyahkan.png dan 02-batu-besar-dada.png sesuai adegan. Untuk Abu Bakar gunakan 07-abu-bakar-melintas.png dari folder yang sama.
 - Tambahkan ilustrasi jika adegan belum terwakili. Jadikan gambar yang sudah disetujui sebagai referensi wajah, usia, pakaian, tinta sepia dan cat air hangat. Saat narasi menyebut Rasulullah ﷺ, gunakan suasana tempat tanpa menggambar sosok beliau.
-- Pakai monogram MN asli di kanan bawah melalui src/components/WatermarkOverlay.tsx atau aset MN. Hindari watermark ganda.
+- Ikuti aturan monogram MN di atas untuk semua render baru seri Ammar.
 
 ## Subtitle besar untuk HP
 
@@ -42,9 +50,9 @@ Acuan berikut memakai piksel desain untuk kanvas 1080 × 1920. Di libass, mulai 
 - Gunakan Amiri untuk Arab dan simbol ﷺ. Atur RTL, unicode-bidi isolate, letter-spacing 0 dan line-height 1,85–1,9. Periksa harakat, arah tanda baca dan sambungan huruf. Doa pendek tetap satu baris dengan kemunculan bertahap dari kanan. Untuk hadis panjang tampilkan satu frasa per waktu pada baris yang sama. Tampilkan terjemahan ketika dibacakan. Hindari pengulangan dengan transliterasi di bawah.
 - Cocokkan redaksi dan sumber dengan suara. Contoh Part 2 menyebut Khabbab dalam riwayat Mujahid. Jangan pasangkan daftar tersebut dengan redaksi Ibnu Mas’ud yang menyebut al-Miqdad. Sampaikan kepada pengguna jika ada perbedaan atau rujukan belum dapat diverifikasi.
 
-## Kartu penutup gaya Bilal
+## Kartu penutup gaya Bilal untuk episode ilustrasi lama
 
-Untuk episode bersambung, mulai transisi silang sekitar 0,32 detik menjelang ajakan terakhir. Biarkan suara berlanjut. Ganti ilustrasi, label part dan subtitle biasa dengan kartu kertas krem bertekstur, lipatan tipis dan monogram MN di kanan bawah. Hindari bingkai hitam. Lihat src/components/bilal/BilalPart1EndCard.tsx sebagai acuan.
+Untuk episode bersambung, mulai transisi silang sekitar 0,32 detik menjelang ajakan terakhir. Biarkan suara berlanjut. Ganti ilustrasi, label part dan subtitle biasa dengan kartu kertas krem bertekstur, lipatan tipis dan monogram MN sesuai standar seri. Hindari bingkai hitam. Lihat src/components/bilal/BilalPart1EndCard.tsx sebagai acuan.
 
 Gunakan tinta cokelat tua dan rata tengah. Berikut posisi pusat vertikal dan ukuran ASS pada hasil Part 1.
 
