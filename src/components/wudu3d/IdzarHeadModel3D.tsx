@@ -9,13 +9,15 @@ export interface IdzarHeadModel3DProps {
 }
 
 /**
- * Model kepala 3D profil samping untuk Adegan 3 ("Bedah" Batas Wajah):
- * - Berputar perlahan agar bentuk daun telinga sangat jelas.
+ * Model kepala 3D profil samping untuk Adegan 3 ("Bedah" Batas Kepala vs Wajah / 'Idzar):
+ * - Menampilkan **Kepala (Rambut Kepala)** di bagian atas/belakang kepala secara jelas
+ *   beserta garis batas sejajar puncak telinga, sehingga penonton langsung paham
+ *   perbedaan antara rambut kepala (diusap) dan rambut 'idzar (dibasuh).
  * - Sorotan berurutan mengikuti ucapan Zainab:
- *   1. Daun telinga (patokan)
- *   2. Helai rambut halus الْعِذَارُ
+ *   1. Kepala / Rambut Kepala (batas atas, cukup diusap) & Daun Telinga (patokan)
+ *   2. Helai rambut halus الْعِذَارُ (sejajar daun telinga)
  *   3. Area Putih kontras di antara rambut & telinga
- *   4. Garis batas hijau melingkari keduanya ("Termasuk Wajah")
+ *   4. Garis batas hijau melingkari 'idzar + area putih ("Termasuk Wajah")
  */
 export const IdzarHeadModel3D: React.FC<IdzarHeadModel3DProps> = ({
   position = [0, 1.92, -0.3],
@@ -26,10 +28,11 @@ export const IdzarHeadModel3D: React.FC<IdzarHeadModel3DProps> = ({
   if (!visible) return null;
 
   const pulse = 0.5 + 0.5 * Math.sin(frame * 0.18);
-  // Rotasi lembut agar daun telinga sangat jelas dilihat dari sudut samping-depan
-  const gentleTurn = Math.sin(localFrame * 0.025) * 0.22 - 0.16;
+  // Rotasi lembut agar kepala, 'idzar, dan daun telinga terlihat jelas dari sudut samping-depan
+  const gentleTurn = Math.sin(localFrame * 0.025) * 0.2 - 0.14;
 
-  const highlightEar = localFrame >= 10;
+  const highlightKepala = localFrame >= 8;
+  const highlightEar = localFrame >= 12;
   const highlightIdzar = localFrame >= 95;
   const highlightWhite = localFrame >= 195;
   const showGreenRing = localFrame >= 275;
@@ -45,11 +48,11 @@ export const IdzarHeadModel3D: React.FC<IdzarHeadModel3DProps> = ({
     <group position={position}>
       {/* Latar piringan fokus minimalis agar kontras dengan panggung yang meredup */}
       <mesh position={[0, 0, -0.65]}>
-        <circleGeometry args={[1.38, 36]} />
+        <circleGeometry args={[1.42, 36]} />
         <meshBasicMaterial color="#F8F6F1" transparent opacity={0.18} />
       </mesh>
       <mesh position={[0, 0, -0.6]}>
-        <torusGeometry args={[1.22, 0.015, 8, 44]} />
+        <torusGeometry args={[1.26, 0.015, 8, 44]} />
         <meshStandardMaterial color="#CBD5E1" transparent opacity={0.5} roughness={0.85} />
       </mesh>
 
@@ -61,16 +64,55 @@ export const IdzarHeadModel3D: React.FC<IdzarHeadModel3DProps> = ({
           <meshStandardMaterial color="#F2DEC9" roughness={0.85} />
         </mesh>
 
-        {/* Kepala utama */}
+        {/* Kepala utama (siluet wajah & kepala) */}
         <mesh position={[-0.06, 0.08, 0]} scale={[0.92, 1.08, 0.9]} castShadow>
           <sphereGeometry args={[0.72, 24, 20]} />
           <meshStandardMaterial color="#F4E2D0" roughness={0.84} metalness={0} />
         </mesh>
 
-        {/* Hijab penutup belakang kepala */}
-        <mesh position={[0.16, 0.18, -0.14]} scale={[0.95, 1.04, 0.92]}>
-          <sphereGeometry args={[0.68, 20, 18]} />
-          <meshStandardMaterial color="#B8D2CD" roughness={0.92} metalness={0} />
+        {/* === 1A. KEPALA / RAMBUT KEPALA (di atas garis batas kepala & belakang kepala) === */}
+        <group>
+          {/* Mahkota rambut kepala bagian atas */}
+          <mesh
+            position={[0.04, 0.36, -0.04]}
+            scale={[0.96, 0.86, 0.95]}
+            castShadow
+          >
+            <sphereGeometry args={[0.68, 22, 18, 0, Math.PI * 2, 0, Math.PI * 0.54]} />
+            <meshStandardMaterial
+              color="#4B3A2F"
+              emissive={highlightKepala && !highlightIdzar ? "#6366F1" : "#000000"}
+              emissiveIntensity={highlightKepala && !highlightIdzar ? 0.16 + pulse * 0.12 : 0}
+              roughness={0.88}
+              metalness={0}
+            />
+          </mesh>
+          {/* Bagian belakang rambut kepala (turun hingga belakang telinga) */}
+          <mesh
+            position={[0.22, 0.12, -0.14]}
+            scale={[0.88, 0.98, 0.86]}
+            castShadow
+          >
+            <sphereGeometry args={[0.62, 20, 16, -Math.PI * 0.45, Math.PI * 1.15, 0.15, Math.PI * 0.72]} />
+            <meshStandardMaterial
+              color="#3F3026"
+              emissive={highlightKepala && !highlightIdzar ? "#6366F1" : "#000000"}
+              emissiveIntensity={highlightKepala && !highlightIdzar ? 0.14 + pulse * 0.1 : 0}
+              roughness={0.9}
+              metalness={0}
+            />
+          </mesh>
+        </group>
+
+        {/* === GARIS BATAS PEMISAH KEPALA (ATAS) & WAJAH/'IDZAR (BAWAH) === */}
+        <mesh position={[-0.02, 0.3, 0.04]} rotation={[Math.PI / 2, 0, 0]} scale={[0.94, 0.92, 1]}>
+          <torusGeometry args={[0.68, 0.016, 8, 32, Math.PI * 0.82]} />
+          <meshStandardMaterial
+            color="#6366F1"
+            emissive="#4F46E5"
+            emissiveIntensity={0.45}
+            roughness={0.45}
+          />
         </mesh>
 
         {/* Siluet hidung di sisi kiri (menunjukkan arah hadap wajah) */}
@@ -89,9 +131,9 @@ export const IdzarHeadModel3D: React.FC<IdzarHeadModel3DProps> = ({
           <meshStandardMaterial color="#6B5546" roughness={0.9} />
         </mesh>
 
-        {/* === 3. AREA PUTIH (kontras jelas di antara rambut & telinga) === */}
-        <mesh position={[0.14, 0.05, 0.58]} rotation={[0, 0.24, 0]}>
-          <boxGeometry args={[0.15, 0.48, 0.05]} />
+        {/* === 3. AREA PUTIH (kontras jelas di antara rambut & telinga, bebas clipping) === */}
+        <mesh position={[0.15, 0.04, 0.625]} rotation={[0, 0.26, 0]}>
+          <boxGeometry args={[0.15, 0.46, 0.05]} />
           <meshStandardMaterial
             color={highlightWhite ? "#E0F2FE" : "#FFFDF8"}
             emissive={highlightWhite ? "#38BDF8" : "#000000"}
@@ -100,24 +142,24 @@ export const IdzarHeadModel3D: React.FC<IdzarHeadModel3DProps> = ({
           />
         </mesh>
 
-        {/* === 2. RAMBUT الْعِذَارُ (helaian silinder tipis rapi) === */}
-        <group position={[-0.02, 0.05, 0.61]} rotation={[0, 0.06, 0]}>
-          <mesh position={[0, 0, -0.02]}>
-            <boxGeometry args={[0.18, 0.5, 0.02]} />
+        {/* === 2. RAMBUT الْعِذَارُ (helaian silinder tipis rapi di bawah batas kepala, sejajar telinga) === */}
+        <group position={[-0.02, 0.04, 0.645]} rotation={[0, 0.06, 0]}>
+          <mesh position={[0, 0, -0.015]}>
+            <boxGeometry args={[0.18, 0.48, 0.02]} />
             <meshStandardMaterial
               color="#99F6E4"
               transparent
-              opacity={highlightIdzar ? 0.48 + pulse * 0.24 : 0.18}
+              opacity={highlightIdzar ? 0.48 + pulse * 0.24 : 0.22}
               roughness={0.85}
             />
           </mesh>
           {hairStrands.map((offsetX, idx) => (
             <mesh
               key={idx}
-              position={[offsetX, 0, 0.015]}
+              position={[offsetX, 0, 0.016]}
               rotation={[0, 0, idx % 2 === 0 ? 0.04 : -0.03]}
             >
-              <cylinderGeometry args={[0.013, 0.011, 0.48, 8]} />
+              <cylinderGeometry args={[0.013, 0.011, 0.46, 8]} />
               <meshStandardMaterial
                 color={idx % 2 === 0 ? "#4B3A2F" : "#6B5546"}
                 roughness={0.88}
@@ -126,8 +168,8 @@ export const IdzarHeadModel3D: React.FC<IdzarHeadModel3DProps> = ({
           ))}
         </group>
 
-        {/* === 1. DAUN TELINGA (jelas sebagai patokan) === */}
-        <group position={[0.31, 0.05, 0.5]} rotation={[0, 0.36, -0.08]}>
+        {/* === 1B. DAUN TELINGA (jelas sebagai patokan) === */}
+        <group position={[0.31, 0.04, 0.5]} rotation={[0, 0.36, -0.08]}>
           <mesh position={[0, 0, -0.015]} scale={[0.76, 1.1, 0.52]}>
             <sphereGeometry args={[0.19, 16, 14]} />
             <meshStandardMaterial
@@ -155,9 +197,9 @@ export const IdzarHeadModel3D: React.FC<IdzarHeadModel3DProps> = ({
         {/* === 4. GARIS BATAS HIJAU MELINGKARI 'IDZAR + AREA PUTIH ("Termasuk Wajah") === */}
         {showGreenRing && (
           <mesh
-            position={[0.07, 0.05, 0.66]}
+            position={[0.07, 0.04, 0.66]}
             rotation={[0, 0.14, 0]}
-            scale={[0.88 * ringProgress + 0.12, 1.18 * ringProgress + 0.12, 1]}
+            scale={[0.88 * ringProgress + 0.12, 1.16 * ringProgress + 0.12, 1]}
           >
             <torusGeometry args={[0.31, 0.024, 10, 32]} />
             <meshStandardMaterial

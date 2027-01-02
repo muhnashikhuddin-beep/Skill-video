@@ -565,41 +565,52 @@ export const Wudu3DOverlays: React.FC = () => {
         </div>
       )}
 
-      {/* === ADEGAN 3: Bedah Anatomi 3D (callout berurutan + cap ✅ + Kartu 1) === */}
+      {/* === ADEGAN 3: Bedah Anatomi 3D (Kepala vs 'Idzar + Daun Telinga + Area Putih + cap ✅) === */}
       {isScene3 && (
         <>
           <FloatingCallout
+            label="Kepala"
+            sublabel="Rambut kepala (cukup diusap)"
+            boxTop={392}
+            boxLeft={52}
+            lineStartX={355}
+            lineStartY={436}
+            dotX={538}
+            dotY={500}
+            localFrame={turnLocal - 8}
+          />
+          <FloatingCallout
             label="Daun Telinga"
             sublabel="Patokan batas"
-            boxTop={430}
-            boxRight={56}
-            lineStartX={810}
-            lineStartY={468}
-            dotX={658}
-            dotY={670}
+            boxTop={440}
+            boxRight={52}
+            lineStartX={880}
+            lineStartY={535}
+            dotX={805}
+            dotY={940}
             localFrame={turnLocal - 12}
           />
           <FloatingCallout
             label="الْعِذَارُ"
-            sublabel="Rambut sejajar telinga"
+            sublabel="Rambut sejajar telinga (wajib dibasuh)"
             isArabic
-            boxTop={430}
-            boxLeft={52}
-            lineStartX={298}
-            lineStartY={490}
-            dotX={518}
-            dotY={665}
+            boxTop={610}
+            boxLeft={44}
+            lineStartX={280}
+            lineStartY={720}
+            dotX={505}
+            dotY={910}
             localFrame={turnLocal - 95}
           />
           <FloatingCallout
             label="Area Putih"
             sublabel="Celah antara 'idzar & telinga"
-            boxTop={790}
-            boxRight={56}
+            boxTop={1210}
+            boxRight={52}
             lineStartX={760}
-            lineStartY={826}
-            dotX={592}
-            dotY={704}
+            lineStartY={1210}
+            dotX={645}
+            dotY={1085}
             localFrame={turnLocal - 195}
           />
 
@@ -607,21 +618,21 @@ export const Wudu3DOverlays: React.FC = () => {
             <div
               style={{
                 position: "absolute",
-                top: 840,
+                top: 1225,
                 left: SAFE_ZONE.left,
-                transform: `scale(${s3StampPop}) rotate(-4deg)`,
+                transform: `scale(${s3StampPop}) rotate(-3deg)`,
                 backgroundColor: "#ECFDF5",
                 border: "4px solid #10B981",
                 boxShadow: "0 12px 26px -10px rgba(16, 185, 129, 0.45)",
                 borderRadius: 20,
                 padding: "10px 24px",
-                fontSize: 30,
+                fontSize: 28,
                 fontWeight: 800,
                 color: "#047857",
                 zIndex: 26,
               }}
             >
-              ✅ Termasuk Wajah
+              ✅ &#39;Idzar = Termasuk Wajah
             </div>
           )}
 

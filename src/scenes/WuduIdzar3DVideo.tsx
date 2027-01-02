@@ -25,6 +25,7 @@ import { HairCrossSection3D } from "../components/wudu3d/HairCrossSection3D";
 import { IdzarHeadModel3D } from "../components/wudu3d/IdzarHeadModel3D";
 import { Wudu3DOverlays } from "../components/wudu3d/Wudu3DOverlays";
 import { WuduStage3D } from "../components/wudu3d/WuduStage3D";
+import { WatermarkOverlay } from "../components/WatermarkOverlay";
 
 /**
  * Kamera dinamis (anti-kaku) per adegan:
@@ -114,17 +115,17 @@ const CameraRig: React.FC<{
     lx = interpolate(z, [0, 1], [0.15, 0.72]);
     ly = 1.48;
   } else if (turnId === 3) {
-    // Zoom-in fokus ke model kepala/telinga 3D (tanpa karakter!)
+    // Zoom-in fokus ke model kepala/telinga 3D (menampilkan Kepala & 'Idzar secara utuh)
     const z = interpolate(turnLocal, [0, 24], [0, 1], {
       extrapolateLeft: "clamp",
       extrapolateRight: "clamp",
       easing: Easing.out(Easing.cubic),
     });
-    px = interpolate(z, [0, 1], [0.25, -0.05]);
-    py = 1.92;
-    pz = interpolate(z, [0, 1], [4.6, 2.75]);
+    px = interpolate(z, [0, 1], [0.25, -0.06]);
+    py = 1.96;
+    pz = interpolate(z, [0, 1], [4.6, 3.45]);
     lx = 0;
-    ly = 1.92;
+    ly = 1.96;
     lz = -0.3;
   } else if (turnId === 4) {
     if (turnLocal < 65) {
@@ -399,6 +400,9 @@ export const WuduIdzar3DVideo: React.FC = () => {
 
       {/* Overlay 2D */}
       <Wudu3DOverlays />
+
+      {/* Watermark wajib di layer paling atas */}
+      <WatermarkOverlay tone="light-bg" />
     </AbsoluteFill>
   );
 };
