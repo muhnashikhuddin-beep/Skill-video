@@ -138,6 +138,13 @@ import { AmmarPart6_2D } from "./videos/AmmarPart6_2D/AmmarPart6_2D";
 import { AP6_CANVAS } from "./videos/AmmarPart6_2D/theme";
 import { AmmarPart7_2D } from "./videos/AmmarPart7_2D/AmmarPart7_2D";
 import { AP7_CANVAS } from "./videos/AmmarPart7_2D/theme";
+import { NabiIbrahimPart1 } from "./videos/NabiIbrahimPart1/NabiIbrahimPart1";
+import {
+  NIB1_FPS,
+  NIB1_HEIGHT,
+  NIB1_TOTAL_FRAMES,
+  NIB1_WIDTH,
+} from "./videos/NabiIbrahimPart1/theme";
 
 const iltifatTiming = iltifatTimingJson as IltifatTiming;
 
@@ -580,6 +587,14 @@ export const RemotionRoot: React.FC = () => {
         fps={AP7_CANVAS.fps}
         width={AP7_CANVAS.width}
         height={AP7_CANVAS.height}
+      />
+      <Composition
+        id="NabiIbrahimPart1"
+        component={NabiIbrahimPart1}
+        durationInFrames={NIB1_TOTAL_FRAMES}
+        fps={NIB1_FPS}
+        width={NIB1_WIDTH}
+        height={NIB1_HEIGHT}
       />
     </>
   );

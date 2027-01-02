@@ -192,6 +192,69 @@ export const CHARACTER_PRESETS = {
     sleeveStyle: "armored",
     defaultProp: "sword",
   },
+
+  /** Syaikh Husain al-Jisr (Ulama Abad ke-19, pengarang Al-Hushun Al-Hamidiyah) */
+  husain_al_jisr: {
+    id: "husain_al_jisr",
+    gender: "male",
+    ageGroup: "elderly",
+    scale: 1.0,
+    shoulderScale: 0.98,
+    spinePitch: 5,
+    strideStrength: 0.72,
+    skinTone: "#C69572",
+    headwear: "turban_tail",
+    headwearColor: "#F5EFE6",
+    headwearAccentColor: "#B85D43",
+    beardStyle: "long_white",
+    outfit: "daily_robe",
+    robeColor: "#2B3A4A", // Jubah ulama biru-arang berwibawa
+    leatherColor: "#5C3D28",
+    shawlColor: "#B85D43", // Selendang terakota hangat
+    sleeveStyle: "wide_drape",
+    defaultProp: "staff",
+  },
+
+  /** Nabi Ibrahim AS (ditampilkan bermartabat: jubah putih-krem bercahaya, tampak belakang/siluet) */
+  ibrahim_prophet: {
+    id: "ibrahim_prophet",
+    gender: "male",
+    ageGroup: "adult",
+    scale: 1.04,
+    shoulderScale: 1.02,
+    spinePitch: 0,
+    strideStrength: 0.85,
+    skinTone: "#C48E68",
+    headwear: "turban_tail",
+    headwearColor: "#FFF6E5",
+    headwearAccentColor: "#D4B475",
+    beardStyle: "full_black",
+    outfit: "daily_robe",
+    robeColor: "#F5EAD4",
+    shawlColor: "#D4B475",
+    sleeveStyle: "wide_drape",
+    defaultProp: "none",
+  },
+
+  /** Pemikir / Ilmuwan Materialis Abad ke-19 */
+  scholar_19c: {
+    id: "scholar_19c",
+    gender: "male",
+    ageGroup: "adult",
+    scale: 1.0,
+    shoulderScale: 1.0,
+    spinePitch: 2,
+    strideStrength: 0.95,
+    skinTone: "#CFA282",
+    headwear: "none",
+    headwearColor: "#2D3138",
+    beardStyle: "short_black",
+    outfit: "daily_robe",
+    robeColor: "#3A3F47",
+    shawlColor: "#4A5D6E",
+    sleeveStyle: "standard",
+    defaultProp: "none",
+  },
 } satisfies Record<string, CharacterConfig>;
 
 export type CharacterPresetId = keyof typeof CHARACTER_PRESETS;
