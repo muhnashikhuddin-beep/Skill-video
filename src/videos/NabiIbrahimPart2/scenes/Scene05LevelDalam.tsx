@@ -1,7 +1,7 @@
 import React from "react";
 import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SceneHeader } from "../Background";
-import { AnimatedCoolFireBg } from "../components/AnimatedCoolFireBg";
+import { FireVideoBg } from "../components/FireVideoBg";
 import { NIB2_COLORS, NIB2_FONTS, NIB2_MOTION, NIB2_SCENES } from "../theme";
 
 export const Scene05LevelDalam: React.FC = () => {
@@ -15,7 +15,7 @@ export const Scene05LevelDalam: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      <AnimatedCoolFireBg dimOverlayOpacity={0.44} bottomVignetteOpacity={0.86} />
+      <FireVideoBg mode="cool" dimOverlayOpacity={0.42} bottomVignetteOpacity={0.86} />
       <SceneHeader
         sceneNumber={NIB2_SCENES.levelDalam.number}
         sceneLabel={NIB2_SCENES.levelDalam.label}

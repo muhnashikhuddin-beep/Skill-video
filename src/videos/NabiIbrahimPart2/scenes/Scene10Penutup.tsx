@@ -1,11 +1,11 @@
 import React from "react";
 import { AbsoluteFill, spring, useCurrentFrame, useVideoConfig } from "remotion";
 import { SceneHeader } from "../Background";
-import { AnimatedCoolFireBg } from "../components/AnimatedCoolFireBg";
+import { FireVideoBg } from "../components/FireVideoBg";
 import { NIB2_COLORS, NIB2_FONTS, NIB2_MOTION, NIB2_SCENES } from "../theme";
 
 /**
- * Scene 10 — Kesimpulan Akhir di atas AnimatedCoolFireBg (164.20 -> 173.51s, 279f).
+ * Scene 10 — Kesimpulan Akhir di atas video api hangat -> dingin (164.20 -> 173.51s, 279f).
  */
 export const Scene10Penutup: React.FC = () => {
   const frame = useCurrentFrame();
@@ -17,7 +17,7 @@ export const Scene10Penutup: React.FC = () => {
 
   return (
     <AbsoluteFill>
-      <AnimatedCoolFireBg dimOverlayOpacity={0.22} bottomVignetteOpacity={0.86} />
+      <FireVideoBg mode="warm-to-cool" dimOverlayOpacity={0.28} bottomVignetteOpacity={0.86} />
       <SceneHeader
         sceneNumber={NIB2_SCENES.penutup.number}
         sceneLabel={NIB2_SCENES.penutup.label}
