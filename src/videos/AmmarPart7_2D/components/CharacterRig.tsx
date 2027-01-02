@@ -1510,15 +1510,18 @@ function renderCharacterRig(
         const z = 0.036 - i*0.024;
         const length = [0.099,0.108,0.10,0.084][i];
         const a = bonePt(hand,[0,-0.029,z]);
-        const b = bonePt(hand,[-sideSign*0.007,-length*0.72,z*1.09]);
-        const c = bonePt(hand,[-sideSign*0.027,-length,z*1.08]);
-        smoothCapsule(a,b,0.014,0.0115,skinCol,12);
-        smoothCapsule(b,c,0.0115,0.0098,skinWarm,12);
-        smoothEllipsoid(c,0.01,0.01,0.01,skinCol,m3Identity(),10,6);
+        const curl = sideSign * (0.023 + i * 0.003);
+        const b = bonePt(hand,[-curl*0.16,-length*0.63,z*1.10]);
+        const c = bonePt(hand,[-curl*0.53,-length*0.87,z*1.15]);
+        const tip = bonePt(hand,[-curl,-length,z*1.17]);
+        smoothCapsule(a,b,0.012,0.011,skinCol,12);
+        smoothCapsule(b,c,0.011,0.010,skinWarm,12);
+        smoothCapsule(c,tip,0.010,0.009,skinCol,12);
+        smoothEllipsoid(tip,0.009,0.009,0.009,skinCol,m3Identity(),10,6);
       }
       const t = bonePt(hand,[-sideSign*0.027,-0.008,0.055]);
       smoothCapsule(handCenter,t,0.021,0.016,skinCol,12);
-      smoothCapsule(t,bonePt(hand,[-sideSign*0.04,-0.05,0.063]),0.016,0.012,skinWarm,12);
+      smoothCapsule(t,bonePt(hand,[-sideSign*0.041,-0.045,0.074]),0.016,0.012,skinWarm,12);
     } else {
       smoothEllipsoid(handCenter,0.043,0.05,0.034,skinCol,hand.m,18,9);
     }
