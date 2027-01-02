@@ -1,25 +1,117 @@
 [
-  { "label": "hook-kompor", "phrase": "api kompor", "triggerSec": 2.48 },
-  { "label": "hook-unggun", "phrase": "api ungun raksasa", "triggerSec": 8.52 },
-  { "label": "ibrahim-selamat", "phrase": "nabi Ibrahim", "triggerSec": 14.28 },
-  { "label": "quran-arab", "phrase": "Kulna yana rukuni", "triggerSec": 24.56 },
-  { "label": "quran-arti", "phrase": "jadilah kau dingin", "triggerSec": 33.80 },
-  { "label": "ulama-husain", "phrase": "Sheikh Hussein al-Jisr", "triggerSec": 45.90 },
-  { "label": "ulama-kitab", "phrase": "al-Husun al-Hamidiyah", "triggerSec": 49.52 },
-  { "label": "teori-1-oksidasi", "phrase": "teori oksidasi", "triggerSec": 60.70 },
-  { "label": "teori-1-reaksi", "phrase": "gas oksigen", "triggerSec": 70.88 },
-  { "label": "teori-2-gerak", "phrase": "teori gerak panas", "triggerSec": 73.14 },
-  { "label": "teori-2-partikel", "phrase": "partikel-partikel kecil", "triggerSec": 86.08 },
-  { "label": "materialis-tolak", "phrase": "kalangan materialis", "triggerSec": 91.04 },
-  { "label": "kunang-kitab", "phrase": "kunang-kunang", "triggerSec": 116.32 },
-  { "label": "kunang-fosfor", "phrase": "zat phosphor", "triggerSec": 119.50 },
-  { "label": "kunang-dingin", "phrase": "cahayanya dingin", "triggerSec": 121.62 },
-  { "label": "partikel-panas", "phrase": "panas yang membakar", "triggerSec": 135.58 },
-  { "label": "partikel-dingin", "phrase": "dingin ekstrim", "triggerSec": 139.58 },
-  { "label": "partikel-tanya", "phrase": "menentukan beda hasilnya", "triggerSec": 142.42 },
-  { "label": "mukhasshis-benda", "phrase": "Benda mati", "triggerSec": 148.46 },
-  { "label": "mukhasshis-term", "phrase": "al-Muhossis", "triggerSec": 154.56 },
-  { "label": "mukhasshis-allah", "phrase": "Yaitu Allah Huta Allah", "triggerSec": 159.44 },
-  { "label": "cliffhanger-modern", "phrase": "fisikawan dan kimiawan modern", "triggerSec": 166.72 },
-  { "label": "cliffhanger-part2", "phrase": "Part 2", "triggerSec": 173.08 }
+  {
+    "label": "hook-api",
+    "phrase": "tersentuh api",
+    "triggerSec": 2.02
+  },
+  {
+    "label": "hook-unggun",
+    "phrase": "api ungun raksasa",
+    "triggerSec": 8.25
+  },
+  {
+    "label": "ibrahim-selamat",
+    "phrase": "nabi Ibrahim",
+    "triggerSec": 14.01
+  },
+  {
+    "label": "quran-arab",
+    "phrase": "Kulna yana rukuni",
+    "triggerSec": 24.29
+  },
+  {
+    "label": "quran-arti",
+    "phrase": "jadilah kau dingin",
+    "triggerSec": 33.53
+  },
+  {
+    "label": "ulama-husain",
+    "phrase": "Sheikh Hussein al-Jisr",
+    "triggerSec": 45.63
+  },
+  {
+    "label": "ulama-kitab",
+    "phrase": "al-Husun al-Hamidiyah",
+    "triggerSec": 49.26
+  },
+  {
+    "label": "teori-1-oksidasi",
+    "phrase": "teori oksidasi",
+    "triggerSec": 60.44
+  },
+  {
+    "label": "teori-1-reaksi",
+    "phrase": "gas oksigen",
+    "triggerSec": 70.61
+  },
+  {
+    "label": "teori-2-gerak",
+    "phrase": "teori gerak panas",
+    "triggerSec": 72.88
+  },
+  {
+    "label": "teori-2-partikel",
+    "phrase": "partikel-partikel kecil",
+    "triggerSec": 85.81
+  },
+  {
+    "label": "materialis-tolak",
+    "phrase": "kalangan materialis",
+    "triggerSec": 90.78
+  },
+  {
+    "label": "kunang-kitab",
+    "phrase": "kunang-kunang",
+    "triggerSec": 116.05
+  },
+  {
+    "label": "kunang-fosfor",
+    "phrase": "zat phosphor",
+    "triggerSec": 119.23
+  },
+  {
+    "label": "kunang-dingin",
+    "phrase": "cahayanya dingin",
+    "triggerSec": 121.36
+  },
+  {
+    "label": "partikel-panas",
+    "phrase": "panas yang membakar",
+    "triggerSec": 135.32
+  },
+  {
+    "label": "partikel-dingin",
+    "phrase": "dingin ekstrim",
+    "triggerSec": 139.32
+  },
+  {
+    "label": "partikel-tanya",
+    "phrase": "menentukan beda hasilnya",
+    "triggerSec": 142.16
+  },
+  {
+    "label": "mukhasshis-benda",
+    "phrase": "Benda mati",
+    "triggerSec": 148.2
+  },
+  {
+    "label": "mukhasshis-term",
+    "phrase": "al-Muhossis",
+    "triggerSec": 154.3
+  },
+  {
+    "label": "mukhasshis-allah",
+    "phrase": "Yaitu Allah Huta Allah",
+    "triggerSec": 159.18
+  },
+  {
+    "label": "cliffhanger-modern",
+    "phrase": "fisikawan dan kimiawan modern",
+    "triggerSec": 166.46
+  },
+  {
+    "label": "cliffhanger-part2",
+    "phrase": "Part 2",
+    "triggerSec": 172.82
+  }
 ]

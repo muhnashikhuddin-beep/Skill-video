@@ -28,24 +28,24 @@ export const Scene08Partikel: React.FC = () => {
     config: NIB1_MOTION.springCalm,
   });
   const sBranch1 = spring({
-    frame: Math.max(0, Math.round((absSec - 133.2) * fps)),
+    frame: Math.max(0, Math.round((absSec - 132.94) * fps)),
     fps,
     config: NIB1_MOTION.springCalm,
   });
   const sBranch2 = spring({
-    frame: Math.max(0, Math.round((absSec - 137.3) * fps)),
+    frame: Math.max(0, Math.round((absSec - 137.04) * fps)),
     fps,
     config: NIB1_MOTION.springCalm,
   });
   const sQuestion = spring({
-    frame: Math.max(0, Math.round((absSec - 141.8) * fps)),
+    frame: Math.max(0, Math.round((absSec - 141.54) * fps)),
     fps,
     config: NIB1_MOTION.springSnappy,
   });
 
-  const showB1 = absSec >= 133.2;
-  const showB2 = absSec >= 137.3;
-  const showQ = absSec >= 141.8;
+  const showB1 = absSec >= 132.94;
+  const showB2 = absSec >= 137.04;
+  const showQ = absSec >= 141.54;
 
   const scanW = 884;
   const scanH = Math.round(scanW / NIB1_KITAB_ASSETS.partikelAspect);

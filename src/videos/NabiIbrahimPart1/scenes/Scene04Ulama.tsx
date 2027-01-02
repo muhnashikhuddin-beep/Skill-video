@@ -19,7 +19,7 @@ import {
 } from "../theme";
 
 /**
- * Scene 04 — Syaikh Husain al-Jisr & Kitab Al-Hushun Al-Hamidiyah (36.80 -> 51.20s, 432f).
+ * Scene 04 — Syaikh Husain al-Jisr & Kitab Al-Hushun Al-Hamidiyah (36.80 -> 50.940s, 432f).
  * Still-life editorial atmosferik tanpa karakter orang-orangan dan tanpa spotlight kerucut:
  * meja/rehal kayu minimalis, sampul Al-Hushun Al-Hamidiyah (1888 M), lentera kuning hangat,
  * gradasi radial halus, serta partikel debu cahaya melayang pelan.
@@ -54,8 +54,8 @@ export const Scene04Ulama: React.FC = () => {
     config: NIB1_MOTION.springCalm,
   });
 
-  // Penekanan lembut ketika narator menyebut "Al-Hushun Al-Hamidiyah" di ~49.5s
-  const bookHighlight = interpolate(absSec, [47.8, 49.5, 51.2], [0, 1, 0.7], {
+  // Penekanan lembut ketika narator menyebut "Al-Hushun Al-Hamidiyah" di ~49.23s
+  const bookHighlight = interpolate(absSec, [47.53, 49.23, 50.94], [0, 1, 0.7], {
     extrapolateLeft: "clamp",
     extrapolateRight: "clamp",
   });

@@ -23,16 +23,16 @@ export const Scene09Mukhasshis: React.FC = () => {
   const { fps } = useVideoConfig();
   const absSec = NIB1_SCENES.mukhasshis.startSec + frame / fps;
 
-  const kitabStartFrame = Math.round((150.0 - NIB1_SCENES.mukhasshis.startSec) * fps); // 186f
+  const kitabStartFrame = Math.round((149.74 - NIB1_SCENES.mukhasshis.startSec) * fps); // 186f
   const isKitabPhase = frame >= kitabStartFrame;
 
   const s1 = spring({
-    frame: Math.max(0, Math.round((absSec - 145.4) * fps)),
+    frame: Math.max(0, Math.round((absSec - 145.14) * fps)),
     fps,
     config: NIB1_MOTION.springCalm,
   });
   const s2 = spring({
-    frame: Math.max(0, Math.round((absSec - 148.3) * fps)),
+    frame: Math.max(0, Math.round((absSec - 148.04) * fps)),
     fps,
     config: NIB1_MOTION.springCalm,
   });
@@ -97,7 +97,7 @@ export const Scene09Mukhasshis: React.FC = () => {
             </div>
           </div>
 
-          {absSec >= 148.3 && (
+          {absSec >= 148.04 && (
             <>
               <div
                 style={{

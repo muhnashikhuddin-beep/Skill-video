@@ -26,35 +26,35 @@ export const Scene05DuaTeori: React.FC = () => {
   const absSec = NIB1_SCENES.duaTeori.startSec + frame / fps;
 
   const sRoot = spring({
-    frame: Math.max(0, Math.round((absSec - 52.0) * fps)),
+    frame: Math.max(0, Math.round((absSec - 51.73) * fps)),
     fps,
     config: NIB1_MOTION.springCalm,
   });
   const sC1 = spring({
-    frame: Math.max(0, Math.round((absSec - 59.7) * fps)),
+    frame: Math.max(0, Math.round((absSec - 59.44) * fps)),
     fps,
     config: NIB1_MOTION.springCalm,
   });
   const sC1Detail = spring({
-    frame: Math.max(0, Math.round((absSec - 67.1) * fps)),
+    frame: Math.max(0, Math.round((absSec - 66.83) * fps)),
     fps,
     config: NIB1_MOTION.springCalm,
   });
   const sC2 = spring({
-    frame: Math.max(0, Math.round((absSec - 72.2) * fps)),
+    frame: Math.max(0, Math.round((absSec - 71.94) * fps)),
     fps,
     config: NIB1_MOTION.springCalm,
   });
   const sC2Detail = spring({
-    frame: Math.max(0, Math.round((absSec - 84.6) * fps)),
+    frame: Math.max(0, Math.round((absSec - 84.33) * fps)),
     fps,
     config: NIB1_MOTION.springCalm,
   });
 
-  const showC1 = absSec >= 59.7;
-  const showC1Detail = absSec >= 67.1;
-  const showC2 = absSec >= 72.2;
-  const showC2Detail = absSec >= 84.6;
+  const showC1 = absSec >= 59.44;
+  const showC1Detail = absSec >= 66.83;
+  const showC2 = absSec >= 71.94;
+  const showC2Detail = absSec >= 84.33;
 
   // Animasi partikel bergetar deterministik untuk cabang 2
   const vib = (idx: number) => Math.sin(frame * 0.45 + idx * 1.9) * 7;

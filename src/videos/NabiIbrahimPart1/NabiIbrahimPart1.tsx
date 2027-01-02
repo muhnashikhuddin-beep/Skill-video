@@ -20,7 +20,7 @@ import { Watermark } from "./Watermark";
  * Mukjizat Nabi Ibrahim AS Tidak Terbakar Api — Bedah Sains Abad 19 & Ilmu Kalam
  * dalam Kitab Al-Hushun Al-Hamidiyah (Syaikh Husain al-Jisr, Hlm. 74–76).
  *
- * Audio: public/audio/Nabi Ibrahim part 1.wav (173,69 detik) + EndCard (~2,61 detik).
+ * Audio: public/audio/Nabi Ibrahim part 1-cut.wav (173,425 detik) + EndCard (~2,61 detik).
  * Total: 176,30 detik / 5.289 frame @ 30 fps, 1080×1920 (9:16).
  */
 export const NabiIbrahimPart1: React.FC = () => {

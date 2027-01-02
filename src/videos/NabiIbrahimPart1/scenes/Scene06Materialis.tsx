@@ -50,7 +50,7 @@ export const Scene06Materialis: React.FC = () => {
   const absSec = NIB1_SCENES.materialis.startSec + frame / fps;
 
   const sCard = spring({
-    frame: Math.max(0, Math.round((absSec - 90.6) * fps)),
+    frame: Math.max(0, Math.round((absSec - 90.33) * fps)),
     fps,
     config: NIB1_MOTION.springCalm,
   });
@@ -61,9 +61,9 @@ export const Scene06Materialis: React.FC = () => {
     config: NIB1_MOTION.springCalm,
   });
 
-  const showOksigen = absSec >= 96.3;
-  const showPanas = absSec >= 97.3;
-  const showPasti = absSec >= 98.4;
+  const showOksigen = absSec >= 96.03;
+  const showPanas = absSec >= 97.03;
+  const showPasti = absSec >= 98.14;
 
   // Intensitas tabrakan meningkat ketika narator menyebut "pasti terbakar"
   const energyBoost = showPasti ? 1.45 : showPanas ? 1.2 : 1.0;

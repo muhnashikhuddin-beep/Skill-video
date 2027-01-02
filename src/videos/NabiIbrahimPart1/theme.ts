@@ -22,14 +22,14 @@ export const NIB1_FPS = 30;
 export const NIB1_WIDTH = 1080;
 export const NIB1_HEIGHT = 1920;
 
-export const NIB1_AUDIO_PATH = "audio/Nabi Ibrahim part 1.wav";
-export const NIB1_AUDIO_DURATION_SEC = 173.69;
-export const NIB1_END_CARD_START_SEC = 173.7;
-export const NIB1_TOTAL_DURATION_SEC = 176.3;
+export const NIB1_AUDIO_PATH = "audio/Nabi Ibrahim part 1-cut.wav";
+export const NIB1_AUDIO_DURATION_SEC = 173.425;
+export const NIB1_END_CARD_START_SEC = 173.43;
+export const NIB1_TOTAL_DURATION_SEC = 176.03;
 export const NIB1_TOTAL_FRAMES = Math.round(NIB1_TOTAL_DURATION_SEC * NIB1_FPS); // 5289
 
 /** Batas detik peralihan Scene 07a (kunang-kunang gelap) ke 07b (kitab kertas krem) */
-export const NIB1_KUNANG_KITAB_START_SEC = 113.5;
+export const NIB1_KUNANG_KITAB_START_SEC = 113.23;
 
 /** File video asli di folder public/ (dicek via PyAV metadata) */
 export const NIB1_VIDEO_ASSETS = {
@@ -132,17 +132,17 @@ const makeScene = (
 };
 
 export const NIB1_SCENES = {
-  hook: makeScene("hook", "01 / 10", "Ujian Api & Logika Manusia", 0.0, 12.6),
-  ibrahimFire: makeScene("ibrahimFire", "02 / 10", "Selamat di Lautan Api", 12.6, 19.8),
-  quran: makeScene("quran", "03 / 10", "QS. Al-Anbiya: 69", 19.8, 36.8),
-  ulama: makeScene("ulama", "04 / 10", "Syaikh Husain al-Jisr", 36.8, 51.2),
-  duaTeori: makeScene("duaTeori", "05 / 10", "Dua Teori Sains Abad 19", 51.2, 88.2),
-  materialis: makeScene("materialis", "06 / 10", "Penolakan Kaum Materialis", 88.2, 101.2),
-  kunang: makeScene("kunang", "07 / 10", "Logika 1 · Kunang-Kunang", 101.2, 125.5),
-  partikel: makeScene("partikel", "08 / 10", "Logika 2 · Gerak Partikel", 125.5, 143.8),
-  mukhasshis: makeScene("mukhasshis", "09 / 10", "Al-Mukhasshis · Sang Penentu", 143.8, 161.4),
-  cliffhanger: makeScene("cliffhanger", "10 / 10", "Tantangan Sains Modern", 161.4, 173.7),
-  endCard: makeScene("endCard", "TAMAT", "Bersambung ke Part 2", 173.7, 176.3),
+  hook: makeScene("hook", "01 / 10", "Ujian Api & Logika Manusia", 0.0, 12.33),
+  ibrahimFire: makeScene("ibrahimFire", "02 / 10", "Selamat di Lautan Api", 12.33, 19.54),
+  quran: makeScene("quran", "03 / 10", "QS. Al-Anbiya: 69", 19.54, 36.53),
+  ulama: makeScene("ulama", "04 / 10", "Syaikh Husain al-Jisr", 36.53, 50.94),
+  duaTeori: makeScene("duaTeori", "05 / 10", "Dua Teori Sains Abad 19", 50.94, 87.94),
+  materialis: makeScene("materialis", "06 / 10", "Penolakan Kaum Materialis", 87.94, 100.94),
+  kunang: makeScene("kunang", "07 / 10", "Logika 1 · Kunang-Kunang", 100.94, 125.23),
+  partikel: makeScene("partikel", "08 / 10", "Logika 2 · Gerak Partikel", 125.23, 143.54),
+  mukhasshis: makeScene("mukhasshis", "09 / 10", "Al-Mukhasshis · Sang Penentu", 143.54, 161.14),
+  cliffhanger: makeScene("cliffhanger", "10 / 10", "Tantangan Sains Modern", 161.14, 173.44),
+  endCard: makeScene("endCard", "TAMAT", "Bersambung ke Part 2", 173.44, 176.04),
 } as const;
 
 export const NIB1_KITAB_ASSETS = {
@@ -150,19 +150,19 @@ export const NIB1_KITAB_ASSETS = {
   kunangIbarot: "images/nabi-ibrahim/kitab-hlm74-kunang.png",
   kunangAspect: 4.2456,
   kunangHighlights: [
-    { leftPct: 4.22, topPct: 0, widthPct: 37.33, heightPct: 26.42, startSec: 116.0, endSec: 117.1 },
-    { leftPct: 68.89, topPct: 59.43, widthPct: 26.89, heightPct: 33.96, startSec: 117.5, endSec: 118.8 },
+    { leftPct: 4.22, topPct: 0, widthPct: 37.33, heightPct: 26.42, startSec: 115.73, endSec: 116.83 },
+    { leftPct: 68.89, topPct: 59.43, widthPct: 26.89, heightPct: 33.96, startSec: 117.23, endSec: 118.53 },
   ],
   partikelIbarot: "images/nabi-ibrahim/kitab-hlm75-partikel.png",
   partikelAspect: 6.2452,
   partikelHighlights: [
-    { leftPct: 67.07, topPct: 50, widthPct: 31.72, heightPct: 45.45, startSec: 134.9, endSec: 136.5 },
-    { leftPct: 11.86, topPct: 50, widthPct: 29.54, heightPct: 45.45, startSec: 139.0, endSec: 141.1 },
+    { leftPct: 67.07, topPct: 50, widthPct: 31.72, heightPct: 45.45, startSec: 134.64, endSec: 136.24 },
+    { leftPct: 11.86, topPct: 50, widthPct: 29.54, heightPct: 45.45, startSec: 138.74, endSec: 140.84 },
   ],
   mukhasshisIbarot: "images/nabi-ibrahim/kitab-hlm75-mukhasshis.png",
   mukhasshisAspect: 6.3684,
   mukhasshisHighlights: [
-    { leftPct: 32.69, topPct: 0, widthPct: 31.48, heightPct: 46.15, startSec: 152.0, endSec: 153.2 },
-    { leftPct: 55.93, topPct: 47.69, widthPct: 43.1, heightPct: 46.15, startSec: 159.4, endSec: 161.1 },
+    { leftPct: 32.69, topPct: 0, widthPct: 31.48, heightPct: 46.15, startSec: 151.74, endSec: 152.94 },
+    { leftPct: 55.93, topPct: 47.69, widthPct: 43.1, heightPct: 46.15, startSec: 159.14, endSec: 160.84 },
   ],
 } as const;

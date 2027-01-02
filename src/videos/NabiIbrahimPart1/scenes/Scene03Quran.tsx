@@ -31,12 +31,12 @@ export const Scene03Quran: React.FC = () => {
     config: NIB1_MOTION.springCalm,
   });
 
-  const p1 = absSec >= 24.3 ? 1 : 0;
-  const p2 = absSec >= 25.8 ? 1 : 0;
-  const p3 = absSec >= 28.1 ? 1 : 0;
+  const p1 = absSec >= 24.04 ? 1 : 0;
+  const p2 = absSec >= 25.54 ? 1 : 0;
+  const p3 = absSec >= 27.84 ? 1 : 0;
 
   const transSpring = spring({
-    frame: Math.max(0, Math.round((absSec - 30.5) * fps)),
+    frame: Math.max(0, Math.round((absSec - 30.23) * fps)),
     fps,
     config: NIB1_MOTION.springCalm,
   });
@@ -131,7 +131,7 @@ export const Scene03Quran: React.FC = () => {
         </div>
 
         {/* Kapsul Terjemahan (muncul saat narator membaca "Artinya...") */}
-        {absSec >= 30.5 && (
+        {absSec >= 30.23 && (
           <div
             style={{
               padding: "28px 34px",

@@ -33,13 +33,13 @@ export const Scene10Cliffhanger: React.FC = () => {
   });
 
   const sCard = spring({
-    frame: Math.max(0, Math.round((absSec - 166.2) * fps)),
+    frame: Math.max(0, Math.round((absSec - 165.94) * fps)),
     fps,
     config: NIB1_MOTION.springCalm,
   });
 
   const sPart2 = spring({
-    frame: Math.max(0, Math.round((absSec - 169.5) * fps)),
+    frame: Math.max(0, Math.round((absSec - 169.24) * fps)),
     fps,
     config: NIB1_MOTION.springSnappy,
   });
@@ -176,7 +176,7 @@ export const Scene10Cliffhanger: React.FC = () => {
           Bagaimana Jika Argumen Itu Dibawa ke Zaman Sekarang?
         </div>
 
-        {absSec >= 166.2 && (
+        {absSec >= 165.94 && (
           <div
             style={{
               padding: "26px 30px",
@@ -200,7 +200,7 @@ export const Scene10Cliffhanger: React.FC = () => {
       </div>
 
       {/* Tombol CTA besar & menonjol tepat di tengah layar di atas subtitle */}
-      {absSec >= 169.5 && (
+      {absSec >= 169.24 && (
         <div
           style={{
             position: "absolute",
