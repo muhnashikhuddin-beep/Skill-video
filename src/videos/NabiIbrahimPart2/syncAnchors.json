@@ -1,0 +1,20 @@
+[
+  { "label": "recap-husain", "phrase": "Shaykh Hussein al-Jisr", "triggerSec": 2.60 },
+  { "label": "recap-husun", "phrase": "al-Husun al-Hamidiyah", "triggerSec": 5.06 },
+  { "label": "modern-mekanisme", "phrase": "level mekanisme teknis", "triggerSec": 22.60 },
+  { "label": "bio-kunang", "phrase": "bioluminesensi", "triggerSec": 30.28 },
+  { "label": "bio-oksidasi", "phrase": "oksidasi exotermik", "triggerSec": 39.98 },
+  { "label": "termo-kinetik", "phrase": "energi kinetik", "triggerSec": 50.36 },
+  { "label": "level-bagaimana", "phrase": "bagaimana mekanismenya bekerja", "triggerSec": 66.82 },
+  { "label": "level-mukhasshis", "phrase": "al-Muhalsis", "triggerSec": 73.18 },
+  { "label": "konstanta-fisika", "phrase": "konstanta dasar fisika", "triggerSec": 90.72 },
+  { "label": "kitab-husun", "phrase": "dipegang Sheikh Hussein al-Jisr", "triggerSec": 108.38 },
+  { "label": "kitab-tahafut", "phrase": "Taha Futul Valasifah", "triggerSec": 111.48 },
+  { "label": "kitab-tuhfah", "phrase": "Tufatul Murid", "triggerSec": 115.36 },
+  { "label": "kaidah-1", "phrase": "La Tuhrikubitobahihah", "triggerSec": 119.06 },
+  { "label": "kaidah-2", "phrase": "Aindaah Labihah", "triggerSec": 130.24 },
+  { "label": "sunnah-pola", "phrase": "mencatat pola", "triggerSec": 140.98 },
+  { "label": "sunnah-khariq", "phrase": "khart kulada", "triggerSec": 149.04 },
+  { "label": "sunnah-ibrahim", "phrase": "dinginnya api Nabi Ibrahim", "triggerSec": 158.62 },
+  { "label": "penutup-allah", "phrase": "Allah yang memerintahkannya", "triggerSec": 171.64 }
+]

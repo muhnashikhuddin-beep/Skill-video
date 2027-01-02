@@ -145,6 +145,13 @@ import {
   NIB1_TOTAL_FRAMES,
   NIB1_WIDTH,
 } from "./videos/NabiIbrahimPart1/theme";
+import { NabiIbrahimPart2 } from "./videos/NabiIbrahimPart2/NabiIbrahimPart2";
+import {
+  NIB2_FPS,
+  NIB2_HEIGHT,
+  NIB2_TOTAL_FRAMES,
+  NIB2_WIDTH,
+} from "./videos/NabiIbrahimPart2/theme";
 
 const iltifatTiming = iltifatTimingJson as IltifatTiming;
 
@@ -595,6 +602,14 @@ export const RemotionRoot: React.FC = () => {
         fps={NIB1_FPS}
         width={NIB1_WIDTH}
         height={NIB1_HEIGHT}
+      />
+      <Composition
+        id="NabiIbrahimPart2"
+        component={NabiIbrahimPart2}
+        durationInFrames={NIB2_TOTAL_FRAMES}
+        fps={NIB2_FPS}
+        width={NIB2_WIDTH}
+        height={NIB2_HEIGHT}
       />
     </>
   );

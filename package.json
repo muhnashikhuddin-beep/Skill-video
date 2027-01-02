@@ -51,7 +51,8 @@
     "render:hushun-v2": "remotion render src/Root.tsx HushunV2 out/hushun_v2.mp4 --codec=h264 --crf=20",
     "render:aljam3": "remotion render src/Root.tsx Aljam3GeminiTutorial out/aljam3_gemini_tutorial.mp4 --codec=h264 --crf=20",
     "render:sembelihan": "remotion render src/Root.tsx FikihSembelihan out/fikih_sembelihan.mp4 --codec=h264 --crf=20",
-    "render:nabi-ibrahim-part1": "remotion render src/Root.tsx NabiIbrahimPart1 out/nabi_ibrahim_part1.mp4 --codec=h264 --crf=20 --pixel-format=yuv420p --audio-codec=aac"
+    "render:nabi-ibrahim-part1": "remotion render src/Root.tsx NabiIbrahimPart1 out/nabi_ibrahim_part1.mp4 --codec=h264 --crf=20 --pixel-format=yuv420p --audio-codec=aac",
+    "render:nabi-ibrahim-part2": "remotion render src/Root.tsx NabiIbrahimPart2 out/nabi_ibrahim_part2.mp4 --codec=h264 --crf=20 --pixel-format=yuv420p --audio-codec=aac"
   },
   "allowScripts": {
     "esbuild": false
