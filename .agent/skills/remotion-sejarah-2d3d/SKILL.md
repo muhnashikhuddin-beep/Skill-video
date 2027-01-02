@@ -1,6 +1,6 @@
 ---
 name: remotion-sejarah-2d3d
-description: Standar produksi video edukasi vertikal Remotion (1080×1920, 30 fps) bergaya kisah sejarah Islam / sahabat dengan mesin karakter 3D CPU depth-buffered (seperti Ammar Part 6 R10 & Part 7 Shiffin), latar Hijaz berlapis, karakter unik per peran (tinggi, lebar, warna, janggut, sorban/helm/keffiyeh), interaksi multi-aktor nyata (tanpa objek melayang), efek VisualFX deterministik (fractal branching, alpha masking, displacement mapping, procedural textures, soft shadows, ambient occlusion, planar reflection, flow map, volumetric light, emissive & bloom), subtitle per kata bersih tanpa kotak putih, watermark [MN] @nashih.muh, adab tanpa penggambaran Rasulullah ﷺ & tanpa gore, serta workflow render GitHub Actions manual.
+description: Standar produksi video edukasi vertikal Remotion (1080×1920, 30 fps) bergaya kisah sejarah Islam / sahabat dengan mesin karakter 3D CPU depth-buffered (seperti Ammar Part 6 R10 & Part 7 Shiffin), latar Hijaz berlapis, karakter unik per peran (tinggi, lebar, warna, janggut, sorban/helm/keffiyeh), interaksi multi-aktor nyata (tanpa objek melayang), efek VisualFX deterministik (fractal branching, alpha masking, displacement mapping, procedural textures, soft shadows, ambient occlusion, planar reflection, flow map, volumetric light, emissive & bloom), subtitle per kata bersih tanpa kotak putih, watermark MN sesuai seri, adab tanpa penggambaran Rasulullah ﷺ & tanpa gore, serta workflow render GitHub Actions manual.
 ---
 
 # Remotion Kisah Sejarah 2D/3D (Standar Part 6 R10 & Part 7)
@@ -33,7 +33,8 @@ Gunakan skill ini saat membuat, merevisi, atau merender episode video vertikal R
   - Di latar gelap/senja/malam: teks `#F4C477`, kata aktif `#FFE963` tanpa garis bawah, `textShadow: "0 2px 10px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.92)"`.
   - Di latar kertas terang (hadis): teks `#1E1D1B`, kata aktif `#2C5E4F`, tanpa shadow dan tanpa garis bawah.
   - Beri margin kanan ekstra (`right: SAFE_ZONE.right + 230`) agar tidak menabrak watermark.
-- **Watermark:** Monogram `MN` (`watermark-mn-light.png` untuk adegan gelap, `watermark-mn-dark.png` untuk kertas terang) + tulisan **`@nashih.muh`** di sampingnya, pojok kanan bawah di atas safe zone bawah.
+- **Watermark Ammar** mengikuti seri-ammar/SKILL.md. Gunakan satu MN di tengah, lebar ⅓ layar, transparansi 90% tanpa nama akun.
+- **Watermark seri lain:** Monogram `MN` (`watermark-mn-light.png` untuk adegan gelap, `watermark-mn-dark.png` untuk kertas terang) + tulisan **`@nashih.muh`** di sampingnya, pojok kanan bawah di atas safe zone bawah.
 
 ## 4. Mesin Karakter 3D CPU Depth-Buffered (`CharacterRig` / Part 6 R10)
 Acuan kode di repo:
