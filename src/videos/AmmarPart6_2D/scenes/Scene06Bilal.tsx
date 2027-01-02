@@ -436,8 +436,14 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
       const armed=!pose&&k===1&&!center;
       const carrying=!!pose&&!listen&&release<.72;
       const axis:V=extra?[.08,1,0]:[sign*cos(angle),sin(angle),-.065];
-      const palm=armed?unit(axis):carrying?up:unit(sub(hand,elbow));
-      const across=armed?unit(cross(palm,side)):carrying?side:unit(cross(palm,side));
+      const chest=k===1 ? (listen?smooth(31,82):build?smooth(146,187):0) : 0;
+      const resting=unit(sub(hand,elbow));
+      const onChest=unit(add(mul(spine,.48),mul(side,-.88)));
+      const palm=armed?unit(axis):carrying?up:unit(mix(resting,onChest,chest));
+      // Rotate the spread into the plane of the chest as the hand comes up.
+      const spread=unit(add(mul(spine,.88),mul(side,.48)));
+      const across=carrying?side:unit(mix(unit(cross(palm,side)),spread,chest));
+      const curl=unit(mix(mul(side,-k),mul(ahead,-1),chest));
       const outer=armed?side:carrying?up:side;
       oval(hand,.045,.055,.041,skin,palm,16);
       const digit=(a:V,b:V,c:V,d:V,r:number)=>{
@@ -455,12 +461,18 @@ function paint(pixels:Uint8ClampedArray,w:number,h:number,f:number,pose?:Pose){
           const q=add(hand,[u,0,.019*k]);
           digit(q,add(q,[.006,.023,.014*k]),add(q,[.009,length*.59,0]),add(q,[.005,length*.8,-.026*k]),.0125);
         }else{
-          const q=add(hand,add(mul(palm,.024),mul(across,u)));
-          digit(q,add(q,mul(palm,length*.43)),add(q,add(mul(palm,length*.74),mul(side,-k*.013))),
-            add(q,add(mul(palm,length*.86),mul(side,-k*.032))),.012);
+          const q=add(hand,add(mul(palm,.026),mul(across,u)));
+          const ray=unit(add(palm,mul(across,u*3.2)));
+          const bend=1-.76*chest;
+          digit(q,add(q,mul(ray,length*.43)),
+            add(q,add(mul(ray,length*.74),mul(curl,.013*bend))),
+            add(q,add(mul(ray,length*.91),mul(curl,.032*bend))),.0115);
         }
       }
       if(carrying)digit(hand,add(hand,[-.046,.006,0]),add(hand,[-.074,.015,-.018*k]),add(hand,[-.085,.018,-.046*k]),.017);
+      else if(!armed)digit(hand,add(hand,mul(across,.044)),
+        add(hand,add(mul(across,.066),mul(palm,.021))),
+        add(hand,add(mul(across,.072),mul(palm,.051))),.016);
       else digit(hand,add(hand,mul(across,.046)),add(hand,add(mul(across,.055),mul(palm,.032))),
         add(hand,add(mul(across,.034),mul(palm,.062))),.017);
       if(!armed)continue;
