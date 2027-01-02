@@ -119,6 +119,62 @@ export const Scene05DuaTeori: React.FC = () => {
           </div>
         </div>
 
+        {/* Sub-kartu konteks awal (~9 detik pertama sebelum kartu Lavoisier muncul) */}
+        {!showC1 && (
+          <div
+            style={{
+              marginTop: 32,
+              width: "100%",
+              maxWidth: 940,
+              padding: "30px 34px",
+              borderRadius: 22,
+              backgroundColor: NIB1_COLORS.surface,
+              border: `2px solid ${NIB1_COLORS.gold}`,
+              borderLeft: `8px solid ${NIB1_COLORS.accent}`,
+              boxShadow: "0 14px 32px rgba(30,30,30,0.07)",
+              textAlign: "left",
+              opacity: sRoot,
+              transform: `translateY(${(1 - sRoot) * 14}px)`,
+            }}
+          >
+            <div
+              style={{
+                fontFamily: NIB1_FONTS.sans,
+                fontSize: 22,
+                fontWeight: 800,
+                letterSpacing: "0.08em",
+                textTransform: "uppercase",
+                color: NIB1_COLORS.accent,
+              }}
+            >
+              Konteks Sejarah
+            </div>
+            <div
+              style={{
+                marginTop: 10,
+                fontFamily: NIB1_FONTS.serif,
+                fontSize: 34,
+                fontWeight: 700,
+                lineHeight: 1.38,
+                color: NIB1_COLORS.text,
+              }}
+            >
+              Abad ke-19 &bull; Buku Fisika &amp; Kimia Eropa Mulai Ramai Dipelajari
+            </div>
+            <div
+              style={{
+                marginTop: 10,
+                fontFamily: NIB1_FONTS.sans,
+                fontSize: 25,
+                lineHeight: 1.45,
+                color: NIB1_COLORS.muted,
+              }}
+            >
+              Dua teori populer tentang api dan panas ramai dibahas oleh para pelajar di masa Syaikh Husain al-Jisr.
+            </div>
+          </div>
+        )}
+
         {/* Garis vertikal dari root -> muncul hanya saat cabang 1 masuk */}
         {showC1 && (
           <div

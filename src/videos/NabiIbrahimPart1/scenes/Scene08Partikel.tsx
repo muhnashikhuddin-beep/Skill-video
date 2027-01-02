@@ -13,10 +13,9 @@ import {
 
 /**
  * Scene 08 — Logika Sains 2: Tasyjir Gerak Partikel & Kitab Hal. 75 (125.50 -> 143.80s, 549f).
- * - 125.88s: Root "Jika Pembakaran = Gerak Partikel + Oksigen..."
- * - 133.48s: Cabang 1 "Gerak Partikel A → Panas Membakar" (بالحرارة والاحراق)
- * - 137.52s: Cabang 2 "Gerak Partikel B → Dingin Ekstrem Membekukan Air" (بالبرودة والتجميد)
- * - 141.96s: Pertanyaan Kunci "Siapa yang menentukan beda hasilnya?"
+ * - Posisi vertikal kartu kitab Al-Hushun Al-Hamidiyah DIKUNCI sejak frame awal (position: absolute)
+ *   sehingga tidak pernah meloncat turun saat dua kotak Gerak Partikel muncul di atasnya.
+ * - Padding putih atas-bawah ditambah rapi agar huruf Arab tidak terpotong di tepi kotak.
  */
 export const Scene08Partikel: React.FC = () => {
   const frame = useCurrentFrame();
@@ -48,7 +47,8 @@ export const Scene08Partikel: React.FC = () => {
   const showB2 = absSec >= 137.3;
   const showQ = absSec >= 141.8;
 
-  const scanH = Math.round(920 / NIB1_KITAB_ASSETS.partikelAspect);
+  const scanW = 884;
+  const scanH = Math.round(scanW / NIB1_KITAB_ASSETS.partikelAspect);
 
   return (
     <AbsoluteFill>
@@ -59,201 +59,204 @@ export const Scene08Partikel: React.FC = () => {
         tone="light"
       />
 
+      {/* 1. Root Node Tasyjir — dikunci di atas */}
       <div
         style={{
           position: "absolute",
           top: NIB1_SAFE_ZONE.top + 22,
-          left: 65,
-          right: 65,
-          bottom: NIB1_SAFE_ZONE.bottom + 80,
+          left: 70,
+          right: 70,
+          padding: "22px 28px",
+          borderRadius: 20,
+          backgroundColor: NIB1_COLORS.secondary,
+          color: "#FFFDF8",
+          textAlign: "center",
+          boxShadow: "0 12px 28px rgba(74,93,110,0.2)",
+          opacity: sRoot,
+          transform: `translateY(${(1 - sRoot) * 10}px)`,
+        }}
+      >
+        <div
+          style={{
+            fontFamily: NIB1_FONTS.sans,
+            fontSize: 21,
+            fontWeight: 700,
+            letterSpacing: "0.08em",
+            textTransform: "uppercase",
+            color: "#D9E4EC",
+          }}
+        >
+          Tasyjir Bantahan Kedua
+        </div>
+        <div
+          style={{
+            marginTop: 6,
+            fontFamily: NIB1_FONTS.serif,
+            fontSize: 36,
+            fontWeight: 700,
+          }}
+        >
+          Sama-Sama Gerak Partikel...
+        </div>
+      </div>
+
+      {/* 2. Slot dua cabang berlawanan — tinggi ruang dipesan sejak awal */}
+      <div
+        style={{
+          position: "absolute",
+          top: 332,
+          left: 70,
+          right: 70,
+          height: 224,
           display: "flex",
           flexDirection: "column",
           alignItems: "center",
         }}
       >
-        {/* Root Node Tasyjir */}
         <div
           style={{
-            width: "100%",
-            maxWidth: 940,
-            padding: "20px 28px",
-            borderRadius: 20,
-            backgroundColor: NIB1_COLORS.secondary,
-            color: "#FFFDF8",
-            textAlign: "center",
-            opacity: sRoot,
+            width: 4,
+            height: 26,
+            backgroundColor: NIB1_COLORS.accent,
+            opacity: showB1 ? sBranch1 : 0,
           }}
-        >
+        />
+        <div style={{ width: "100%", display: "flex", gap: 20 }}>
           <div
             style={{
-              fontFamily: NIB1_FONTS.sans,
-              fontSize: 21,
-              fontWeight: 700,
-              letterSpacing: "0.08em",
-              textTransform: "uppercase",
-              color: "#D9E4EC",
+              flex: 1,
+              padding: "22px 24px",
+              borderRadius: 20,
+              backgroundColor: "#FDF3EC",
+              border: `2.5px solid ${NIB1_COLORS.accent}`,
+              opacity: showB1 ? sBranch1 : 0,
+              transform: `translateY(${showB1 ? (1 - sBranch1) * 14 : 14}px)`,
             }}
           >
-            Tasyjir Bantahan Kedua
-          </div>
-          <div
-            style={{
-              marginTop: 6,
-              fontFamily: NIB1_FONTS.serif,
-              fontSize: 36,
-              fontWeight: 700,
-            }}
-          >
-            Sama-Sama Gerak Partikel...
-          </div>
-        </div>
-
-        {/* Dua Cabang Berlawanan */}
-        {showB1 && (
-          <div
-            style={{
-              width: 4,
-              height: 26,
-              backgroundColor: NIB1_COLORS.accent,
-              opacity: sBranch1,
-            }}
-          />
-        )}
-
-        <div
-          style={{
-            width: "100%",
-            maxWidth: 940,
-            display: "flex",
-            gap: 20,
-          }}
-        >
-          {showB1 && (
             <div
               style={{
-                flex: 1,
-                padding: "22px 22px",
-                borderRadius: 20,
-                backgroundColor: "#FDF3EC",
-                border: `2.5px solid ${NIB1_COLORS.accent}`,
-                opacity: sBranch1,
-                transform: `translateY(${(1 - sBranch1) * 14}px)`,
+                fontFamily: NIB1_FONTS.sans,
+                fontSize: 20,
+                fontWeight: 800,
+                color: NIB1_COLORS.accent,
+                textTransform: "uppercase",
               }}
             >
-              <div
-                style={{
-                  fontFamily: NIB1_FONTS.sans,
-                  fontSize: 20,
-                  fontWeight: 800,
-                  color: NIB1_COLORS.accent,
-                  textTransform: "uppercase",
-                }}
-              >
-                Gerak Partikel 1
-              </div>
-              <div
-                style={{
-                  marginTop: 6,
-                  fontFamily: NIB1_FONTS.serif,
-                  fontSize: 30,
-                  fontWeight: 700,
-                  color: NIB1_COLORS.text,
-                }}
-              >
-                Panas Membakar
-              </div>
-              <div
-                style={{
-                  marginTop: 6,
-                  fontFamily: NIB1_FONTS.sans,
-                  fontSize: 22,
-                  color: NIB1_COLORS.muted,
-                }}
-              >
-                Menghasilkan api &amp; suhu tinggi
-              </div>
+              Gerak Partikel 1
             </div>
-          )}
-
-          {showB2 && (
             <div
               style={{
-                flex: 1,
-                padding: "22px 22px",
-                borderRadius: 20,
-                backgroundColor: "#EDF6FC",
-                border: "2.5px solid #2C7DA0",
-                opacity: sBranch2,
-                transform: `translateY(${(1 - sBranch2) * 14}px)`,
+                marginTop: 6,
+                fontFamily: NIB1_FONTS.serif,
+                fontSize: 30,
+                fontWeight: 700,
+                color: NIB1_COLORS.text,
               }}
             >
-              <div
-                style={{
-                  fontFamily: NIB1_FONTS.sans,
-                  fontSize: 20,
-                  fontWeight: 800,
-                  color: "#2C7DA0",
-                  textTransform: "uppercase",
-                }}
-              >
-                Gerak Partikel 2
-              </div>
-              <div
-                style={{
-                  marginTop: 6,
-                  fontFamily: NIB1_FONTS.serif,
-                  fontSize: 30,
-                  fontWeight: 700,
-                  color: NIB1_COLORS.text,
-                }}
-              >
-                Dingin Ekstrem
-              </div>
-              <div
-                style={{
-                  marginTop: 6,
-                  fontFamily: NIB1_FONTS.sans,
-                  fontSize: 22,
-                  color: NIB1_COLORS.muted,
-                }}
-              >
-                Membekukan air menjadi es
-              </div>
+              Panas Membakar
             </div>
-          )}
-        </div>
-
-        {/* Cuplikan Scan Kitab Hal. 75 dengan Stabilo RTL */}
-        <div
-          style={{
-            marginTop: 28,
-            width: 940,
-            padding: "20px 10px",
-            borderRadius: 20,
-            backgroundColor: NIB1_COLORS.surface,
-            border: `2px solid ${NIB1_COLORS.gold}`,
-            boxShadow: "0 12px 28px rgba(30,30,30,0.08)",
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            gap: 12,
-          }}
-        >
-          <div
-            style={{
-              fontFamily: NIB1_FONTS.serif,
-              fontSize: 24,
-              fontWeight: 700,
-              color: NIB1_COLORS.secondary,
-            }}
-          >
-            Al-Hushun Al-Hamidiyah • Hlm. 75
+            <div
+              style={{
+                marginTop: 6,
+                fontFamily: NIB1_FONTS.sans,
+                fontSize: 22,
+                color: NIB1_COLORS.muted,
+              }}
+            >
+              Menghasilkan api &amp; suhu tinggi
+            </div>
           </div>
 
-          <div style={{ position: "relative", width: 920, height: scanH }}>
+          <div
+            style={{
+              flex: 1,
+              padding: "22px 24px",
+              borderRadius: 20,
+              backgroundColor: "#EDF6FC",
+              border: "2.5px solid #2C7DA0",
+              opacity: showB2 ? sBranch2 : 0,
+              transform: `translateY(${showB2 ? (1 - sBranch2) * 14 : 14}px)`,
+            }}
+          >
+            <div
+              style={{
+                fontFamily: NIB1_FONTS.sans,
+                fontSize: 20,
+                fontWeight: 800,
+                color: "#2C7DA0",
+                textTransform: "uppercase",
+              }}
+            >
+              Gerak Partikel 2
+            </div>
+            <div
+              style={{
+                marginTop: 6,
+                fontFamily: NIB1_FONTS.serif,
+                fontSize: 30,
+                fontWeight: 700,
+                color: NIB1_COLORS.text,
+              }}
+            >
+              Dingin Ekstrem
+            </div>
+            <div
+              style={{
+                marginTop: 6,
+                fontFamily: NIB1_FONTS.sans,
+                fontSize: 22,
+                color: NIB1_COLORS.muted,
+              }}
+            >
+              Membekukan air menjadi es
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 3. Kartu Scan Kitab Hal. 75 — posisi vertikal DIKUNCI sejak frame 0 (top: 590) */}
+      <div
+        style={{
+          position: "absolute",
+          top: 590,
+          left: 70,
+          right: 70,
+          padding: "24px 20px 26px",
+          borderRadius: 22,
+          backgroundColor: NIB1_COLORS.surface,
+          border: `2px solid ${NIB1_COLORS.gold}`,
+          boxShadow: "0 14px 32px rgba(30,30,30,0.08)",
+          display: "flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 16,
+          opacity: sRoot,
+        }}
+      >
+        <div
+          style={{
+            fontFamily: NIB1_FONTS.serif,
+            fontSize: 25,
+            fontWeight: 700,
+            color: NIB1_COLORS.secondary,
+          }}
+        >
+          Al-Hushun Al-Hamidiyah &bull; Hlm. 75
+        </div>
+
+        {/* Wadah putih ber-padding lega agar huruf Arab atas/bawah tidak pernah terpotong */}
+        <div
+          style={{
+            backgroundColor: "#FFFFFF",
+            padding: "24px 18px",
+            borderRadius: 12,
+            boxShadow: "0 2px 10px rgba(30,22,14,0.06)",
+          }}
+        >
+          <div style={{ position: "relative", width: scanW, height: scanH }}>
             <Img
               src={staticFile(NIB1_KITAB_ASSETS.partikelIbarot)}
-              style={{ width: 920, height: scanH, display: "block" }}
+              style={{ width: scanW, height: scanH, display: "block" }}
             />
             {NIB1_KITAB_ASSETS.partikelHighlights.map((hl, idx) => {
               const p = interpolate(absSec, [hl.startSec, hl.endSec], [0, 1], {
@@ -281,31 +284,32 @@ export const Scene08Partikel: React.FC = () => {
             })}
           </div>
         </div>
-
-        {/* Pertanyaan Kunci di bawah */}
-        {showQ && (
-          <div
-            style={{
-              marginTop: 26,
-              width: "100%",
-              maxWidth: 940,
-              padding: "20px 28px",
-              borderRadius: 18,
-              backgroundColor: NIB1_COLORS.accent,
-              color: "#FFFDF8",
-              textAlign: "center",
-              fontFamily: NIB1_FONTS.serif,
-              fontSize: 34,
-              fontWeight: 700,
-              boxShadow: "0 14px 30px rgba(184,93,67,0.3)",
-              opacity: sQuestion,
-              transform: `scale(${0.94 + 0.06 * sQuestion})`,
-            }}
-          >
-            Siapa yang Menentukan Beda Hasilnya?
-          </div>
-        )}
       </div>
+
+      {/* 4. Pertanyaan Kunci di bawah (posisi dikunci di top: 938) */}
+      {showQ && (
+        <div
+          style={{
+            position: "absolute",
+            top: 938,
+            left: 70,
+            right: 70,
+            padding: "22px 28px",
+            borderRadius: 18,
+            backgroundColor: NIB1_COLORS.accent,
+            color: "#FFFDF8",
+            textAlign: "center",
+            fontFamily: NIB1_FONTS.serif,
+            fontSize: 34,
+            fontWeight: 700,
+            boxShadow: "0 14px 30px rgba(184,93,67,0.3)",
+            opacity: sQuestion,
+            transform: `scale(${0.94 + 0.06 * sQuestion})`,
+          }}
+        >
+          Siapa yang Menentukan Beda Hasilnya?
+        </div>
+      )}
     </AbsoluteFill>
   );
 };

@@ -12,6 +12,9 @@ export interface KitabCameraHighlightProps {
   coverImage?: string;
   footerBadge?: string;
   opacity?: number;
+  /** Padding putih tambahan di luar gambar scan (tidak mengubah koordinat stabilo) */
+  scanPaddingY?: number;
+  scanPaddingX?: number;
 }
 
 const toFrame = (sec: number, fps: number) => Math.round(sec * fps);
@@ -32,6 +35,8 @@ export const KitabCameraHighlight: React.FC<KitabCameraHighlightProps> = ({
   coverImage,
   footerBadge,
   opacity = 1,
+  scanPaddingY = 0,
+  scanPaddingX = 0,
 }) => {
   const localFrame = useCurrentFrame();
   const { fps } = useVideoConfig();
@@ -74,17 +79,19 @@ export const KitabCameraHighlight: React.FC<KitabCameraHighlightProps> = ({
 
   // Hitung dimensi eksak scan ibarot agar SELALU full-width 968px bila muat,
   // atau fit rapi di dalam slot tinggi maksimum 470px (untuk potongan 10 baris seperti Tahafut).
-  const maxW = 968;
-  const maxH = 472;
+  const maxW = 968 - scanPaddingX * 2;
+  const maxH = 472 - scanPaddingY * 2;
   let renderW = maxW;
   let renderH = Math.round(maxW / aspectRatio);
   if (renderH > maxH) {
     renderH = maxH;
     renderW = Math.round(maxH * aspectRatio);
   }
+  const outerW = renderW + scanPaddingX * 2;
+  const outerH = renderH + scanPaddingY * 2;
   const slotCenterY = 968;
-  const scanLeft = Math.round((1080 - renderW) / 2);
-  const scanTop = Math.round(slotCenterY - renderH / 2);
+  const scanLeft = Math.round((1080 - outerW) / 2);
+  const scanTop = Math.round(slotCenterY - outerH / 2);
 
   return (
     <div style={{ position: "absolute", inset: 0, opacity, pointerEvents: "none" }}>
@@ -150,32 +157,41 @@ export const KitabCameraHighlight: React.FC<KitabCameraHighlightProps> = ({
             position: "absolute",
             left: scanLeft,
             top: scanTop,
-            width: renderW,
-            height: renderH,
+            width: outerW,
+            height: outerH,
+            padding: `${scanPaddingY}px ${scanPaddingX}px`,
+            boxSizing: "border-box",
             backgroundColor: "#FFFFFF",
-            borderRadius: 8,
+            borderRadius: 10,
             boxShadow: "0 2px 10px rgba(30, 22, 14, 0.08)",
             overflow: "hidden",
             zIndex: 3,
           }}
         >
-          <Img
-            src={staticFile(image)}
-            style={{
-              display: "block",
-              width: "100%",
-              height: "100%",
-            }}
-          />
-          {/* Satu lapisan stabilo #FFDC36 RTL tepat di atas scan */}
           <div
             style={{
-              position: "absolute",
-              inset: 0,
-              pointerEvents: "none",
-              mixBlendMode: "multiply",
+              position: "relative",
+              width: renderW,
+              height: renderH,
             }}
           >
+            <Img
+              src={staticFile(image)}
+              style={{
+                display: "block",
+                width: "100%",
+                height: "100%",
+              }}
+            />
+            {/* Satu lapisan stabilo #FFDC36 RTL tepat di atas scan */}
+            <div
+              style={{
+                position: "absolute",
+                inset: 0,
+                pointerEvents: "none",
+                mixBlendMode: "multiply",
+              }}
+            >
             {highlights.map((hl, i) => {
               const startF = toFrame(hl.startSec, fps);
               const endF = toFrame(hl.endSec, fps);
@@ -202,6 +218,7 @@ export const KitabCameraHighlight: React.FC<KitabCameraHighlightProps> = ({
                 />
               );
             })}
+            </div>
           </div>
         </div>
 

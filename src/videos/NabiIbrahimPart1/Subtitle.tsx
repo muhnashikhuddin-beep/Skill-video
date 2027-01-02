@@ -4,6 +4,7 @@ import {
   NIB1_COLORS,
   NIB1_END_CARD_START_SEC,
   NIB1_FONTS,
+  NIB1_KUNANG_KITAB_START_SEC,
   NIB1_SAFE_ZONE,
   NIB1_SCENES,
 } from "./theme";
@@ -11,8 +12,11 @@ import { NIB1_TRANSCRIPT } from "./transcript";
 
 /**
  * Subtitle progresif PER KATA bersih tanpa kotak/latar belakang putih dan tanpa garis bawah.
- * - Pada adegan gelap/api/malam: teks krem hangat + kata aktif kuning emas (#FFE963) dengan bayangan gelap.
- * - Pada adegan kertas editorial terang (Quran, Dua Teori, Kitab, Tasyjir): teks arang gelap + kata aktif terakota (#B85D43).
+ * - Pada semua adegan gelap (01, 02, 04, 06, 07a, 10):
+ *   teks non-aktif putih terang semi-transparan rgba(255,255,255,0.85), kata aktif #FFD166,
+ *   textShadow "0 2px 12px rgba(0, 0, 0, 0.92)".
+ * - Pada adegan kertas editorial krem (03, 05, 07b, 08, 09):
+ *   teks arang gelap kontras tinggi + kata aktif terakota (#B85D43).
  */
 export const Subtitle: React.FC = () => {
   const frame = useCurrentFrame();
@@ -47,9 +51,9 @@ export const Subtitle: React.FC = () => {
   );
 
   const isLightPaper =
-    (frame >= NIB1_SCENES.quran.from && frame < NIB1_SCENES.ulama.from) ||
-    (frame >= NIB1_SCENES.duaTeori.from && frame < NIB1_SCENES.materialis.from) ||
-    (frame >= NIB1_SCENES.kunang.from && frame < NIB1_SCENES.cliffhanger.from);
+    (currentSec >= NIB1_SCENES.quran.startSec && currentSec < NIB1_SCENES.ulama.startSec) ||
+    (currentSec >= NIB1_SCENES.duaTeori.startSec && currentSec < NIB1_SCENES.materialis.startSec) ||
+    (currentSec >= NIB1_KUNANG_KITAB_START_SEC && currentSec < NIB1_SCENES.cliffhanger.startSec);
 
   return (
     <div
@@ -71,10 +75,10 @@ export const Subtitle: React.FC = () => {
           fontWeight: 700,
           lineHeight: 1.32,
           letterSpacing: "-0.01em",
-          color: isLightPaper ? NIB1_COLORS.text : "#F4C477",
+          color: isLightPaper ? NIB1_COLORS.text : "rgba(255, 255, 255, 0.85)",
           textShadow: isLightPaper
             ? "none"
-            : "0 2px 10px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.92)",
+            : "0 2px 12px rgba(0, 0, 0, 0.92)",
         }}
       >
         {visibleWords.map((token, idx) => {
@@ -86,17 +90,15 @@ export const Subtitle: React.FC = () => {
               ? NIB1_COLORS.accent
               : NIB1_COLORS.text
             : isActive
-              ? "#FFE963"
-              : token.highlight
-                ? "#FBE39E"
-                : "#F4C477";
+              ? "#FFD166"
+              : "rgba(255, 255, 255, 0.85)";
 
           return (
             <React.Fragment key={`${activeSegment.id}-${idx}`}>
               <span
                 style={{
                   color,
-                  fontWeight: isActive || token.highlight ? 800 : 700,
+                  fontWeight: isActive ? 800 : 700,
                   textDecoration: "none",
                 }}
               >

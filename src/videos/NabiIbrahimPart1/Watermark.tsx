@@ -1,15 +1,18 @@
 import React from "react";
-import { useCurrentFrame } from "remotion";
+import { useCurrentFrame, useVideoConfig } from "remotion";
 import { WatermarkOverlay } from "../../components/WatermarkOverlay";
-import { NIB1_SCENES } from "./theme";
+import { NIB1_KUNANG_KITAB_START_SEC, NIB1_SCENES } from "./theme";
 
 export const Watermark: React.FC = () => {
   const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const currentSec = frame / fps;
+
   const isLight =
-    (frame >= NIB1_SCENES.quran.from && frame < NIB1_SCENES.ulama.from) ||
-    (frame >= NIB1_SCENES.duaTeori.from && frame < NIB1_SCENES.materialis.from) ||
-    (frame >= NIB1_SCENES.kunang.from && frame < NIB1_SCENES.cliffhanger.from) ||
-    frame >= NIB1_SCENES.endCard.from;
+    (currentSec >= NIB1_SCENES.quran.startSec && currentSec < NIB1_SCENES.ulama.startSec) ||
+    (currentSec >= NIB1_SCENES.duaTeori.startSec && currentSec < NIB1_SCENES.materialis.startSec) ||
+    (currentSec >= NIB1_KUNANG_KITAB_START_SEC && currentSec < NIB1_SCENES.cliffhanger.startSec) ||
+    currentSec >= NIB1_SCENES.endCard.startSec;
 
   return (
     <WatermarkOverlay

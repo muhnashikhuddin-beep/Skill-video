@@ -155,6 +155,8 @@ export const Scene09Mukhasshis: React.FC = () => {
             headerTitle="Al-Mukhasshis • Al-Hushun Al-Hamidiyah (Hlm. 75)"
             coverImage={NIB1_KITAB_ASSETS.coverHusun}
             footerBadge="Al-Mukhasshis: Allah Ta'ala yang menetapkan sifat & hukum pada setiap benda."
+            scanPaddingY={22}
+            scanPaddingX={16}
           />
         </Sequence>
       )}

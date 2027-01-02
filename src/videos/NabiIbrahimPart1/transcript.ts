@@ -26,7 +26,9 @@ const SPELLING_FIXES: Record<string, string> = {
   "ungun": "unggun",
   "kelautan": "ke lautan",
   "Al-Quran,": "Al-Qur'an,",
+  "Al-Quran": "Al-Qur'an",
   "Al-Anbiyah": "Al-Anbiya'",
+  "Al-Anbiyah,": "Al-Anbiya',",
   "Kulna": "Qulnā",
   "yana": "yā nāru",
   "rukuni": "kūnī",
@@ -38,8 +40,12 @@ const SPELLING_FIXES: Record<string, string> = {
   "Hussein": "Husain",
   "Husan": "Husain",
   "Akhidah": "Akidah",
+  "Al-Jisr": "al-Jisr",
+  "al-Jisr": "al-Jisr",
   "al-Husun": "Al-Hushun",
+  "Al-Husun": "Al-Hushun",
   "al-Hamidiyah.": "Al-Hamidiyah.",
+  "Al-Hamidiyah.": "Al-Hamidiyah.",
   "Antuan": "Antoine",
   "trate,": "Traité",
   "elemonter,": "Élémentaire",
@@ -53,8 +59,8 @@ const SPELLING_FIXES: Record<string, string> = {
   "ekstrim": "ekstrem",
   "membekuh?": "membeku?",
   "al-Muhossis.": "al-Mukhasshis.",
+  "al-Muhossis": "al-Mukhasshis",
   "Huta": "Ta'ala.",
-  "Allah.": "",
   "nabi": "Nabi",
 };
 
@@ -77,6 +83,7 @@ const HIGHLIGHT_WORDS = new Set([
   "materialis",
   "mukjizat",
   "kunang-kunang.",
+  "kunang-kunang",
   "fosfor",
   "membeku?",
   "al-Mukhasshis.",
@@ -85,22 +92,69 @@ const HIGHLIGHT_WORDS = new Set([
   "2.",
 ]);
 
+function normalizeTokenText(raw: string): string {
+  // Collapse accidental spaces around hyphens, e.g. "Al -Quran" -> "Al-Quran"
+  let cleaned = raw.trim().replace(/\s*-\s*/g, "-");
+  // Strip stray leading hyphen (e.g. "-partikel" -> "partikel")
+  cleaned = cleaned.replace(/^-+/, "");
+  if (!cleaned) return "";
+  return SPELLING_FIXES[cleaned] !== undefined ? SPELLING_FIXES[cleaned] : cleaned;
+}
+
+/**
+ * Gabungkan token Whisper yang terpotong tanda hubung (mis. "Al" + "-Quran,", "al" + "-Jisr",
+ * "partikel" + "-partikel") menjadi satu kata utuh sebelum normalisasi ejaan.
+ */
+function mergeSplitHyphens(raw: RawWhisperWord[]): RawWhisperWord[] {
+  const merged: RawWhisperWord[] = [];
+  for (let i = 0; i < raw.length; i++) {
+    const w = raw[i];
+    const trimmed = w.word.trim();
+    if (!trimmed) continue;
+
+    // Skip duplicate "Allah." right after "Huta" -> handled as "Ta'ala."
+    if (trimmed === "Allah." && i > 0 && raw[i - 1].word.trim() === "Huta") {
+      continue;
+    }
+
+    if (trimmed.startsWith("-") && merged.length > 0) {
+      const prev = merged[merged.length - 1];
+      prev.word = `${prev.word}${trimmed}`;
+      prev.end = w.end;
+      continue;
+    }
+
+    // Handle standalone "-" glued between words
+    if (trimmed === "-" && i + 1 < raw.length && merged.length > 0) {
+      const prev = merged[merged.length - 1];
+      const next = raw[i + 1];
+      prev.word = `${prev.word}-${next.word.trim()}`;
+      prev.end = next.end;
+      i++;
+      continue;
+    }
+
+    merged.push({
+      word: trimmed,
+      start: w.start,
+      end: w.end,
+    });
+  }
+  return merged;
+}
+
 function buildSegments(): TranscriptSegment[] {
-  const words = rawWords as RawWhisperWord[];
+  const merged = mergeSplitHyphens(rawWords as RawWhisperWord[]);
   const segments: TranscriptSegment[] = [];
   let current: WordToken[] = [];
   let segIdx = 1;
 
-  for (let i = 0; i < words.length; i++) {
-    const w = words[i];
-    const prev = i > 0 ? words[i - 1] : null;
+  for (let i = 0; i < merged.length; i++) {
+    const w = merged[i];
+    const prev = i > 0 ? merged[i - 1] : null;
     const gap = prev ? w.start - prev.end : 0;
 
-    // Fix Allah Huta Allah -> Allah Ta'ala
-    let text = SPELLING_FIXES[w.word] !== undefined ? SPELLING_FIXES[w.word] : w.word;
-    if (w.word === "Allah." && prev?.word === "Huta") {
-      continue;
-    }
+    const text = normalizeTokenText(w.word);
     if (!text) continue;
 
     // Break segment on natural pause (>= 0.38s) or max 7 words or sentence end
@@ -121,7 +175,7 @@ function buildSegments(): TranscriptSegment[] {
       current = [];
     }
 
-    const parts = text.split(" ");
+    const parts = text.split(" ").filter(Boolean);
     if (parts.length > 1) {
       const dur = Math.max(0.08, w.end - w.start);
       parts.forEach((p, idx) => {

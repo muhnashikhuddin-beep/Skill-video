@@ -1,141 +1,152 @@
 import React from "react";
 import {
   AbsoluteFill,
+  OffthreadVideo,
+  Sequence,
   interpolate,
+  random,
   spring,
+  staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { CharacterRig } from "../../AmmarPart7_2D/components/CharacterRig";
-import { CHARACTER_PRESETS } from "../../AmmarPart7_2D/components/characterPresets";
-import {
-  EmissiveBloomOrb,
-  FlowWindWisps,
-  ProceduralGrainOverlay,
-  VolumetricLightShafts,
-} from "../../AmmarPart7_2D/components/VisualFX";
-import { FireLandscape } from "../components/FireLandscape";
 import { FullScreenHeader } from "../FullScreenHeader";
-import { NIB1_COLORS, NIB1_FONTS, NIB1_MOTION, NIB1_SCENES } from "../theme";
+import {
+  NIB1_COLORS,
+  NIB1_FONTS,
+  NIB1_MOTION,
+  NIB1_SCENES,
+  NIB1_VIDEO_ASSETS,
+} from "../theme";
 
 /**
- * Scene 01 — Hook: Ujian Api & Logika Manusia (0.00 -> 12.60s, 378f).
- * Phase 1 (0..174f / 0.00..5.80s): Sentuhan api kompor/lentera -> refleks menarik tangan (2.48s).
- * Phase 2 (174..378f / 5.80..12.60s): Kobaran api unggun raksasa + siluet logika manusia.
+ * Scene 01 — Hook: Intro Video Tangan & Lilin -> Crossfade 0.4s -> Kobaran Api Raksasa
+ * - 00:00.0–00:04.5 (0..135f): public/840243411_1798885756249416.mp4 (10.027s),
+ *   playbackRate 1.6x, startFrom 0, endAt 222 (7.4s sumber) agar momen jari menyentuh api
+ *   & tarikan asap jatuh pas sebelum transisi 00:04.5.
+ * - 00:04.1–00:12.6 (123..378f): public/958219472_1798884968553572.mp4 (15.019s),
+ *   mixBlendMode: 'screen' di atas latar gelap hangat #0b0705 + pendar oranye berdenyut.
  */
+const EMBERS = Array.from({ length: 24 }, (_, i) => ({
+  x: random(`s01-ex-${i}`) * 100,
+  speed: 0.9 + random(`s01-es-${i}`) * 1.6,
+  offset: random(`s01-eo-${i}`) * 100,
+  size: 3 + random(`s01-er-${i}`) * 4,
+  swayAmp: 10 + random(`s01-ea-${i}`) * 24,
+  swayFreq: 0.03 + random(`s01-ef-${i}`) * 0.04,
+}));
+
 export const Scene01Hook: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
-  const absSec = NIB1_SCENES.hook.startSec + frame / fps;
 
-  const isPhase2 = absSec >= 5.8;
-  const camera = isPhase2
-    ? { azimuth: -24 + (frame - 174) * 0.14, elevation: 14 }
-    : { azimuth: 32 - frame * 0.08, elevation: 6 };
+  const cutFrame = Math.round(NIB1_VIDEO_ASSETS.introCutSec * fps); // 135
+  const fadeFrames = Math.round(NIB1_VIDEO_ASSETS.introCrossfadeSec * fps); // 12
+  const fireStartFrame = cutFrame - fadeFrames; // 123 (00:04.1)
 
-  const camZoom = isPhase2
-    ? interpolate(frame, [174, 378], [1.0, 1.14], { easing: NIB1_MOTION.easeInOut })
-    : interpolate(frame, [0, 174], [1.18, 1.06], { easing: NIB1_MOTION.easeOut });
+  // Opacity crossfade 0.4s dari lilin ke kobaran api
+  const candleOpacity = interpolate(frame, [fireStartFrame, cutFrame], [1, 0], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: NIB1_MOTION.easeInOut,
+  });
+  const fireOpacity = interpolate(frame, [fireStartFrame, cutFrame], [0, 1], {
+    extrapolateLeft: "clamp",
+    extrapolateRight: "clamp",
+    easing: NIB1_MOTION.easeInOut,
+  });
 
+  // Denyut pendar oranye hangat di belakang video api
+  const glowPulse = 0.72 + Math.sin(frame * 0.11) * 0.14 + Math.sin(frame * 0.23) * 0.06;
+
+  // Judul pembuka tenang
   const titleSpring = spring({
     frame: Math.max(0, frame - 4),
     fps,
     config: NIB1_MOTION.springCalm,
   });
 
-  // Refleks menjauh saat menyentuh api di 2.48s
-  const flinchOffset = absSec >= 2.48 ? interpolate(absSec, [2.48, 3.2], [0, -45], {
-    extrapolateLeft: "clamp",
-    extrapolateRight: "clamp",
-  }) : 0;
-
   return (
-    <AbsoluteFill style={{ overflow: "hidden" }}>
+    <AbsoluteFill style={{ backgroundColor: "#0b0705", overflow: "hidden" }}>
+      {/* Lapisan 1: Video Kobaran Api (mulai 00:04.1 dengan crossfade 0.4s) */}
+      <Sequence from={fireStartFrame} durationInFrames={NIB1_SCENES.hook.durationInFrames - fireStartFrame}>
+        <AbsoluteFill style={{ backgroundColor: "#0b0705", opacity: fireOpacity }}>
+          {/* Pendar oranye lembut berdenyut (radial gradient halus, tanpa banding) */}
+          <div
+            style={{
+              position: "absolute",
+              inset: 0,
+              background: `radial-gradient(ellipse 90% 65% at 50% 68%, rgba(255, 118, 32, ${0.42 * glowPulse}) 0%, rgba(168, 52, 12, ${0.22 * glowPulse}) 45%, rgba(11, 7, 5, 0) 78%)`,
+            }}
+          />
+
+          <OffthreadVideo
+            src={staticFile(NIB1_VIDEO_ASSETS.bonfireLoop)}
+            muted
+            playbackRate={0.94}
+            startFrom={0}
+            endAt={442}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              mixBlendMode: "screen",
+            }}
+          />
+
+          {/* Bara api halus sinusoidal (deterministik) */}
+          <svg
+            width={1080}
+            height={1920}
+            viewBox="0 0 1080 1920"
+            style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
+          >
+            {EMBERS.map((e, i) => {
+              const progress = ((frame * e.speed * 0.45 + e.offset) % 100) / 100;
+              const y = 1620 - progress * 1240;
+              const x = (e.x / 100) * 1080 + Math.sin(frame * e.swayFreq + i) * e.swayAmp;
+              const alpha = Math.sin(progress * Math.PI) * 0.65;
+              return (
+                <circle
+                  key={i}
+                  cx={x}
+                  cy={y}
+                  r={e.size}
+                  fill={i % 2 === 0 ? "#FFD27D" : "#FF7D2E"}
+                  opacity={alpha}
+                />
+              );
+            })}
+          </svg>
+        </AbsoluteFill>
+      </Sequence>
+
+      {/* Lapisan 2: Video Intro Tangan & Lilin (00:00–00:04.5) */}
+      {frame < cutFrame + 2 && (
+        <AbsoluteFill style={{ opacity: candleOpacity, backgroundColor: "#0b0705" }}>
+          <OffthreadVideo
+            src={staticFile(NIB1_VIDEO_ASSETS.candleIntro)}
+            muted
+            playbackRate={1.6}
+            startFrom={0}
+            endAt={222}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+            }}
+          />
+        </AbsoluteFill>
+      )}
+
+      {/* Vignette gelap lembut atas & bawah agar judul & subtitle sangat terbaca */}
       <AbsoluteFill
         style={{
-          transformOrigin: "540px 1040px",
-          transform: `scale(${camZoom})`,
+          pointerEvents: "none",
+          background:
+            "linear-gradient(180deg, rgba(11,7,5,0.68) 0%, rgba(11,7,5,0.18) 28%, rgba(11,7,5,0) 52%, rgba(11,7,5,0.52) 78%, rgba(11,7,5,0.88) 100%)",
         }}
-      >
-        <FireLandscape
-          mood={isPhase2 ? "bonfire" : "study"}
-          flameIntensity={isPhase2 ? 1.15 : 0.4}
-        />
-
-        <VolumetricLightShafts
-          id="nib1-s01-rays"
-          tone="amber"
-          originX={540}
-          originY={480}
-          intensity={isPhase2 ? 0.28 : 0.18}
-        />
-
-        {!isPhase2 ? (
-          <>
-            {/* Nyala api kecil (kompor/tungku) di kanan */}
-            <EmissiveBloomOrb
-              x={680}
-              y={1040}
-              radius={130}
-              color="#FF8C2B"
-              intensity={0.78}
-            />
-            <svg
-              width={1080}
-              height={1920}
-              viewBox="0 0 1080 1920"
-              style={{ position: "absolute", inset: 0, pointerEvents: "none" }}
-            >
-              <rect x={630} y={1085} width={100} height={265} rx={12} fill="#2A2421" />
-              <rect x={615} y={1075} width={130} height={20} rx={8} fill="#463E39" />
-              <path
-                d={`M660,1075 Q675,${1015 + Math.sin(frame * 0.28) * 10} 680,990 Q695,${1020 - Math.sin(frame * 0.25) * 8} 700,1075 Z`}
-                fill="#FF7B29"
-              />
-              <path
-                d={`M670,1075 Q680,${1035 + Math.cos(frame * 0.3) * 6} 682,1018 Q690,1040 692,1075 Z`}
-                fill="#FFE082"
-              />
-            </svg>
-
-            <CharacterRig
-              preset={CHARACTER_PRESETS.young_male}
-              mode="idle_spear"
-              windStrength={0.3}
-              headingDeg={75}
-              camera={camera}
-              width={1080}
-              height={700}
-              top={650}
-              left={-120 + flinchOffset}
-            />
-          </>
-        ) : (
-          <>
-            <EmissiveBloomOrb
-              x={540}
-              y={1120}
-              radius={340}
-              color="#FF6B1A"
-              intensity={0.82}
-            />
-            <CharacterRig
-              preset={CHARACTER_PRESETS.scholar_19c}
-              mode="idle_spear"
-              windStrength={1.3}
-              headingDeg={35}
-              camera={camera}
-              width={1080}
-              height={700}
-              top={650}
-              left={-230}
-            />
-          </>
-        )}
-
-        <FlowWindWisps tone="gold" count={8} />
-        <ProceduralGrainOverlay opacity={0.045} />
-      </AbsoluteFill>
+      />
 
       <FullScreenHeader
         sceneNumber={NIB1_SCENES.hook.number}
@@ -147,7 +158,7 @@ export const Scene01Hook: React.FC = () => {
       <div
         style={{
           position: "absolute",
-          top: 190,
+          top: 192,
           left: 80,
           right: 80,
           opacity: titleSpring,
@@ -174,8 +185,8 @@ export const Scene01Hook: React.FC = () => {
             fontFamily: NIB1_FONTS.sans,
             fontSize: 26,
             fontWeight: 600,
-            color: "#F3C98B",
-            textShadow: "0 2px 8px rgba(0,0,0,0.8)",
+            color: "rgba(255, 240, 210, 0.88)",
+            textShadow: "0 2px 10px rgba(0,0,0,0.85)",
           }}
         >
           Kisah Nabi Ibrahim AS dalam Bedah Sains &amp; Ilmu Kalam

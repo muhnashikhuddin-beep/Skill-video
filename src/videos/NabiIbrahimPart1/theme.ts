@@ -28,6 +28,19 @@ export const NIB1_END_CARD_START_SEC = 173.7;
 export const NIB1_TOTAL_DURATION_SEC = 176.3;
 export const NIB1_TOTAL_FRAMES = Math.round(NIB1_TOTAL_DURATION_SEC * NIB1_FPS); // 5289
 
+/** Batas detik peralihan Scene 07a (kunang-kunang gelap) ke 07b (kitab kertas krem) */
+export const NIB1_KUNANG_KITAB_START_SEC = 113.5;
+
+/** File video asli di folder public/ (dicek via PyAV metadata) */
+export const NIB1_VIDEO_ASSETS = {
+  candleIntro: "840243411_1798885756249416.mp4", // 720×1280, 24fps, 10.027s
+  candleDurationSec: 10.027,
+  bonfireLoop: "958219472_1798884968553572.mp4", // 1080×1920, 24fps, 15.019s
+  bonfireDurationSec: 15.019,
+  introCutSec: 4.5,
+  introCrossfadeSec: 0.4,
+} as const;
+
 export const NIB1_SAFE_ZONE = {
   top: 160,
   bottom: 280,
