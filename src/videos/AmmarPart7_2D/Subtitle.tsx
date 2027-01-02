@@ -14,7 +14,6 @@ import { AP7_TRANSCRIPT } from "./transcript";
  * - Pada adegan gelap/senja (01, 02, 03, 06, 07): teks amber + kata aktif kuning emas (#FFE963)
  *   dengan bayangan gelap halus agar tajam terbaca di HP.
  * - Pada adegan kertas terang (04, 05): teks gelap arang + kata aktif hijau sage.
- * Memberi ruang kanan aman untuk watermark [MN] @nashih.muh.
  */
 export const Subtitle: React.FC = () => {
   const frame = useCurrentFrame();
